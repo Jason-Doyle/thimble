@@ -150,7 +150,10 @@ test("manages an explicitly granted scope through Studio", async ({
   await expect(page.locator("#collection-eyebrow")).toHaveText(
     scopeId,
   );
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("button", { name: "Sign out" }).click(),
+  ]);
   await expect(
     page.getByRole("heading", {
       name: "Inspect a ThimbleDB deployment.",
