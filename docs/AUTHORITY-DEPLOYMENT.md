@@ -158,7 +158,9 @@ isolation matter. It is not an automatic throughput improvement.
 
 For Node deployments, use a shared cloud object store before running multiple
 authority instances. The local filesystem provider is intentionally limited to
-one process and is not a scale-out storage backend.
+one process with one adapter instance per storage root. Atomic file replacement
+does not add cross-instance locking or power-loss durability; see the
+[local provider limits](STORAGE-PROVIDERS.md#local-filesystem).
 
 Kubernetes deployments can use the published multi-architecture image and OCI
 Helm chart. The chart does not provision storage or identity and does not

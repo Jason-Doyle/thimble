@@ -6,6 +6,11 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Replaced in-place local object writes with synced same-directory staging and
+  replacement, retaining single-instance conditional-write limits. Local key
+  components matching `.thimbledb-write-<UUID>.tmp` are now reserved; migrate
+  existing matches before upgrading. Staging files stay outside listings.
+  This does not establish power-loss durability.
 - Reused Trie secondary-index pages already loaded during configuration
   validation, removing one object-store read per configured index without
   changing stored protocol objects.
