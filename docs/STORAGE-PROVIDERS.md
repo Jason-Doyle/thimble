@@ -80,9 +80,67 @@ The local provider stores object keys below `.thimble-data`. It is useful for:
 - one Node process on one machine
 - offline demonstrations
 
-Its key locks exist only inside one Node process. Two independent processes can
-race and violate compare-and-swap semantics. Do not use the local adapter for
-a multi-process or shared-network-filesystem deployment.
+Use one `LocalObjectStore` instance per storage root in one Node process.
+Its key locks belong to that instance. Separate instances, including instances
+in the same process, can race and violate compare-and-swap semantics. Do not use
+the local adapter for a multi-process or shared-network-filesystem deployment.
+
+### Replacement and interruption
+
+Each write uses an exclusively created temporary file in the destination
+directory. The adapter writes and synchronises the file, closes it, then
+renames it over the destination. It never deletes the previous object to force
+a replacement. A write, sync, close, or rename failure is reported rather than
+falling back to an in-place write.
+
+On Windows, an open file handle can temporarily prevent replacement. Rename
+uses at most five attempts for `EPERM`, `EACCES`, or `EBUSY`, with waits of
+10, 20, 40, and 80 ms between attempts. Other errors and earlier write stages
+are not retried. These waits do not bound the time spent in filesystem calls.
+
+On a local filesystem that supports atomic same-directory replacement,
+interrupting the process leaves the previous complete object or the next
+complete object at the destination, not a partially written replacement.
+An interrupted initial creation can leave the object absent or complete.
+If the process stops after the rename, the replacement may exist even though
+`put()` did not return. Read the current ETag before retrying a conditional
+write.
+
+This is not a machine-crash or power-loss durability guarantee. Parent
+directories and newly created directory entries are not synchronised.
+Filesystems, storage devices, mount options, and operating systems can differ;
+the interruption tests do not establish guarantees for network filesystems
+or every storage stack.
+
+### Permissions and temporary files
+
+Use a private, writable storage directory. Replacement requires directory
+write permission. Existing write access is checked without truncation.
+On POSIX, existing read/write/execute mode bits are retained, and new files use
+`0666` masked by the process umask. Replacement creates a new file identity:
+ownership, custom ACLs, extended attributes, timestamps, and hard-link
+relationships are not preserved, including Windows alternate data streams.
+A destination file symlink is replaced rather than written through. Keep
+objects as regular files; do not use this adapter where preserving those
+properties is required.
+
+Names matching `.thimbledb-write-<UUID>.tmp`, with the hexadecimal
+8-4-4-4-12 UUID form, are reserved path components, case-insensitively.
+They cannot be used as local object keys and are excluded from `list()`.
+Ordinary `.tmp` names and similar names without that UUID form remain valid.
+Before adopting this naming rule, migrate any existing objects that use the
+reserved form.
+
+Failed writes attempt to remove their own temporary files. An abrupt stop or
+a cleanup error can leave an orphan, but it does not become a listed object.
+Remove orphaned reserved temporary files only after all writers using that
+root have stopped; there is no automatic orphan collector.
+
+File synchronisation and replacement add local I/O. The
+[local replacement microbenchmark](../benchmarks/local-object-replacement.mjs)
+compares the prior direct-write path with the replacement path. Its results
+are specific to the measured filesystem and do not establish database or
+cloud-provider performance.
 
 Use SQLite, OS file locks, or another transactional embedded store when a
 durable multi-process local provider is required.

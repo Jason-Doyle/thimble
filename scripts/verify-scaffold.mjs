@@ -125,6 +125,10 @@ try {
     });
     await page.getByRole("heading", { name: "Notes" }).waitFor();
     await page
+      .getByRole("status")
+      .filter({ hasText: /^0 notes via / })
+      .waitFor();
+    await page
       .getByRole("textbox", { name: "Title", exact: true })
       .fill("Indexed note");
     await page.getByLabel("Body").fill("Generated starter");

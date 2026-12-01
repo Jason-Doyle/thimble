@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import {
   mkdir,
+  open,
   readdir,
   readFile,
+  rename,
   rm,
-  writeFile,
 } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -83,7 +85,7 @@ export class LocalObjectStore implements ObjectStore {
 
       const objectPath = this.resolveKey(normalized);
       await mkdir(path.dirname(objectPath), { recursive: true });
-      await writeFile(objectPath, bytes);
+      await replaceLocalObject(objectPath, bytes);
       return { etag: sha256(bytes) };
     });
   }
@@ -125,6 +127,11 @@ export class LocalObjectStore implements ObjectStore {
 
   private resolveKey(key: string): string {
     const normalized = normalizeObjectKey(key);
+    if (normalized.split("/").some(isLocalStagingName)) {
+      throw new Error(
+        `Object key uses a reserved local staging name: ${key}`,
+      );
+    }
     const resolved = path.resolve(this.root, ...normalized.split("/"));
     const rootPrefix = `${this.root}${path.sep}`;
     if (!resolved.startsWith(rootPrefix)) {
@@ -411,6 +418,89 @@ export class CachedObjectStore implements ObjectStore {
   }
 }
 
+async function replaceLocalObject(
+  objectPath: string,
+  bytes: Uint8Array,
+): Promise<void> {
+  const existing = await open(objectPath, "r+").catch((error: unknown) => {
+    if (isNodeError(error) && error.code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
+  });
+  let mode: number | undefined;
+  if (existing !== undefined) {
+    try {
+      mode = (await existing.stat()).mode & 0o7777;
+      await existing.close();
+    } catch (error) {
+      try {
+        await existing.close();
+      } catch {}
+      throw error;
+    }
+  }
+
+  const stagingPath = path.join(
+    path.dirname(objectPath),
+    `.thimbledb-write-${randomUUID()}.tmp`,
+  );
+  const staging = await open(stagingPath, "wx", mode ?? 0o666);
+  let closed = false;
+  try {
+    await staging.writeFile(bytes);
+    if (mode !== undefined) {
+      await staging.chmod(mode);
+    }
+    await staging.sync();
+    await staging.close();
+    closed = true;
+    await renameLocalObject(stagingPath, objectPath);
+  } catch (error) {
+    try {
+      if (!closed) {
+        await staging.close();
+      }
+    } catch {}
+    try {
+      await rm(stagingPath, { force: true });
+    } catch {}
+    throw error;
+  }
+}
+
+async function renameLocalObject(
+  stagingPath: string,
+  objectPath: string,
+): Promise<void> {
+  let originalError: NodeJS.ErrnoException | undefined;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await rename(stagingPath, objectPath);
+      return;
+    } catch (error) {
+      if (
+        process.platform !== "win32" ||
+        !isNodeError(error) ||
+        !["EPERM", "EACCES", "EBUSY"].includes(error.code ?? "")
+      ) {
+        throw error;
+      }
+      originalError ??= error;
+      if (attempt === 4) {
+        throw originalError;
+      }
+      await sleep(10 * 2 ** attempt);
+    }
+  }
+}
+
+function isLocalStagingName(name: string): boolean {
+  return /^\.thimbledb-write-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.tmp$/i.test(
+    name,
+  );
+}
+
 async function walkFiles(
   directory: string,
   visit: (filePath: string) => Promise<void>,
@@ -418,6 +508,9 @@ async function walkFiles(
   const entries = await readdir(directory, { withFileTypes: true });
   await Promise.all(
     entries.map(async (entry) => {
+      if (isLocalStagingName(entry.name)) {
+        return;
+      }
       const entryPath = path.join(directory, entry.name);
       if (entry.isDirectory()) {
         await walkFiles(entryPath, visit);
