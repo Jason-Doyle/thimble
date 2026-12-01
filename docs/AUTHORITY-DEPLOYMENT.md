@@ -190,6 +190,13 @@ following before intentionally introducing a separate authority origin:
 
 ## Performance implications
 
+Both authority topologies support the optional `onRequestDiagnostics`
+callback for request-local store counts, selected phases, and CAS
+observations. It changes neither topology nor retry policy. Keep it disabled
+unless its operational value justifies the sink and instrumentation cost.
+See [delivery limits and measured overhead](REQUEST-DIAGNOSTICS.md), including
+the restriction on deployed Worker CPU timings.
+
 Read bundles work in both deployment modes because the browser discovers the
 optional endpoint from `/api/config`.
 

@@ -36,4 +36,5 @@
 | [AWS deployment](DEPLOYMENT-AWS.md) | Lambda container and private S3 buckets |
 | [Kubernetes deployment](DEPLOYMENT-KUBERNETES.md) | Multi-architecture image, OCI Helm chart, secure defaults, routing, and scaling limits |
 | [Operations](OPERATIONS.md) | Keys, backup, metrics, incidents, and cleanup |
+| [Request-scoped authority diagnostics](REQUEST-DIAGNOSTICS.md) | Opt-in storage and CAS observations, selected phases, bounded delivery, raw measurements, and timing limits |
 | [Website privacy](WEBSITE-PRIVACY.md) | Static-site data handling and Cloudflare Web Analytics disclosure |

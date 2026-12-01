@@ -1,0 +1,653 @@
+{
+  "schemaVersion": 1,
+  "kind": "local-workerd-qualification",
+  "measuredAt": "2026-12-01T21:46:53.447Z",
+  "environment": {
+    "sharedHost": true,
+    "node": "v22.22.2",
+    "platform": "win32",
+    "release": "10.0.26200",
+    "wrangler": "4.169.1",
+    "wranglerDeclaredWorkerd": "1.20261127.1"
+  },
+  "sourceHashes": {
+    "src/cloudflare-worker.ts": "1cd7835e1990d152934e248e3c75585983964dd95fdb3a3bc01b133914c65cb3",
+    "src/request-diagnostics.ts": "a5fc23ca2d1973496f8e80be94d285cd4bc9297cf009105be6b46c5efdb59a37",
+    "src/authority/request-runtime.ts": "4a1152af2f077c8cf72f8daf1927d5486bc84b466c2a51362d8adc7365ed3f8a",
+    "src/envelope-store.ts": "be7fff49bb688bbc7746ad7e672910fc9438e19c8bea3fae9c21304b9fc41cf2",
+    "src/engines/content-trie.ts": "ba4a4b455a262e37c62e6ac52964e78c4895ddef85d4ecb494c8f6676e249949",
+    "src/engines/immutable-snapshot.ts": "f29975e2c9528f0284f77d48876a3957ba338f7761e4162069f3413b1cfc1c0d",
+    "src/authority/cloudflare.ts": "13bcd296b6b20c327430ae7769c5feda45143bf4b2060b4f676a971ae5920713",
+    "src/studio-api.ts": "672fb3a12a0791e0336dfcaf39fd8258520b9004c83d46468740282e6910cc78",
+    "scripts/verify-request-diagnostics-worker.mjs": "8c5ecc2416aaa76bc93625b900e5080ecaec593adf849fb6515db6e63eddcb35",
+    "package.json": "b8b613d86e2c83f09c4791278d18e52c0e521788e2d302422e93acecd5577419",
+    "package-lock.json": "1cd3149353e5c564b536c3a996d7f2ba37356702141c4605187c433a5ca96a41"
+  },
+  "checks": {
+    "disabledHealthEquivalent": true,
+    "bothLayouts": true,
+    "throwingRejectedAndPendingSinksDoNotBlockCommit": true,
+    "waitUntilRegistered": true,
+    "sensitiveValuesExcluded": true,
+    "boundedKeepaliveDrained": true,
+    "delayedSinkDelivered": true,
+    "noCloudDeployment": true,
+    "noUncaughtRuntimeErrors": true
+  },
+  "limitation": "Local workerd clocks do not establish deployed Cloudflare CPU timings.",
+  "records": [
+    {
+      "collectionLayout": "trie",
+      "sink": "record",
+      "event": {
+        "schemaVersion": 1,
+        "method": "POST",
+        "route": "collections",
+        "status": 200,
+        "errorCategory": "none",
+        "durationMs": 42,
+        "stores": {
+          "data": {
+            "get": {
+              "count": 5,
+              "bytes": 712,
+              "durationMs": 19,
+              "errors": 0
+            },
+            "put": {
+              "count": 4,
+              "bytes": 712,
+              "durationMs": 16,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          },
+          "auth": {
+            "get": {
+              "count": 3,
+              "bytes": 1004,
+              "durationMs": 3,
+              "errors": 0
+            },
+            "put": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          }
+        },
+        "phases": {
+          "stateLoad": {
+            "count": 10,
+            "durationMs": 19,
+            "inFlight": 0
+          },
+          "objectPreparation": {
+            "count": 7,
+            "durationMs": 2,
+            "inFlight": 0
+          },
+          "immutableUpload": {
+            "count": 3,
+            "durationMs": 12,
+            "inFlight": 0
+          },
+          "headPublication": {
+            "count": 1,
+            "durationMs": 4,
+            "inFlight": 0
+          },
+          "responsePreparation": {
+            "count": 1,
+            "durationMs": 0,
+            "inFlight": 0
+          }
+        },
+        "commit": {
+          "casAttempts": 1,
+          "casConflicts": 0,
+          "casRetries": 0
+        }
+      }
+    },
+    {
+      "collectionLayout": "snapshot",
+      "sink": "record",
+      "event": {
+        "schemaVersion": 1,
+        "method": "POST",
+        "route": "collections",
+        "status": 200,
+        "errorCategory": "none",
+        "durationMs": 16,
+        "stores": {
+          "data": {
+            "get": {
+              "count": 3,
+              "bytes": 360,
+              "durationMs": 3,
+              "errors": 0
+            },
+            "put": {
+              "count": 2,
+              "bytes": 360,
+              "durationMs": 7,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          },
+          "auth": {
+            "get": {
+              "count": 3,
+              "bytes": 1004,
+              "durationMs": 1,
+              "errors": 0
+            },
+            "put": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          }
+        },
+        "phases": {
+          "stateLoad": {
+            "count": 6,
+            "durationMs": 3,
+            "inFlight": 0
+          },
+          "objectPreparation": {
+            "count": 4,
+            "durationMs": 0,
+            "inFlight": 0
+          },
+          "immutableUpload": {
+            "count": 1,
+            "durationMs": 3,
+            "inFlight": 0
+          },
+          "headPublication": {
+            "count": 1,
+            "durationMs": 4,
+            "inFlight": 0
+          },
+          "responsePreparation": {
+            "count": 1,
+            "durationMs": 0,
+            "inFlight": 0
+          }
+        },
+        "commit": {
+          "casAttempts": 1,
+          "casConflicts": 0,
+          "casRetries": 0
+        }
+      }
+    },
+    {
+      "collectionLayout": "trie",
+      "sink": "throw",
+      "event": {
+        "schemaVersion": 1,
+        "method": "POST",
+        "route": "collections",
+        "status": 200,
+        "errorCategory": "none",
+        "durationMs": 28,
+        "stores": {
+          "data": {
+            "get": {
+              "count": 6,
+              "bytes": 1084,
+              "durationMs": 7,
+              "errors": 0
+            },
+            "put": {
+              "count": 4,
+              "bytes": 755,
+              "durationMs": 16,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          },
+          "auth": {
+            "get": {
+              "count": 3,
+              "bytes": 1004,
+              "durationMs": 3,
+              "errors": 0
+            },
+            "put": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          }
+        },
+        "phases": {
+          "stateLoad": {
+            "count": 12,
+            "durationMs": 7,
+            "inFlight": 0
+          },
+          "objectPreparation": {
+            "count": 7,
+            "durationMs": 1,
+            "inFlight": 0
+          },
+          "immutableUpload": {
+            "count": 3,
+            "durationMs": 12,
+            "inFlight": 0
+          },
+          "headPublication": {
+            "count": 1,
+            "durationMs": 4,
+            "inFlight": 0
+          },
+          "responsePreparation": {
+            "count": 1,
+            "durationMs": 1,
+            "inFlight": 0
+          }
+        },
+        "commit": {
+          "casAttempts": 1,
+          "casConflicts": 0,
+          "casRetries": 0
+        }
+      }
+    },
+    {
+      "collectionLayout": "snapshot",
+      "sink": "reject",
+      "event": {
+        "schemaVersion": 1,
+        "method": "POST",
+        "route": "collections",
+        "status": 200,
+        "errorCategory": "none",
+        "durationMs": 17,
+        "stores": {
+          "data": {
+            "get": {
+              "count": 4,
+              "bytes": 734,
+              "durationMs": 4,
+              "errors": 0
+            },
+            "put": {
+              "count": 2,
+              "bytes": 374,
+              "durationMs": 9,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          },
+          "auth": {
+            "get": {
+              "count": 3,
+              "bytes": 1004,
+              "durationMs": 3,
+              "errors": 0
+            },
+            "put": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          }
+        },
+        "phases": {
+          "stateLoad": {
+            "count": 8,
+            "durationMs": 4,
+            "inFlight": 0
+          },
+          "objectPreparation": {
+            "count": 4,
+            "durationMs": 0,
+            "inFlight": 0
+          },
+          "immutableUpload": {
+            "count": 1,
+            "durationMs": 4,
+            "inFlight": 0
+          },
+          "headPublication": {
+            "count": 1,
+            "durationMs": 5,
+            "inFlight": 0
+          },
+          "responsePreparation": {
+            "count": 1,
+            "durationMs": 0,
+            "inFlight": 0
+          }
+        },
+        "commit": {
+          "casAttempts": 1,
+          "casConflicts": 0,
+          "casRetries": 0
+        }
+      }
+    },
+    {
+      "collectionLayout": "snapshot",
+      "sink": "delayed",
+      "event": {
+        "schemaVersion": 1,
+        "method": "POST",
+        "route": "collections",
+        "status": 200,
+        "errorCategory": "none",
+        "durationMs": 17,
+        "stores": {
+          "data": {
+            "get": {
+              "count": 4,
+              "bytes": 760,
+              "durationMs": 4,
+              "errors": 0
+            },
+            "put": {
+              "count": 2,
+              "bytes": 386,
+              "durationMs": 8,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          },
+          "auth": {
+            "get": {
+              "count": 3,
+              "bytes": 1004,
+              "durationMs": 4,
+              "errors": 0
+            },
+            "put": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          }
+        },
+        "phases": {
+          "stateLoad": {
+            "count": 8,
+            "durationMs": 5,
+            "inFlight": 0
+          },
+          "objectPreparation": {
+            "count": 4,
+            "durationMs": 0,
+            "inFlight": 0
+          },
+          "immutableUpload": {
+            "count": 1,
+            "durationMs": 4,
+            "inFlight": 0
+          },
+          "headPublication": {
+            "count": 1,
+            "durationMs": 4,
+            "inFlight": 0
+          },
+          "responsePreparation": {
+            "count": 1,
+            "durationMs": 0,
+            "inFlight": 0
+          }
+        },
+        "commit": {
+          "casAttempts": 1,
+          "casConflicts": 0,
+          "casRetries": 0
+        }
+      }
+    },
+    {
+      "collectionLayout": "trie",
+      "sink": "pending",
+      "event": {
+        "schemaVersion": 1,
+        "method": "POST",
+        "route": "collections",
+        "status": 200,
+        "errorCategory": "none",
+        "durationMs": 28,
+        "stores": {
+          "data": {
+            "get": {
+              "count": 6,
+              "bytes": 1170,
+              "durationMs": 8,
+              "errors": 0
+            },
+            "put": {
+              "count": 4,
+              "bytes": 796,
+              "durationMs": 17,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          },
+          "auth": {
+            "get": {
+              "count": 3,
+              "bytes": 1004,
+              "durationMs": 3,
+              "errors": 0
+            },
+            "put": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "delete": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "list": {
+              "count": 0,
+              "bytes": 0,
+              "durationMs": 0,
+              "errors": 0
+            },
+            "preconditionFailures": 0,
+            "inFlight": 0
+          }
+        },
+        "phases": {
+          "stateLoad": {
+            "count": 12,
+            "durationMs": 8,
+            "inFlight": 0
+          },
+          "objectPreparation": {
+            "count": 7,
+            "durationMs": 0,
+            "inFlight": 0
+          },
+          "immutableUpload": {
+            "count": 3,
+            "durationMs": 12,
+            "inFlight": 0
+          },
+          "headPublication": {
+            "count": 1,
+            "durationMs": 5,
+            "inFlight": 0
+          },
+          "responsePreparation": {
+            "count": 1,
+            "durationMs": 0,
+            "inFlight": 0
+          }
+        },
+        "commit": {
+          "casAttempts": 1,
+          "casConflicts": 0,
+          "casRetries": 0
+        }
+      }
+    }
+  ],
+  "passed": true
+}

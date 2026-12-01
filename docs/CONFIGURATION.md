@@ -20,6 +20,12 @@ Both `startNodeAuthority()` and `createCloudflareAuthority()` accept:
 | `studioOrigin` | Additional exact origin accepted for Studio mutations | Local Node authority origin when Studio is enabled; otherwise none |
 | `readBundles` | Advertise bounded decoded point-read bundles | `false` |
 | `mutationBatches` | Advertise atomic bounded multi-document writes | `false` |
+| `onRequestDiagnostics` | Receive bounded request-local storage, phase, and CAS observations | Disabled |
+
+`onRequestDiagnostics` is a code-only callback. It does not enable logging or
+a telemetry service. Review [record semantics, delivery limits, and measured
+cost](REQUEST-DIAGNOSTICS.md) before enabling it. Worker wrappers should
+forward their execution context as the third `fetch()` argument.
 
 ## Common authority settings
 

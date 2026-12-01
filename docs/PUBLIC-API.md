@@ -165,6 +165,12 @@ reference deployment.
 See [In-app and separate authority deployment](AUTHORITY-DEPLOYMENT.md) before
 choosing an in-app authority or a separately operated Worker or service.
 
+Pass the optional `onRequestDiagnostics` callback for bounded request-local
+store activity, selected phases, and CAS observations. It is disabled by
+default and does not change response formats. See
+[Request-scoped authority diagnostics](REQUEST-DIAGNOSTICS.md) for payload
+semantics, sink costs, delivery limits, and qualification.
+
 ### `thimbledb/authority/cloudflare`
 
 ```ts
@@ -188,6 +194,17 @@ export default createCloudflareAuthority({
 The Cloudflare authority uses caller-owned R2 and asset bindings. Routes,
 custom domains, buckets, OIDC applications, and secrets belong to the
 consumer's account.
+
+The same optional `onRequestDiagnostics` callback is available here.
+`fetch(request, env, ctx)` accepts an optional third execution context for
+bounded best-effort background delivery; forward it when wrapping the
+authority.
+
+Both authority entry points and the type-only root API export
+`AuthorityRequestDiagnostics`, `RequestDiagnosticsHandler`,
+`RequestOperationDiagnostics`, `RequestStoreDiagnostics`, and
+`RequestPhaseDiagnostics`. The Cloudflare and root APIs also export
+`RequestDiagnosticsExecutionContext`.
 
 ### `thimbledb/providers/local`
 

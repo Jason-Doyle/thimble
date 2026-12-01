@@ -6,6 +6,15 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Added an optional `onRequestDiagnostics` callback to Node and Worker
+  authorities for immutable request-local store observations, selected phase
+  timings, and actual CAS retry starts. Bounded labels exclude raw paths,
+  identifiers, credentials, documents, and error messages.
+- Kept diagnostic delivery outside the awaited request result, with handled
+  sink failures and a one-second Worker keepalive budget. Diagnostics remain
+  disabled by default; storage formats, response payloads, and retry policy
+  are unchanged. Published reproducible local overhead and workerd evidence.
+
 - Added opt-in `persistentCacheLimits` for the built-in encrypted IndexedDB
   cache, with transactional per-namespace byte/entry budgets and coarse check
   recency eviction. Existing persistent caching remains the default.

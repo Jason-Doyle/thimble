@@ -9,6 +9,7 @@ import {
   encodeEnvelope,
   type EnvelopeEncodeOptions,
 } from "./envelope.js";
+import type { RequestPhaseObserver } from "./request-diagnostics.js";
 
 export class EnvelopeObjectStore implements ObjectStore {
   private readonly maximumDecodedBytes: number;
@@ -19,6 +20,7 @@ export class EnvelopeObjectStore implements ObjectStore {
       objectKeyPrefix?: string;
       decryptionKeys?: ReadonlyMap<string, CryptoKey>;
     },
+    private readonly requestDiagnostics?: RequestPhaseObserver,
   ) {
     this.maximumDecodedBytes =
       envelope.maximumDecodedBytes ??
@@ -26,30 +28,35 @@ export class EnvelopeObjectStore implements ObjectStore {
   }
 
   async get(key: string): Promise<StoredObject | null> {
-    const object = await this.delegate.get(key);
-    if (object === null) {
-      return null;
-    }
-    return {
-      etag: object.etag,
-      bytes: await decodeEnvelope(
-        object.bytes,
-        this.envelope.key && this.envelope.keyId
-          ? (keyId) => {
-              if (keyId === this.envelope.keyId) {
-                return this.envelope.key!;
+    const end = this.requestDiagnostics?.startStateLoad();
+    try {
+      const object = await this.delegate.get(key);
+      if (object === null) {
+        return null;
+      }
+      return {
+        etag: object.etag,
+        bytes: await decodeEnvelope(
+          object.bytes,
+          this.envelope.key && this.envelope.keyId
+            ? (keyId) => {
+                if (keyId === this.envelope.keyId) {
+                  return this.envelope.key!;
+                }
+                return (
+                  this.envelope.decryptionKeys?.get(keyId) ?? null
+                );
               }
-              return (
-                this.envelope.decryptionKeys?.get(keyId) ?? null
-              );
-            }
-          : undefined,
-        this.additionalData(key),
-        {
-          maximumDecodedBytes: this.maximumDecodedBytes,
-        },
-      ),
-    };
+            : undefined,
+          this.additionalData(key),
+          {
+            maximumDecodedBytes: this.maximumDecodedBytes,
+          },
+        ),
+      };
+    } finally {
+      end?.();
+    }
   }
 
   async put(
@@ -57,15 +64,18 @@ export class EnvelopeObjectStore implements ObjectStore {
     bytes: Uint8Array,
     conditions?: PutConditions,
   ): Promise<{ etag: string }> {
-    return this.delegate.put(
-      key,
-      await encodeEnvelope(bytes, {
+    const end = this.requestDiagnostics?.startPreparation();
+    let encoded: Uint8Array;
+    try {
+      encoded = await encodeEnvelope(bytes, {
         ...this.envelope,
         additionalData: this.additionalData(key),
         maximumDecodedBytes: this.maximumDecodedBytes,
-      }),
-      conditions,
-    );
+      });
+    } finally {
+      end?.();
+    }
+    return this.delegate.put(key, encoded, conditions);
   }
 
   delete(key: string): Promise<void> {

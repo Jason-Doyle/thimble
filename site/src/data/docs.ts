@@ -341,6 +341,15 @@ export const docs: DocMeta[] = [
     order: 40,
   },
   {
+    id: "request-diagnostics",
+    title: "Request-scoped authority diagnostics",
+    description:
+      "Enable optional storage, phase, and CAS observations with bounded labels, delivery limits, and reproducible local evidence.",
+    keywords: ["observability", "diagnostics", "CAS", "telemetry"],
+    group: "Deploy and operate",
+    order: 45,
+  },
+  {
     id: "migration",
     title: "Logical migration",
     description:
