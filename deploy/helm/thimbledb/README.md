@@ -21,7 +21,7 @@ Use Helm 3.18 or newer. Chart and application versions remain aligned.
 ```powershell
 helm upgrade --install thimbledb `
   oci://ghcr.io/jason-doyle/charts/thimbledb `
-  --version 3.3.0 `
+  --version 4.0.0 `
   --namespace thimbledb `
   --create-namespace `
   --values .\thimbledb-values.yaml
