@@ -24,6 +24,18 @@ type PersistedDeviceKey = {
   key: CryptoKey;
 };
 
+export type PersistentCacheLimits = {
+  maxEntries: number;
+  maxBytes: number;
+};
+
+export type PersistentCacheMetrics = {
+  evictions: number;
+  quotaRetries: number;
+  quotaRecoveries: number;
+  skippedWrites: number;
+};
+
 export type BrowserCacheMetrics = {
   policy: CachePolicy;
   memoryHits: number;
@@ -34,6 +46,11 @@ export type BrowserCacheMetrics = {
   memoryBytes: number;
   evictions: number;
   persistentErrors: number;
+  persistentAvailable: boolean;
+  persistentEvictions: number;
+  persistentQuotaRetries: number;
+  persistentQuotaRecoveries: number;
+  persistentSkippedWrites: number;
 };
 
 export interface PersistentObjectCache {
@@ -181,6 +198,11 @@ implements PersistentObjectCache {
     namespace: string,
     private readonly delegate: PersistentObjectCache,
   ) {
+    if (delegate instanceof IndexedDbObjectCache && delegate.bounded) {
+      throw new Error(
+        "Use persistentCacheLimits instead of a bounded custom IndexedDB delegate",
+      );
+    }
     this.prefix = cacheNamespacePrefix(namespace);
   }
 
@@ -263,11 +285,40 @@ implements PersistentObjectCache {
 export class IndexedDbObjectCache implements PersistentObjectCache {
   private databasePromise: Promise<IDBDatabase> | undefined;
   private deviceKeyPromise: Promise<CryptoKey> | undefined;
+  private readonly limits: PersistentCacheLimits | undefined;
+  private persistentMetrics = emptyPersistentMetrics();
 
   constructor(
     private readonly namespace: string,
     private readonly databaseName = "thimbledb-cache-v1",
-  ) {}
+    limits?: PersistentCacheLimits,
+  ) {
+    if (
+      limits !== undefined &&
+      (!limits ||
+        !Number.isSafeInteger(limits.maxEntries) ||
+        limits.maxEntries < 1 ||
+        !Number.isSafeInteger(limits.maxBytes) ||
+        limits.maxBytes < 1)
+    ) {
+      throw new RangeError(
+        "Persistent cache limits must be positive safe integers",
+      );
+    }
+    this.limits = limits ? { ...limits } : undefined;
+  }
+
+  get bounded(): boolean {
+    return this.limits !== undefined;
+  }
+
+  metrics(): PersistentCacheMetrics {
+    return { ...this.persistentMetrics };
+  }
+
+  resetMetrics(): void {
+    this.persistentMetrics = emptyPersistentMetrics();
+  }
 
   static async destroyNamespaces(
     namespacePrefix: string,
@@ -368,8 +419,7 @@ export class IndexedDbObjectCache implements PersistentObjectCache {
       deviceKey,
       new TextEncoder().encode(JSON.stringify(entry.value)),
     );
-    const transaction = database.transaction("objects", "readwrite");
-    transaction.objectStore("objects").put({
+    const persisted: PersistedCacheEntry = {
       key: entry.key,
       etag: entry.etag,
       cachedAt: entry.cachedAt,
@@ -379,8 +429,127 @@ export class IndexedDbObjectCache implements PersistentObjectCache {
       namespace: this.namespace,
       iv: copyArrayBuffer(iv),
       ciphertext,
-    } satisfies PersistedCacheEntry);
-    await transactionToPromise(transaction);
+    };
+    if (!this.limits) {
+      const transaction = database.transaction("objects", "readwrite");
+      transaction.objectStore("objects").put(persisted);
+      await transactionToPromise(transaction);
+      return;
+    }
+    try {
+      await this.setBounded(database, persisted, this.limits);
+    } catch (error) {
+      if (
+        !(error instanceof DOMException) ||
+        error.name !== "QuotaExceededError"
+      ) {
+        throw error;
+      }
+      // An aborted quota-limited write rolls back its own deletions.
+      const evicted = await this.evictForQuota(database);
+      if (evicted === 0) {
+        throw error;
+      }
+      this.persistentMetrics.quotaRetries += 1;
+      await this.setBounded(database, persisted, this.limits);
+      this.persistentMetrics.quotaRecoveries += 1;
+    }
+  }
+
+  private async setBounded(
+    database: IDBDatabase,
+    entry: PersistedCacheEntry,
+    limits: PersistentCacheLimits,
+  ): Promise<void> {
+    const changes = await this.mutateNamespace(
+      database,
+      (entries, store) => {
+        const entryBytes = estimatePersistedEntryBytes(entry);
+        const skipped = entryBytes > limits.maxBytes;
+        const candidates = entries
+          .filter((cached) => cached.cacheKey !== entry.cacheKey)
+          .map((cached) => ({
+            cacheKey: cached.cacheKey,
+            checkedAt: cached.checkedAt,
+            bytes: estimatePersistedEntryBytes(cached),
+          }))
+          .sort(comparePersistentRecency);
+        let count = candidates.length + (skipped ? 0 : 1);
+        let bytes = candidates.reduce(
+          (sum, candidate) => sum + candidate.bytes,
+          skipped ? 0 : entryBytes,
+        );
+        let evictions = 0;
+        for (const candidate of candidates) {
+          if (count <= limits.maxEntries && bytes <= limits.maxBytes) {
+            break;
+          }
+          store.delete(candidate.cacheKey);
+          bytes -= candidate.bytes;
+          count -= 1;
+          evictions += 1;
+        }
+        if (skipped) {
+          if (
+            entries.some((cached) => cached.cacheKey === entry.cacheKey)
+          ) {
+            store.delete(entry.cacheKey);
+            evictions += 1;
+          }
+        } else {
+          store.put(entry);
+        }
+        return { evictions, skipped };
+      },
+    );
+    this.persistentMetrics.evictions += changes.evictions;
+    this.persistentMetrics.skippedWrites += Number(changes.skipped);
+  }
+
+  private async evictForQuota(database: IDBDatabase): Promise<number> {
+    const evicted = await this.mutateNamespace(
+      database,
+      (entries, store) => {
+        const count = Math.min(32, Math.ceil(entries.length / 4));
+        const victims = entries
+          .sort(comparePersistentRecency)
+          .slice(0, count);
+        for (const entry of victims) {
+          store.delete(entry.cacheKey);
+        }
+        return victims.length;
+      },
+    );
+    this.persistentMetrics.evictions += evicted;
+    return evicted;
+  }
+
+  private async mutateNamespace<T>(
+    database: IDBDatabase,
+    mutate: (entries: PersistedCacheEntry[], store: IDBObjectStore) => T,
+  ): Promise<T> {
+    const transaction = database.transaction("objects", "readwrite");
+    const completed = transactionToPromise(transaction);
+    const store = transaction.objectStore("objects");
+    const request = store.index("namespace").getAll(
+      IDBKeyRange.only(this.namespace),
+    );
+    let result!: T;
+    let failure: unknown;
+    request.onsuccess = () => {
+      try {
+        result = mutate(request.result as PersistedCacheEntry[], store);
+      } catch (error) {
+        failure = error;
+        transaction.abort();
+      }
+    };
+    try {
+      await completed;
+    } catch (error) {
+      throw failure ?? error;
+    }
+    return result;
   }
 
   async delete(key: string): Promise<void> {
@@ -561,10 +730,11 @@ export class TieredObjectCache {
 
   constructor(
     private readonly memory: MemoryObjectCache,
-    private readonly persistent: PersistentObjectCache,
+    private readonly persistent: PersistentObjectCache | false,
     policy: CachePolicy = "content",
   ) {
     this.policy = policy;
+    this.persistentAvailable = persistent !== false;
   }
 
   setPolicy(policy: CachePolicy): void {
@@ -588,7 +758,7 @@ export class TieredObjectCache {
     }
 
     let persisted: CachedJsonObject | null = null;
-    if (this.persistentAvailable) {
+    if (this.persistentAvailable && this.persistent) {
       try {
         persisted = await this.persistent.get(key);
       } catch {
@@ -611,7 +781,7 @@ export class TieredObjectCache {
     }
     this.writes += 1;
     this.memory.set(entry);
-    if (this.persistentAvailable) {
+    if (this.persistentAvailable && this.persistent) {
       try {
         await this.persistent.set(entry);
       } catch {
@@ -622,7 +792,7 @@ export class TieredObjectCache {
 
   async delete(key: string): Promise<void> {
     this.memory.delete(key);
-    if (this.persistentAvailable) {
+    if (this.persistentAvailable && this.persistent) {
       try {
         await this.persistent.delete(key);
       } catch {
@@ -637,7 +807,7 @@ export class TieredObjectCache {
 
   async clearAll(): Promise<void> {
     this.memory.clear();
-    if (this.persistentAvailable) {
+    if (this.persistentAvailable && this.persistent) {
       try {
         await this.persistent.clear();
       } catch {
@@ -649,7 +819,9 @@ export class TieredObjectCache {
   async destroy(): Promise<void> {
     this.memory.clear();
     try {
-      await this.persistent.destroy();
+      if (this.persistent) {
+        await this.persistent.destroy();
+      }
     } catch (error) {
       this.disablePersistent();
       throw error;
@@ -662,10 +834,16 @@ export class TieredObjectCache {
     this.misses = 0;
     this.writes = 0;
     this.persistentErrors = 0;
+    if (this.persistent instanceof IndexedDbObjectCache) {
+      this.persistent.resetMetrics();
+    }
   }
 
   metrics(): BrowserCacheMetrics {
     const memory = this.memory.stats();
+    const persistent = this.persistent instanceof IndexedDbObjectCache
+      ? this.persistent.metrics()
+      : undefined;
     return {
       policy: this.policy,
       memoryHits: this.memoryHits,
@@ -676,6 +854,11 @@ export class TieredObjectCache {
       memoryBytes: memory.bytes,
       evictions: memory.evictions,
       persistentErrors: this.persistentErrors,
+      persistentAvailable: this.persistentAvailable,
+      persistentEvictions: persistent?.evictions ?? 0,
+      persistentQuotaRetries: persistent?.quotaRetries ?? 0,
+      persistentQuotaRecoveries: persistent?.quotaRecoveries ?? 0,
+      persistentSkippedWrites: persistent?.skippedWrites ?? 0,
     };
   }
 
@@ -726,6 +909,42 @@ function estimateEntryBytes(entry: CachedJsonObject): number {
   );
 }
 
+function emptyPersistentMetrics(): PersistentCacheMetrics {
+  return {
+    evictions: 0,
+    quotaRetries: 0,
+    quotaRecoveries: 0,
+    skippedWrites: 0,
+  };
+}
+
+function estimatePersistedEntryBytes(entry: PersistedCacheEntry): number {
+  const encoder = new TextEncoder();
+  return (
+    entry.ciphertext.byteLength +
+    entry.iv.byteLength +
+    48 +
+    [entry.key, entry.etag, entry.cacheKey, entry.namespace].reduce(
+      (bytes, value) => bytes + encoder.encode(value).byteLength,
+      0,
+    )
+  );
+}
+
+function comparePersistentRecency(
+  first: { checkedAt: number; cacheKey: string },
+  second: { checkedAt: number; cacheKey: string },
+): number {
+  return (
+    first.checkedAt - second.checkedAt ||
+    (first.cacheKey < second.cacheKey
+      ? -1
+      : first.cacheKey > second.cacheKey
+        ? 1
+        : 0)
+  );
+}
+
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -739,10 +958,7 @@ function transactionToPromise(
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
-    transaction.onerror = () =>
-      reject(
-        transaction.error ?? new Error("IndexedDB transaction failed"),
-      );
+    // Request errors can fire before transaction.error contains the cause.
     transaction.onabort = () =>
       reject(
         transaction.error ?? new Error("IndexedDB transaction aborted"),

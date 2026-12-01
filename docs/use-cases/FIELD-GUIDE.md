@@ -44,6 +44,12 @@ Store only metadata and authorised object references in ThimbleDB.
 Use content caching for guides and templates. Display the time of the last
 successful HEAD check so users can distinguish current and cached data.
 
+Optional [persistent-cache budgets](../BROWSER-CACHE.md) can limit retained
+objects, but eviction can remove a HEAD or page needed for an offline read.
+Size the working set on representative devices and show cache loss or quota
+fallback explicitly. Neither a persistence grant nor a successful earlier
+read guarantees that every required object remains available.
+
 ```ts
 const template = await db.get(
   "inspection-templates",
@@ -72,8 +78,10 @@ tenant isolation, delete/restore, and cache clearing on logout.
 
 ## Validation checklist
 
-- Previously loaded guides remain readable without network access.
+- Guides whose complete cache paths remain retained are readable without
+  network access.
 - Never-loaded records fail clearly while offline.
+- Evicted or incomplete cache paths fail clearly while offline.
 - Writes do not report success when the authority is unavailable.
 - Cached data is encrypted in IndexedDB.
 - Device cache keys differ from scope data keys.

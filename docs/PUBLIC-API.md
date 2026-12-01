@@ -33,6 +33,23 @@ import { createThimbleClient } from "thimbledb";
 const db = await createThimbleClient();
 ```
 
+For optional per-authority-and-scope IndexedDB limits:
+
+```ts
+const db = await createThimbleClient({
+  persistentCacheLimits: {
+    maxEntries: 128,
+    maxBytes: 4 * 1024 * 1024,
+  },
+});
+```
+
+`PersistentCacheLimits` and `PersistentCacheMetrics` are root-exported types.
+Omitting the limits preserves existing persistence behaviour. Limits apply
+only to the built-in adapter; combining them with disabled or custom
+persistence is rejected. See [Browser cache budgets](BROWSER-CACHE.md) for
+accounting, diagnostics, measured cost, and offline limitations.
+
 Typed collection:
 
 ```ts

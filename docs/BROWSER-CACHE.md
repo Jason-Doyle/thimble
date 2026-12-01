@@ -1,0 +1,233 @@
+# Browser cache budgets
+
+Use an optional persistent-cache budget when an application should retain a
+bounded working set of encrypted browser objects. Object storage remains the
+durable source of truth. Eviction reduces offline coverage and can increase
+subsequent network reads.
+
+## Enable a namespace budget
+
+```ts
+import { createThimbleClient } from "thimbledb";
+
+const db = await createThimbleClient({
+  persistentCacheLimits: {
+    maxEntries: 128,
+    maxBytes: 4 * 1024 * 1024,
+  },
+});
+```
+
+Both limits must be positive safe integers. They apply together to the
+built-in IndexedDB namespace for one authority and scope, across that scope's
+collections in the selected database. Entries are protocol objects, such as a
+HEAD, trie node, or snapshot page; they are not individual document counts.
+
+Omitting `persistentCacheLimits` preserves the existing unbounded persistent
+cache and quota-error fallback. Memory keeps its separate existing LRU limits.
+The option does not change stored database objects, encryption, key grants,
+HEAD freshness, or the IndexedDB schema version.
+
+Do not combine `persistentCacheLimits` with `persistentCache: false` or a
+custom `persistentCache`; the factory rejects these combinations. Where
+IndexedDB is unavailable, the factory continues with memory only.
+
+## Eviction and byte accounting
+
+After a successful bounded write, that namespace's persisted objects satisfy
+both limits. Eviction and insertion share one IndexedDB read-write transaction,
+so cooperating tabs cannot each retain a separate full budget. All writers
+must use the same limits. An older or unbounded writer can grow the namespace
+again; the next bounded write trims it.
+
+Existing objects are trimmed on the next bounded write, rather than when a
+client connects or reads. Objects with the oldest `checkedAt` are removed
+first, with cache-key ordering to break ties. The incoming object is retained
+if it fits. This is coarse check recency, not exact access-order LRU.
+Successful memory and IndexedDB hits do not write recency metadata.
+
+The charged size is:
+
+- AES-GCM ciphertext bytes, including the authentication tag
+- IV bytes
+- UTF-8 bytes for the object key, ETag, stored cache key, and namespace
+- a fixed 48-byte metadata allowance per entry
+
+This is an accounting budget. It excludes the shared device key, browser
+indexes, database allocation, and implementation-specific storage overhead.
+It does not cap physical disk usage or reserve any part of the browser's
+origin-wide quota.
+
+An object that cannot fit is not persisted. Any older persisted copy of the
+same key is removed, and the value follows the normal memory policy.
+`persistentSkippedWrites` records the skip. Other objects are only evicted if
+the namespace itself needs trimming.
+
+The implementation reads the namespace's encrypted rows on each bounded
+write. Large legacy caches can therefore make the first trim expensive, and
+large configured budgets increase scan time and transient memory use.
+Read-write transactions serialise on the shared `objects` store, so other
+namespaces in that IndexedDB database can wait for the scan even though their
+rows are not read or evicted.
+Choose limits from the application's protocol-object working set and test
+representative devices.
+
+## Quota recovery and cleanup
+
+A recognised `QuotaExceededError` during a bounded encrypted-object write
+allows one recovery cycle:
+
+1. Abort the failed transaction, including any staged eviction.
+2. Commit eviction of the oldest quarter of that namespace, rounded up and
+   limited to 32 entries.
+3. Retry the object write once, with the normal budget enforcement.
+
+There is no retry if the namespace has nothing to evict. A failed eviction,
+second quota failure, or another storage error retains the existing
+memory-only fallback for that `TieredObjectCache` instance. Database-open and
+device-key-initialisation failures also fall back to memory. Recovery is
+limited to this namespace; it never clears the origin or another authority.
+
+Budget and quota eviction retain the namespace's non-extractable device key.
+Normal cache clearing also retains it so another tab can continue decrypting
+its objects. Logout still destroys the scope cache and key, and cleanup
+failures still surface.
+
+ThimbleDB does not automatically call `navigator.storage.persist()`.
+Applications control any persistence request and handle its denial. Browser
+storage estimates are approximate, and even an available cache does not
+guarantee that a complete document path is retained for offline use.
+
+## Diagnostics
+
+Read `db.metrics().cache` or `connection.cache.metrics()`:
+
+| Field | Meaning |
+| --- | --- |
+| `persistentAvailable` | Persistence is configured and has not been disabled by a cache failure. This does not confirm a browser persistence grant or complete offline coverage. |
+| `persistentEvictions` | Objects removed by committed budget or quota eviction in this built-in adapter instance, including an old copy removed for an oversized replacement. |
+| `persistentQuotaRetries` | Recovery retries attempted after committed quota eviction. |
+| `persistentQuotaRecoveries` | Recovery retries that completed successfully. |
+| `persistentSkippedWrites` | Incoming objects excluded because they exceed the byte budget. |
+| `persistentErrors` | Persistent-operation failures observed by the tiered cache. |
+
+Built-in adapter counters are per instance, not aggregated across tabs.
+`resetMetrics()` resets the new counters but does not re-enable persistence
+after a failure. A new connection creates a new cache instance.
+
+Custom adapters keep the existing `PersistentObjectCache` interface and
+control their own policy. The built-in eviction, retry, and skip counters are
+zero for custom delegates; their unrelated diagnostic methods are not called.
+
+Manual integrations can pass limits as the third
+`IndexedDbObjectCache(namespace, databaseName, limits)` argument and use that
+cache directly in `TieredObjectCache`. `TieredObjectCache` also accepts `false`
+as its persistent tier. A bounded built-in cache cannot be used as a shared
+custom delegate in `NamespacedPersistentObjectCache` or the connection
+factory: eviction could remove the custom-adapter cleanup registry. Use the
+factory's `persistentCacheLimits` option instead.
+
+## Measured browser cost
+
+The [raw Windows experiment](../evidence/browser-cache-windows-2026-12-01.json)
+retains every timed sample and warmup, browser versions, environment, operation
+counts, and LF-normalised source hashes. Its `gitHead` identifies the 4.0.0
+baseline parent; the source hashes identify the working-tree candidate that
+was actually measured.
+
+The run used Node 22.22.2 on a shared Windows 11 x64 host with an Intel
+i5-14600K, Chromium 153.0.8010.12, Firefox 155.0, and Playwright WebKit 26.6.
+WebKit on Windows does not qualify Safari on Apple hardware.
+
+Both policies used the same candidate source and began each round with 128 or
+512 persisted entries. The baseline omitted the opt-in limits; it was not a
+second installed package release. New keys were inserted after 16 warmups,
+with 96 measured writes per round and three rounds with alternating policy
+order. Bounded cases used the initial entry count as their entry limit and a
+16 MiB byte budget. Each value contained 2 KiB of text plus its JSON wrapper.
+
+The baseline grows by 112 objects per round; the bounded case stays at its
+entry limit. Timings include encryption, IndexedDB completion, and any budget
+eviction. Percentiles use the nearest rank across 288 successful writes per
+table row. All 3,456 measured writes and 576 warmups succeeded.
+
+| Browser | Initial entries | Default p50 ms | Default p95 ms | Bounded p50 ms | Bounded p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chromium | 128 | 0.1000 | 0.3000 | 1.9000 | 2.3000 |
+| Chromium | 512 | 0.1000 | 0.2000 | 8.0000 | 12.1000 |
+| Firefox | 128 | 0.0000 | 1.0000 | 2.0000 | 3.0000 |
+| Firefox | 512 | 0.0000 | 1.0000 | 9.0000 | 10.0000 |
+| WebKit | 128 | 16.0000 | 18.0000 | 31.0000 | 32.0000 |
+| WebKit | 512 | 16.0000 | 18.0000 | 31.0000 | 32.0000 |
+
+Values are rounded to four decimal places; raw samples are authoritative.
+Browser clock quantisation affects these small measurements, including the
+zero-duration Firefox samples. Each policy used one read-write transaction
+and one object put per measured write. At capacity, the bounded policy also
+used one namespace scan and one deletion.
+
+The experiment's predeclared gate required bounded-write p95 at 512 resident
+entries to remain at or below 50 ms in every tested engine. The run passed.
+This shared-host result does not establish a general latency bound.
+
+![Persistent browser-cache write p95 from 512 initial entries](../site/public/benchmarks/browser-cache-write-p95.svg)
+
+A separate growth case inserted 128 objects with 8 KiB text values. The
+bounded policy used 64 entries and 128 KiB as simultaneous limits. The byte
+limit bound first. All 768 writes across both policies and three engines
+succeeded, with the same retained counts in each engine:
+
+| Policy | Inserted objects | Retained objects | Accounted bytes | Ciphertext bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 128 | 128 | 1,064,630 | 1,052,032 |
+| Bounded | 128 | 15 | 124,800 | 123,285 |
+
+The difference is eviction, not compression. The bounded cache deliberately
+retains fewer objects. This experiment does not measure end-to-end application
+latency, network savings, physical disk consumption, battery cost, production
+quota frequency, mobile browsers, or persistent real-user profiles.
+
+## Reproduce and qualify
+
+After installing the repository's locked dependencies and Playwright browsers:
+
+```powershell
+npm run check
+npm test -- tests/browser-cache-limits.test.ts tests/browser-cache-failure.test.ts tests/browser-client.test.ts tests/browser-connect.test.ts
+npm run test:e2e -- tests/e2e/browser-cache.spec.ts tests/e2e/authenticated-store.spec.ts
+npm run benchmark:browser-cache -- --output evidence\browser-cache-run.json --chart site\public\benchmarks\browser-cache-run.svg
+```
+
+The [benchmark harness](../benchmarks/browser-cache.mjs) starts a loopback-only
+Vite helper, uses isolated browser databases, and closes its helper and
+browsers on completion. It does not deploy services or change cloud resources.
+
+[Unit cases](../tests/browser-cache-limits.test.ts) cover byte and entry
+limits, replacements, oversized values, legacy rows, concurrent writers,
+namespace/key retention, rollback, bounded retries, and default-path
+transaction counts. The
+[browser cases](../tests/e2e/browser-cache.spec.ts) cover concurrent tabs,
+online refetch, incomplete offline coverage, injected quota failures, and a
+denied persistence result without an automatic permission request.
+
+Chromium additionally uses a browser-enforced 1 MiB origin quota configured
+before opening the cache. Firefox and WebKit use injected quota exceptions;
+their browser-managed origin quota is not exhausted by this test. Physical
+disk exhaustion and power-loss durability are not qualified.
+
+## Fit and rejection criteria
+
+Use these limits when losing some cached objects is acceptable and the
+application benefits from controlling a small persisted working set. Retain
+the opt-in policy until measurements on the intended browsers and devices
+support a broader default.
+
+Reject this setup for guaranteed offline datasets, unsynchronised local write
+queues, strict physical-disk caps, or workloads that cannot tolerate namespace
+scans on cache writes. Do not promise offline availability after eviction or
+quota fallback. A cache miss requires the normal authorised remote read and
+fails clearly if the network is unavailable.
+
+Platform references:
+[browser storage quotas and eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+and [IndexedDB transactions](https://w3c.github.io/IndexedDB/#transaction-scheduling).

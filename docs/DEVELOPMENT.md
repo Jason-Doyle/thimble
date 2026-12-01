@@ -87,6 +87,10 @@ The factory:
 
 Advanced applications can still construct each component directly.
 
+The built-in persistent cache also accepts opt-in namespace limits through
+`persistentCacheLimits`. Defaults remain unchanged. See
+[Browser cache budgets](BROWSER-CACHE.md) before relying on offline coverage.
+
 ## Move to production identity
 
 Before deployment:

@@ -17,6 +17,7 @@
 | [Architecture](ARCHITECTURE.md) | Components, data flow, scopes, and provider model |
 | [In-app and separate authority deployment](AUTHORITY-DEPLOYMENT.md) | Topologies, scaling opportunities, trust boundaries, and origin requirements |
 | [System diagrams](DIAGRAMS.md) | Trust, deployment, read, write, deletion, key, migration, Studio, and provider flows |
+| [Browser cache budgets](BROWSER-CACHE.md) | Opt-in namespace limits, quota recovery, offline coverage, diagnostics, and browser measurements |
 | [Storage providers](STORAGE-PROVIDERS.md) | Provider abstraction, support levels, and conformance |
 | [Security](SECURITY.md) | Threat model, keys, encryption, revocation, and XSS boundary |
 | [Authentication](AUTHENTICATION.md) | External identity mappings, sessions, and scope grants |

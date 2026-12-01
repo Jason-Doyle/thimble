@@ -700,6 +700,11 @@ function renderMetrics(): void {
     ["Memory entries", metrics.cache.memoryEntries],
     ["Memory size", formatBytes(metrics.cache.memoryBytes)],
     ["Evictions", metrics.cache.evictions],
+    ["Persistence available", metrics.cache.persistentAvailable],
+    ["Persistent evictions", metrics.cache.persistentEvictions],
+    ["Quota retries", metrics.cache.persistentQuotaRetries],
+    ["Quota recoveries", metrics.cache.persistentQuotaRecoveries],
+    ["Skipped persistent writes", metrics.cache.persistentSkippedWrites],
     ["Persistent cache errors", metrics.cache.persistentErrors],
   ];
   metricsOutput.replaceChildren(

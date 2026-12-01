@@ -13,6 +13,11 @@ Studio downloads NDJSON by default. Its existing authenticated collection
 export API accepts `?format=toon` for TOON consumers without changing stored
 data. See [export formats and limits](https://thimbledb.com/docs/studio/#export-format).
 
+Browser persistence keeps its existing default. Applications can opt into
+`persistentCacheLimits` when creating their client to bound encrypted
+IndexedDB objects per authority and scope. Eviction reduces offline coverage;
+review [cache budgets and measured cost](https://thimbledb.com/docs/browser-cache/).
+
 The local authority:
 
 - binds only to `127.0.0.1`

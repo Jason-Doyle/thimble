@@ -12,6 +12,9 @@
 - Private object bodies do not contain plaintext JSON.
 - Persistent browser cache entries can be encrypted with a non-extractable
   device key.
+- Opt-in persistent namespace budgets bound accounted bytes and entries in
+  cooperating writers. Browser cases cover quota recovery and online refetch
+  after eviction; see [Browser cache budgets](BROWSER-CACHE.md).
 - The same envelope, trie, and snapshot code bundles for Node and Cloudflare
   Workers.
 - Real R2 conditional writes, external sessions, retained deletion, and
@@ -48,6 +51,9 @@
 - Identity-provider availability affects new session creation.
 - Garbage collection and lifecycle policy are required.
 - Browser storage quotas and eviction differ by browser.
+- Persistent cache budgets add a namespace scan to each bounded cache write
+  and reduce offline coverage. Local browser measurements do not establish
+  end-to-end latency or fewer production quota failures.
 - Encrypted object access still exposes ciphertext sizes and traffic patterns
   to the authority and storage provider.
 - Search, joins, and aggregate views require derived systems.
