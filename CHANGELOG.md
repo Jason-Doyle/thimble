@@ -6,6 +6,8 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+## 4.0.0 - 2026-11-30
+
 - Added explicit `format=toon` downloads to the existing session-protected
   Studio collection export API on Node and Cloudflare. NDJSON remains the
   default; storage, typed query results, and CLI archives are unchanged.
@@ -21,6 +23,35 @@ The format follows Keep a Changelog and the package uses semantic versioning.
   changing stored protocol objects.
 - Corrected GHCR visibility guidance after the first image and chart packages
   inherited public access without a manual settings change.
+
+### When TOON export is useful
+
+Use the optional export when an external tool or model-context workflow already
+accepts TOON, for example a small collection of approved reference facts,
+catalogue rows, or task-state records. Flat, similarly shaped records can share
+field headers. Measure the actual output and tokenizer; fewer tokens, lower
+cost, and better model accuracy are not guaranteed.
+
+The export contains the whole live collection, without filtering or projection.
+Use a dedicated approved-context collection or typed queries when only selected
+records or fields should be disclosed. Exported data is plaintext and document
+content remains untrusted. There is no automatic model integration or TOON
+import. Keep NDJSON for existing consumers and CLI migration archives.
+
+### Upgrade from 3.x
+
+This is a major release because local staging names are now reserved and local
+replacement changes file identity. Before upgrading, migrate legitimate local
+objects with path components matching `.thimbledb-write-<UUID>.tmp`, using the
+case-insensitive hexadecimal 8-4-4-4-12 UUID form. Do not rely on preserved
+ownership, custom ACLs, extended attributes, timestamps, hard links, alternate
+data streams, or writes through destination symlinks. See the
+[local provider guide](docs/STORAGE-PROVIDERS.md#local-filesystem).
+
+Use one local store instance per root in one process. Atomic replacement does
+not add multi-process coordination or establish power-loss durability. The
+TDB1 envelope, stored JSON, collection layouts, and normal browser APIs are
+unchanged; no storage-format rewrite is required for this release.
 
 ## 3.3.0 - 2026-09-28
 

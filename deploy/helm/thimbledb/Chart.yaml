@@ -2,8 +2,8 @@ apiVersion: v2
 name: thimbledb
 description: Deploy the ThimbleDB Node authority to Kubernetes.
 type: application
-version: 3.3.0
-appVersion: "3.3.0"
+version: 4.0.0
+appVersion: "4.0.0"
 kubeVersion: ">=1.28.0-0"
 home: https://thimbledb.com
 sources:

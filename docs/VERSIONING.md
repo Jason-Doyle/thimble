@@ -143,6 +143,44 @@ are unchanged. The Helm chart and image are optional distribution surfaces.
 Existing package, Worker, Lambda, and Container Apps deployments remain
 compatible.
 
+## Version 4.0
+
+Version 4.0 adds optional TOON collection exports and changes local filesystem
+replacement behaviour:
+
+- Studio's existing session-protected collection export accepts `format=toon`
+  on Node and Cloudflare
+- NDJSON remains the default and the Studio download format
+- TOON output has explicit size, nesting, value-count, and Unicode limits
+- local writes use synced same-directory staging followed by replacement
+- Trie configuration validation reuses already-loaded secondary-index pages
+
+This is a major release because the local provider now reserves path components
+matching `.thimbledb-write-<UUID>.tmp`, case-insensitively, with the hexadecimal
+8-4-4-4-12 UUID form. Previously valid keys using that form are rejected and
+excluded from listings. Migrate any legitimate matching objects before
+upgrading.
+
+Local replacement also creates a new file identity. Custom ACLs, ownership,
+extended attributes, timestamps, hard-link relationships, and Windows alternate
+data streams are not preserved. Destination symlinks are replaced rather than
+written through. Use regular files in a private writable directory and one
+`LocalObjectStore` instance per root. See the
+[local provider guide](STORAGE-PROVIDERS.md#local-filesystem) for the full
+permissions, interruption, and durability limits.
+
+The TOON option itself is compatible and opt-in. It does not change the TDB1
+envelope, stored JSON representation, collection layouts, typed query results,
+or CLI migration archives. Existing TDB1 collections do not require a
+storage-format rewrite for this release. TOON is not a storage format or an
+import format.
+
+Use TOON only when the downstream consumer accepts it. Flat, similarly shaped
+records can share field headers, but token savings and model accuracy depend on
+the data and consumer and are not guaranteed. See
+[Studio exports](STUDIO.md#export-format) and
+[AI context](use-cases/AI-CONTEXT.md) for selection and access boundaries.
+
 ## Object protocol version
 
 `TDB1` is stored in every object envelope. Protocol compatibility is separate

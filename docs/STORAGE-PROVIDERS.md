@@ -128,8 +128,8 @@ Names matching `.thimbledb-write-<UUID>.tmp`, with the hexadecimal
 8-4-4-4-12 UUID form, are reserved path components, case-insensitively.
 They cannot be used as local object keys and are excluded from `list()`.
 Ordinary `.tmp` names and similar names without that UUID form remain valid.
-Before adopting this naming rule, migrate any existing objects that use the
-reserved form.
+Before upgrading to 4.0, migrate any existing objects that use the reserved
+form.
 
 Failed writes attempt to remove their own temporary files. An abrupt stop or
 a cleanup error can leave an orphan, but it does not become a listed object.

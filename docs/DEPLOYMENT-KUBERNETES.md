@@ -100,7 +100,7 @@ Chart and application versions remain aligned. Install an exact version:
 ```powershell
 helm upgrade --install thimbledb `
   oci://ghcr.io/jason-doyle/charts/thimbledb `
-  --version 3.3.0 `
+  --version 4.0.0 `
   --namespace thimbledb `
   --values .\thimbledb-values.yaml `
   --wait `
@@ -208,16 +208,16 @@ SBOM.
 Use the release-specific workflow identity when verifying either artifact:
 
 ```text
-https://github.com/Jason-Doyle/thimble/.github/workflows/publish.yml@refs/tags/v3.3.0
+https://github.com/Jason-Doyle/thimble/.github/workflows/publish.yml@refs/tags/v4.0.0
 ```
 
 Example image verification:
 
 ```powershell
-docker buildx imagetools inspect ghcr.io/jason-doyle/thimbledb:3.3.0
+docker buildx imagetools inspect ghcr.io/jason-doyle/thimbledb:4.0.0
 
 cosign verify `
-  --certificate-identity "https://github.com/Jason-Doyle/thimble/.github/workflows/publish.yml@refs/tags/v3.3.0" `
+  --certificate-identity "https://github.com/Jason-Doyle/thimble/.github/workflows/publish.yml@refs/tags/v4.0.0" `
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" `
   ghcr.io/jason-doyle/thimbledb@sha256:<manifest-digest>
 ```
@@ -225,10 +225,10 @@ cosign verify `
 `helm pull` prints the immutable chart digest:
 
 ```powershell
-helm pull oci://ghcr.io/jason-doyle/charts/thimbledb --version 3.3.0
+helm pull oci://ghcr.io/jason-doyle/charts/thimbledb --version 4.0.0
 
 cosign verify `
-  --certificate-identity "https://github.com/Jason-Doyle/thimble/.github/workflows/publish.yml@refs/tags/v3.3.0" `
+  --certificate-identity "https://github.com/Jason-Doyle/thimble/.github/workflows/publish.yml@refs/tags/v4.0.0" `
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" `
   ghcr.io/jason-doyle/charts/thimbledb@sha256:<manifest-digest>
 ```
