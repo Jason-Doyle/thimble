@@ -189,6 +189,7 @@ storage before horizontally scaling a Node authority.
 
 - framework-free browser client
 - memory and encrypted IndexedDB caches
+- opt-in [persistent-cache budgets and quota recovery](docs/BROWSER-CACHE.md)
 - brokered immutable object reads
 - ETag HEAD revalidation and offline fallback
 - access-scope-separated collection trees

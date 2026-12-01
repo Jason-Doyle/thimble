@@ -116,7 +116,11 @@ test("authenticates externally, reads, writes, persists cache, and logs out", as
       scope: { id: string };
     };
     const client = await createThimbleClient({
-      persistentCache: false,
+      indexedDbName: "bounded-authenticated-e2e",
+      persistentCacheLimits: {
+        maxEntries: 8,
+        maxBytes: 1024 * 1024,
+      },
     });
     const documents = [
       {

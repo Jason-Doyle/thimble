@@ -14,7 +14,10 @@ export default function remarkRepositoryLinks(options) {
    */
   return (tree, file) => {
     walk(tree, (node) => {
-      if (node.type !== "link" || typeof node.url !== "string") {
+      if (
+        (node.type !== "link" && node.type !== "image") ||
+        typeof node.url !== "string"
+      ) {
         return;
       }
       if (
@@ -36,6 +39,15 @@ export default function remarkRepositoryLinks(options) {
       const repositoryRelative = path
         .relative(repositoryRoot, absolute)
         .replaceAll("\\", "/");
+
+      if (node.type === "image") {
+        if (repositoryRelative.startsWith("site/public/")) {
+          node.url =
+            `/${repositoryRelative.slice("site/public/".length)}` +
+            `${fragment ? `#${fragment}` : ""}`;
+        }
+        return;
+      }
 
       if (target.toLowerCase().endsWith(".md")) {
         const id =

@@ -17,6 +17,7 @@ import {
   NamespacedMemoryObjectCache,
   NamespacedPersistentObjectCache,
   TieredObjectCache,
+  type PersistentCacheLimits,
   type PersistentObjectCache,
 } from "./cache.js";
 import { ThimbleClient } from "./client.js";
@@ -65,6 +66,7 @@ export type CreateThimbleClientOptions = {
   fetchImplementation?: typeof fetch;
   memoryCache?: MemoryObjectCache;
   persistentCache?: PersistentObjectCache | false;
+  persistentCacheLimits?: PersistentCacheLimits;
   indexedDbName?: string;
   channelName?: string;
   layoutCheckTtlMs?: number;
@@ -108,6 +110,14 @@ export async function createThimbleClient(
 export async function createThimbleConnection(
   options: CreateThimbleClientOptions = {},
 ): Promise<ThimbleConnection> {
+  if (
+    options.persistentCacheLimits !== undefined &&
+    options.persistentCache !== undefined
+  ) {
+    throw new Error(
+      "persistentCacheLimits requires the built-in IndexedDB cache",
+    );
+  }
   const fetchImplementation =
     options.fetchImplementation ?? globalThis.fetch;
   if (!fetchImplementation) {
@@ -181,17 +191,18 @@ export async function createThimbleConnection(
   );
   const persistent =
     options.persistentCache === false
-      ? new NullPersistentObjectCache()
+      ? false
       : options.persistentCache
         ? new NamespacedPersistentObjectCache(
             namespace,
             options.persistentCache,
           )
         : typeof indexedDB === "undefined"
-          ? new NullPersistentObjectCache()
+          ? false
           : new IndexedDbObjectCache(
               namespace,
               options.indexedDbName,
+              options.persistentCacheLimits,
             );
   const cache = new TieredObjectCache(
     memory,
@@ -456,28 +467,6 @@ function isStringArray(value: unknown): value is string[] {
     Array.isArray(value) &&
     value.every((item) => typeof item === "string")
   );
-}
-
-class NullPersistentObjectCache implements PersistentObjectCache {
-  get(): Promise<null> {
-    return Promise.resolve(null);
-  }
-
-  set(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  delete(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  clear(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  destroy(): Promise<void> {
-    return Promise.resolve();
-  }
 }
 
 class CacheNamespaceRegistry {

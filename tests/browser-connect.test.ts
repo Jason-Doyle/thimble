@@ -24,9 +24,116 @@ describe("browser connection factory", () => {
     expect(connection.client).toBeInstanceOf(ThimbleClient);
     expect(connection.config.scope.id).toBe("user:user-1");
     expect(connection.cache.metrics().policy).toBe("content");
+    expect(connection.cache.metrics().persistentAvailable).toBe(false);
     expect(requests).toEqual([
       "https://app.example.test/api/config",
     ]);
+  });
+
+  it("applies opt-in limits to the built-in persistent namespace", async () => {
+    const connection = await createThimbleConnection({
+      configurationUrl: "https://app.example.test/api/config",
+      indexedDbName: `bounded-connection-${crypto.randomUUID()}`,
+      persistentCacheLimits: {
+        maxEntries: 1,
+        maxBytes: 1024 * 1024,
+      },
+      fetchImplementation: () =>
+        Promise.resolve(Response.json(browserConfig(false))),
+    });
+    const entry: CachedJsonObject = {
+      key: "first",
+      etag: "etag",
+      value: "cached",
+      cachedAt: 1,
+      checkedAt: 1,
+      immutable: true,
+    };
+    try {
+      await connection.cache.set(entry);
+      await connection.cache.set({
+        ...entry,
+        key: "second",
+        checkedAt: 2,
+      });
+      connection.cache.clearMemory();
+
+      await expect(connection.cache.get("first")).resolves.toBeNull();
+      await expect(connection.cache.get("second")).resolves.toMatchObject({
+        key: "second",
+      });
+      expect(connection.cache.metrics()).toMatchObject({
+        persistentAvailable: true,
+        persistentEvictions: 1,
+      });
+    } finally {
+      await connection.cache.destroy();
+      connection.client.close();
+    }
+  });
+
+  it.each(["disabled", "custom"])(
+    "rejects limits with %s persistence rather than silently ignoring them",
+    async (kind) => {
+      await expect(createThimbleConnection({
+        persistentCache:
+          kind === "disabled" ? false : new TestPersistentCache(),
+        persistentCacheLimits: {
+          maxEntries: 1,
+          maxBytes: 1024,
+        },
+        fetchImplementation: () => {
+          throw new Error("Configuration must not be fetched");
+        },
+      })).rejects.toThrow("requires the built-in IndexedDB cache");
+    },
+  );
+
+  it("rejects a bounded custom delegate whose eviction could remove the cleanup registry", async () => {
+    const persistent = new IndexedDbObjectCache(
+      "custom",
+      `bounded-custom-${crypto.randomUUID()}`,
+      { maxEntries: 1, maxBytes: 1024 },
+    );
+
+    await expect(createThimbleConnection({
+      configurationUrl: "https://app.example.test/api/config",
+      persistentCache: persistent,
+      fetchImplementation: () =>
+        Promise.resolve(Response.json(browserConfig(false))),
+    })).rejects.toThrow("Use persistentCacheLimits");
+  });
+
+  it("retains support for an unbounded custom IndexedDB delegate", async () => {
+    const persistent = new IndexedDbObjectCache(
+      "custom",
+      `unbounded-custom-${crypto.randomUUID()}`,
+    );
+    const connection = await createThimbleConnection({
+      configurationUrl: "https://app.example.test/api/config",
+      persistentCache: persistent,
+      fetchImplementation: () =>
+        Promise.resolve(Response.json(browserConfig(false))),
+    });
+    const entry: CachedJsonObject = {
+      key: "object",
+      etag: "etag",
+      value: "cached",
+      cachedAt: 1,
+      checkedAt: 1,
+      immutable: true,
+    };
+    try {
+      await connection.cache.set(entry);
+      connection.cache.clearMemory();
+      await expect(connection.cache.get("object")).resolves.toEqual(entry);
+      await connection.cache.destroy();
+      await expect(connection.cache.get("object")).resolves.toBeNull();
+    } finally {
+      connection.client.close();
+      await persistent.destroy();
+      persistent.close();
+    }
   });
 
   it("imports encrypted scope grants", async () => {

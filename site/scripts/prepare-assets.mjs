@@ -32,6 +32,7 @@ await mkdir(assetsDirectory, { recursive: true });
 await mkdir(evidenceDirectory, { recursive: true });
 await copyFile(sourceLogo, path.join(assetsDirectory, "logo.png"));
 for (const file of [
+  "browser-cache-windows-2026-12-01.json",
   "r2-current-layout-multiregion-2026-09-25.json",
   "r2-current-layout-summary-2026-09-25.csv",
   "write-scaling-regional-worker-2026-09-27.json",

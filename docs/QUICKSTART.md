@@ -295,6 +295,14 @@ On an eligible cold point read, the ready client uses the bounded bundle
 endpoint advertised by a version 3.1 authority. Older or oversized
 deployments automatically use the individual object path.
 
+## Optional persistent-cache limits
+
+Pass `persistentCacheLimits: { maxEntries: 128, maxBytes: 4 * 1024 * 1024 }`
+to `createThimbleClient()` to bound the built-in encrypted IndexedDB namespace.
+Omitting the option preserves the default. Eviction can require online
+refetch and reduce offline coverage. Review the
+[cache policy and measured cost](BROWSER-CACHE.md) before choosing limits.
+
 ## Advanced manual client construction
 
 Applications that need custom readers or caches can construct every component

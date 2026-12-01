@@ -140,6 +140,13 @@ Every cache key is namespaced by authority URL and scope ID, including custom
 cache implementations. Reusing one cache object across users or tenants
 cannot return another scope's decoded values.
 
+Applications can opt into [persistent namespace budgets](BROWSER-CACHE.md).
+Budget eviction and insertion share one IndexedDB transaction, retain the
+device key, and do not update recency on successful cache hits. Quota recovery
+has one bounded eviction-and-retry cycle before memory-only fallback. Limits
+do not reserve browser quota or guarantee offline coverage; the default
+persistent policy is unchanged.
+
 ## Provider model
 
 The database engine depends on an ObjectStore interface rather than a cloud

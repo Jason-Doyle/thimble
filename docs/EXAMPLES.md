@@ -53,6 +53,11 @@ The scaffold includes:
 - Vite development server
 - same-origin packaged Studio at `http://127.0.0.1:5173/studio/`
 
+The generated browser client retains default persistence. Applications can
+pass `persistentCacheLimits` when creating their client to adopt opt-in
+namespace budgets. Review [cache limits and offline coverage](BROWSER-CACHE.md)
+before changing the retained working set.
+
 Standalone templates:
 
 - [Node starter](https://github.com/Jason-Doyle/thimbledb-node-starter)

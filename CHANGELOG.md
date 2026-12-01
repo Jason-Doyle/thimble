@@ -6,6 +6,18 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Added opt-in `persistentCacheLimits` for the built-in encrypted IndexedDB
+  cache, with transactional per-namespace byte/entry budgets and coarse check
+  recency eviction. Existing persistent caching remains the default.
+- Added one bounded namespace eviction-and-retry cycle for recognised quota
+  errors, followed by the existing memory-only fallback on failure.
+- Exposed persistence availability, eviction, quota-retry, recovery, and
+  oversized-write diagnostics. Budgets retain device keys and do not change
+  authentication, logout cleanup, stored protocols, or browser persistence
+  permission requests.
+- Published reproducible Chromium, Firefox, and WebKit cache measurements
+  showing bounded growth and the added IndexedDB write cost.
+
 ## 4.0.0 - 2026-11-30
 
 - Added explicit `format=toon` downloads to the existing session-protected

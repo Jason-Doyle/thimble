@@ -214,6 +214,15 @@ export const docs: DocMeta[] = [
     order: 20,
   },
   {
+    id: "browser-cache",
+    title: "Browser cache budgets",
+    description:
+      "Configure opt-in encrypted namespace budgets, bounded quota recovery, cache diagnostics, and explicit offline limits.",
+    keywords: ["IndexedDB", "cache budgets", "quota recovery", "offline"],
+    group: "Understand",
+    order: 25,
+  },
+  {
     id: "storage-providers",
     title: "Storage providers",
     description:

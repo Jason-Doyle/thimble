@@ -512,7 +512,7 @@ describe("ThimbleDB browser client", () => {
     }
   });
 
-  it("does not use offline fallback after authorization rejection", async () => {
+  it.each([false, true])("rejects unauthorized cached reads (bounded=%s)", async (bounded) => {
     const firstFixture = trieFixture("products", "product-auth");
     const secondFixture = trieFixture("customers", "customer-auth");
     const reader = new FakeReader(
@@ -521,7 +521,7 @@ describe("ThimbleDB browser client", () => {
         ...secondFixture.objects,
       ]),
     );
-    const cache = cacheFor("content", uniqueName());
+    const cache = cacheFor("content", uniqueName(), bounded);
     const client = new ThimbleClient({
       reader,
       cache,
@@ -579,11 +579,11 @@ describe("ThimbleDB browser client", () => {
     ).rejects.toThrow("logged out");
   });
 
-  it("clearing cached objects in one tab does not invalidate another tab's device key", async () => {
+  it.each([false, true])("clearing objects preserves another tab's device key (bounded=%s)", async (bounded) => {
     const databaseName = uniqueName();
-    const first = cacheFor("content", databaseName);
-    const second = cacheFor("content", databaseName);
-    const third = cacheFor("content", databaseName);
+    const first = cacheFor("content", databaseName, bounded);
+    const second = cacheFor("content", databaseName, bounded);
+    const third = cacheFor("content", databaseName, bounded);
     const now = Date.now();
 
     await first.set({
@@ -647,11 +647,11 @@ describe("ThimbleDB browser client", () => {
     await fresh.clearAll();
   });
 
-  it("destroys cached scope data and blocks reads after logout", async () => {
+  it.each([false, true])("destroys scope data and blocks reads after logout (bounded=%s)", async (bounded) => {
     const fixture = trieFixture("products", "product-00005");
     const reader = new FakeReader(fixture.objects);
     const databaseName = uniqueName();
-    const cache = cacheFor("content", databaseName);
+    const cache = cacheFor("content", databaseName, bounded);
     const client = new ThimbleClient({
       reader,
       cache,
@@ -1133,10 +1133,17 @@ class FakeBundleReader implements PointReadBundleReader {
 function cacheFor(
   policy: "content" | "locations",
   databaseName: string,
+  bounded = false,
 ): TieredObjectCache {
   return new TieredObjectCache(
     new MemoryObjectCache(),
-    new IndexedDbObjectCache("test", databaseName),
+    new IndexedDbObjectCache(
+      "test",
+      databaseName,
+      bounded
+        ? { maxEntries: 16, maxBytes: 1024 * 1024 }
+        : undefined,
+    ),
     policy,
   );
 }
