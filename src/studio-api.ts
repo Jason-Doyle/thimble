@@ -46,6 +46,7 @@ import {
   type TrieStoredDocument,
 } from "./trie-protocol.js";
 import type { ScopeGrant } from "./auth/types.js";
+import type { RequestDiagnosticsRecorder } from "./request-diagnostics.js";
 
 export const STUDIO_API_VERSION = 1;
 export const STUDIO_MAX_DELETED_DOCUMENTS = 1_000;
@@ -104,6 +105,7 @@ export type StudioScopeRuntime = {
   store: ObjectStore;
   trie: ContentAddressedTrieEngine;
   snapshot: ImmutableSnapshotEngine;
+  requestDiagnostics?: RequestDiagnosticsRecorder;
 };
 
 export function studioScopes(
@@ -412,6 +414,7 @@ export async function rebuildStudioIndexes(options: {
           false,
           options.collectionIndexes,
           true,
+          options.runtime.requestDiagnostics,
         )
       : new ContentAddressedTrieEngine(
           options.runtime.store,
@@ -420,6 +423,7 @@ export async function rebuildStudioIndexes(options: {
           false,
           options.collectionIndexes,
           true,
+          options.runtime.requestDiagnostics,
         );
   if (rewriter instanceof ContentAddressedTrieEngine) {
     await rewriter.rebuildIndexesFromStored(

@@ -21,6 +21,7 @@ import {
 import type {
   MutationBatchBundle,
 } from "../mutation-batch.js";
+import type { RequestPhaseObserver } from "../request-diagnostics.js";
 import {
   snapshotHeadKey,
   snapshotCollectionPrefix,
@@ -77,6 +78,7 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
     private readonly allowQuiescentGarbageCollection = false,
     private readonly indexConfiguration: CollectionIndexConfiguration = {},
     private readonly allowIndexConfigurationChange = false,
+    private readonly requestDiagnostics?: RequestPhaseObserver,
   ) {}
 
   async get(
@@ -571,6 +573,7 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
   ): Promise<T> {
     const normalized = validateName(collection, "Collection");
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const loaded = await this.loadCurrent(normalized);
       await this.requireIndexConfiguration(
         normalized,
@@ -584,16 +587,24 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
         return updateResult.result;
       }
 
-      const page: SnapshotPage = { documents };
-      const pageBytes = encodeJson(page as unknown as JsonValue);
-      const preparedIndexes = await this.prepareIndexes(
-        normalized,
-        Object.values(documents),
-      );
-      const snapshotHash =
-        Object.keys(documents).length === 0
-          ? null
-          : await this.addressSnapshot(pageBytes);
+      let pageBytes: Uint8Array;
+      let preparedIndexes: PreparedSecondaryIndex[];
+      let snapshotHash: string | null;
+      const endPreparation = this.requestDiagnostics?.startPreparation();
+      try {
+        const page: SnapshotPage = { documents };
+        pageBytes = encodeJson(page as unknown as JsonValue);
+        preparedIndexes = await this.prepareIndexes(
+          normalized,
+          Object.values(documents),
+        );
+        snapshotHash =
+          Object.keys(documents).length === 0
+            ? null
+            : await this.addressSnapshot(pageBytes);
+      } finally {
+        endPreparation?.();
+      }
       const limitWrite = createAsyncOperationLimiter(
         MAX_IMMUTABLE_WRITE_CONCURRENCY,
       );
@@ -721,31 +732,36 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
     collection: string,
     documents: TrieStoredDocument[],
   ): Promise<PreparedSecondaryIndex[]> {
-    const definitions = this.indexConfiguration[collection] ?? [];
-    const prepared: PreparedSecondaryIndex[] = [];
-    for (const definition of definitions) {
-      const page = buildSecondaryIndexPage(
-        definition,
-        documents,
-      );
-      const bytes = encodeSecondaryIndexPage(page);
-      const hash = await this.addressSnapshot(bytes);
-      prepared.push({
-        key: snapshotIndexKey(
-          collection,
-          definition.name,
-          hash,
-        ),
-        bytes,
-        name: definition.name,
-        reference: {
-          hash,
-          entries: page.entries.length,
-          decodedBytes: bytes.byteLength,
-        },
-      });
+    const end = this.requestDiagnostics?.startPreparation();
+    try {
+      const definitions = this.indexConfiguration[collection] ?? [];
+      const prepared: PreparedSecondaryIndex[] = [];
+      for (const definition of definitions) {
+        const page = buildSecondaryIndexPage(
+          definition,
+          documents,
+        );
+        const bytes = encodeSecondaryIndexPage(page);
+        const hash = await this.addressSnapshot(bytes);
+        prepared.push({
+          key: snapshotIndexKey(
+            collection,
+            definition.name,
+            hash,
+          ),
+          bytes,
+          name: definition.name,
+          reference: {
+            hash,
+            entries: page.entries.length,
+            decodedBytes: bytes.byteLength,
+          },
+        });
+      }
+      return prepared;
+    } finally {
+      end?.();
     }
-    return prepared;
   }
 
   private async commitIndexes(

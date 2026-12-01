@@ -18,6 +18,10 @@ Browser persistence keeps its existing default. Applications can opt into
 IndexedDB objects per authority and scope. Eviction reduces offline coverage;
 review [cache budgets and measured cost](https://thimbledb.com/docs/browser-cache/).
 
+Authority request diagnostics are disabled. Add the optional
+`onRequestDiagnostics` callback to the authority factory only when needed;
+review [record semantics and sink limits](https://thimbledb.com/docs/request-diagnostics/).
+
 The local authority:
 
 - binds only to `127.0.0.1`

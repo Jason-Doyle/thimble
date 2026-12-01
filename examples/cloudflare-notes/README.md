@@ -4,6 +4,11 @@ This starter compiles the reusable ThimbleDB Cloudflare authority. It keeps
 all account-specific resources disabled until real buckets, domains, and OIDC
 settings exist.
 
+This starter retains a 2.x package dependency and does not exercise the
+unreleased request-diagnostics API. Use a build containing that option and
+review [version compatibility](../../docs/VERSIONING.md) before adapting the
+factory. See [record semantics and delivery limits](../../docs/REQUEST-DIAGNOSTICS.md).
+
 ```powershell
 npm install
 npm run check

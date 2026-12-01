@@ -21,6 +21,7 @@ import {
 import type {
   MutationBatchBundle,
 } from "../mutation-batch.js";
+import type { RequestPhaseObserver } from "../request-diagnostics.js";
 import {
   isTrieTombstone,
   trieCollectionPrefix,
@@ -90,6 +91,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     private readonly allowQuiescentGarbageCollection = false,
     private readonly indexConfiguration: CollectionIndexConfiguration = {},
     private readonly allowIndexConfigurationChange = false,
+    private readonly requestDiagnostics?: RequestPhaseObserver,
   ) {}
 
   async get(
@@ -225,6 +227,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
   ): Promise<boolean> {
     const normalized = validateName(collection, "Collection");
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const current = await this.readStoredAtHead(
         normalized,
@@ -272,6 +275,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
   ): Promise<JsonDocument | null> {
     const normalized = validateName(collection, "Collection");
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const current = await this.readStoredAtHead(
         normalized,
@@ -307,6 +311,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
   ): Promise<number> {
     const normalized = validateName(collection, "Collection");
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const documents = await this.scanStoredFromHead(
         normalized,
@@ -359,6 +364,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
   ): Promise<number> {
     const normalized = validateName(collection, "Collection");
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const documents = await this.scanStoredFromHead(
         normalized,
@@ -466,6 +472,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     );
     const indexes = await this.commitIndexes(preparedIndexes);
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const nextHead: TrieHead = {
         revision: head.state.revision + 1,
@@ -541,6 +548,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     const attempts =
       expectedHeadEtag === undefined ? this.maxRetries : 1;
     for (let attempt = 0; attempt < attempts; attempt += 1) {
+      if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const currentIndexPages =
         await this.requireIndexConfiguration(
@@ -1209,32 +1217,42 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
           collection,
           head,
         );
-        currentPage = buildSecondaryIndexPage(
-          definition,
-          storedDocuments,
-        );
+        const end = this.requestDiagnostics?.startPreparation();
+        try {
+          currentPage = buildSecondaryIndexPage(
+            definition,
+            storedDocuments,
+          );
+        } finally {
+          end?.();
+        }
       }
-      const page = updateSecondaryIndexPage(
-        currentPage,
-        definition,
-        changes,
-      );
-      const bytes = encodeSecondaryIndexPage(page);
-      const hash = await this.addressNode(bytes);
-      prepared.push({
-        key: trieIndexKey(
-          collection,
-          definition.name,
-          hash,
-        ),
-        bytes,
-        name: definition.name,
-        reference: {
-          hash,
-          entries: page.entries.length,
-          decodedBytes: bytes.byteLength,
-        },
-      });
+      const end = this.requestDiagnostics?.startPreparation();
+      try {
+        const page = updateSecondaryIndexPage(
+          currentPage,
+          definition,
+          changes,
+        );
+        const bytes = encodeSecondaryIndexPage(page);
+        const hash = await this.addressNode(bytes);
+        prepared.push({
+          key: trieIndexKey(
+            collection,
+            definition.name,
+            hash,
+          ),
+          bytes,
+          name: definition.name,
+          reference: {
+            hash,
+            entries: page.entries.length,
+            decodedBytes: bytes.byteLength,
+          },
+        });
+      } finally {
+        end?.();
+      }
     }
     return prepared;
   }
@@ -1243,30 +1261,35 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     collection: string,
     documents: TrieStoredDocument[],
   ): Promise<PreparedSecondaryIndex[]> {
-    const prepared: PreparedSecondaryIndex[] = [];
-    for (const definition of this.indexConfiguration[collection] ?? []) {
-      const page = buildSecondaryIndexPage(
-        definition,
-        documents,
-      );
-      const bytes = encodeSecondaryIndexPage(page);
-      const hash = await this.addressNode(bytes);
-      prepared.push({
-        key: trieIndexKey(
-          collection,
-          definition.name,
-          hash,
-        ),
-        bytes,
-        name: definition.name,
-        reference: {
-          hash,
-          entries: page.entries.length,
-          decodedBytes: bytes.byteLength,
-        },
-      });
+    const end = this.requestDiagnostics?.startPreparation();
+    try {
+      const prepared: PreparedSecondaryIndex[] = [];
+      for (const definition of this.indexConfiguration[collection] ?? []) {
+        const page = buildSecondaryIndexPage(
+          definition,
+          documents,
+        );
+        const bytes = encodeSecondaryIndexPage(page);
+        const hash = await this.addressNode(bytes);
+        prepared.push({
+          key: trieIndexKey(
+            collection,
+            definition.name,
+            hash,
+          ),
+          bytes,
+          name: definition.name,
+          reference: {
+            hash,
+            entries: page.entries.length,
+            decodedBytes: bytes.byteLength,
+          },
+        });
+      }
+      return prepared;
+    } finally {
+      end?.();
     }
-    return prepared;
   }
 
   private async commitIndexes(
@@ -1532,8 +1555,15 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     collection: string,
     node: TrieNode,
   ): Promise<string> {
-    const bytes = encodeJson(node as unknown as JsonValue);
-    const hash = await this.addressNode(bytes);
+    let bytes: Uint8Array;
+    let hash: string;
+    const end = this.requestDiagnostics?.startPreparation();
+    try {
+      bytes = encodeJson(node as unknown as JsonValue);
+      hash = await this.addressNode(bytes);
+    } finally {
+      end?.();
+    }
     try {
       await this.store.put(
         this.nodeKey(collection, hash),
@@ -1559,8 +1589,15 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     hash: string;
     metadata: TrieLeafMetadata;
   }> {
-    const bytes = encodeJson(leaf as unknown as JsonValue);
-    const hash = await this.addressNode(bytes);
+    let bytes: Uint8Array;
+    let hash: string;
+    const end = this.requestDiagnostics?.startPreparation();
+    try {
+      bytes = encodeJson(leaf as unknown as JsonValue);
+      hash = await this.addressNode(bytes);
+    } finally {
+      end?.();
+    }
     try {
       await this.store.put(
         this.nodeKey(collection, hash),

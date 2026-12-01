@@ -206,6 +206,7 @@ storage before horizontally scaling a Node authority.
 - typed collections, bounded predicates, and declared secondary indexes
 - bounded cold point-read bundles with object-path fallback
 - opt-in bounded mutation batches with one collection revision
+- opt-in [request-scoped authority diagnostics](docs/REQUEST-DIAGNOSTICS.md)
 - explicit covering index fields and typed projections
 - versioned logical archives and explicit migration adapters
 - local application scaffolding and diagnostics

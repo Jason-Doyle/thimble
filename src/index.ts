@@ -12,6 +12,14 @@ export * from "./layout-advisor.js";
 export * from "./mutation-batch.js";
 export * from "./prefix-store.js";
 export * from "./query.js";
+export type {
+  AuthorityRequestDiagnostics,
+  RequestDiagnosticsExecutionContext,
+  RequestDiagnosticsHandler,
+  RequestOperationDiagnostics,
+  RequestPhaseDiagnostics,
+  RequestStoreDiagnostics,
+} from "./request-diagnostics.js";
 export * from "./secondary-index.js";
 export * from "./snapshot-protocol.js";
 export * from "./trie-protocol.js";

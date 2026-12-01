@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-labelledby="title description" data-source-sha256="b67b8fefd4dd0b67ad1514f718e8ff1920d150bef0b4451476350dbc3390d9b5">
+<title id="title">Request diagnostics: local Node HTTP p95</title>
+<desc id="description">Three rounds, 64 samples per workload and policy per round. Shared win32 host, v22.22.2. Raw JSON SHA-256: b67b8fefd4dd0b67ad1514f718e8ff1920d150bef0b4451476350dbc3390d9b5. Not a cloud latency or production performance guarantee.</desc>
+<rect width="900" height="460" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" fill="#15222b">
+<text x="24" y="30" font-size="20">Request diagnostics: local HTTP p95 (ms)</text>
+<path d="M180 60V365" stroke="#dbe3e7"/><text x="180" y="387" text-anchor="middle" font-size="12">0.0</text>
+<path d="M292 60V365" stroke="#dbe3e7"/><text x="292" y="387" text-anchor="middle" font-size="12">17.0</text>
+<path d="M404 60V365" stroke="#dbe3e7"/><text x="404" y="387" text-anchor="middle" font-size="12">34.0</text>
+<path d="M516 60V365" stroke="#dbe3e7"/><text x="516" y="387" text-anchor="middle" font-size="12">51.0</text>
+<path d="M628 60V365" stroke="#dbe3e7"/><text x="628" y="387" text-anchor="middle" font-size="12">67.9</text>
+<path d="M740 60V365" stroke="#dbe3e7"/><text x="740" y="387" text-anchor="middle" font-size="12">84.9</text>
+<text x="168" y="92" text-anchor="end" font-size="14">trie-read</text>
+<rect x="180" y="70" width="83.04342940050095" height="15" fill="#657786"/><text x="269.04342940050094" y="82" font-size="12">12.595</text>
+<rect x="180" y="89" width="95.41030915139216" height="15" fill="#1d7891"/><text x="281.41030915139214" y="101" font-size="12">14.471</text>
+<rect x="180" y="108" width="98.18868689143461" height="15" fill="#995511"/><text x="284.1886868914346" y="120" font-size="12">14.892</text>
+<text x="168" y="167" text-anchor="end" font-size="14">trie-write</text>
+<rect x="180" y="145" width="445.9217154302551" height="15" fill="#657786"/><text x="631.9217154302551" y="157" font-size="12">67.634</text>
+<rect x="180" y="164" width="457.81256558256104" height="15" fill="#1d7891"/><text x="643.8125655825611" y="176" font-size="12">69.437</text>
+<rect x="180" y="183" width="486.9565217391305" height="15" fill="#995511"/><text x="672.9565217391305" y="195" font-size="12">73.857</text>
+<text x="168" y="242" text-anchor="end" font-size="14">snapshot-read</text>
+<rect x="180" y="220" width="86.71320882650164" height="15" fill="#657786"/><text x="272.7132088265016" y="232" font-size="12">13.152</text>
+<rect x="180" y="239" width="77.13261866492843" height="15" fill="#1d7891"/><text x="263.13261866492843" y="251" font-size="12">11.699</text>
+<rect x="180" y="258" width="93.7099208762197" height="15" fill="#995511"/><text x="279.7099208762197" y="270" font-size="12">14.213</text>
+<text x="168" y="317" text-anchor="end" font-size="14">snapshot-write</text>
+<rect x="180" y="295" width="279.06411064487867" height="15" fill="#657786"/><text x="465.06411064487867" y="307" font-size="12">42.326</text>
+<rect x="180" y="314" width="272.86781401434234" height="15" fill="#1d7891"/><text x="458.86781401434234" y="326" font-size="12">41.386</text>
+<rect x="180" y="333" width="293.19928871063723" height="15" fill="#995511"/><text x="479.19928871063723" y="345" font-size="12">44.470</text>
+<rect x="180" y="409" width="14" height="14" fill="#657786"/><text x="201" y="421" font-size="13">baseline</text>
+<rect x="360" y="409" width="14" height="14" fill="#1d7891"/><text x="381" y="421" font-size="13">disabled</text>
+<rect x="540" y="409" width="14" height="14" fill="#995511"/><text x="561" y="421" font-size="13">enabled</text>
+<text x="24" y="448" font-size="12">Loopback, encrypted local storage, 32 records x 1 KiB text, no indexes. No-I/O diagnostic sink.</text></g></svg>

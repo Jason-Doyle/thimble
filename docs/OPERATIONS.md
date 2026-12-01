@@ -152,6 +152,15 @@ contention with representative payloads.
 
 ## Observability
 
+Node and Worker authorities can opt into bounded request records with the
+code-only `onRequestDiagnostics` callback. Records separate data/auth store
+observations and report selected phases, HEAD attempts/conflicts, and actual
+retry starts without raw paths, identifiers, documents, or error messages.
+Review [request diagnostics](REQUEST-DIAGNOSTICS.md) for exact accounting,
+partial snapshots, sink timeouts, Worker clock restrictions, and raw evidence.
+These counters are not provider billing counts or durable audit receipts;
+existing console error logging is unchanged.
+
 Record:
 
 - read source: memory, IndexedDB, or remote

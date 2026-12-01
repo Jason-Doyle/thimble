@@ -162,6 +162,7 @@ try {
     ["docs", "ARCHITECTURE.md"],
     ["docs", "AUTHORITY-DEPLOYMENT.md"],
     ["docs", "CONFIGURATION.md"],
+    ["docs", "REQUEST-DIAGNOSTICS.md"],
     ["docs", "SECURITY.md"],
     ["docs", "WEBSITE-PRIVACY.md"],
     ["docs", "compare", "CLOUDFLARE-D1.md"],
@@ -300,7 +301,7 @@ try {
     for (const chunk of result.output) {
       if (chunk.type !== "chunk") continue;
       const authorityModule = Object.keys(chunk.modules).find(
-        (id) => /@toon-format|collection-export|studio-api/.test(id),
+        (id) => /@toon-format|collection-export|studio-api|request-diagnostics|authority[/\\]request-runtime/.test(id),
       );
       if (authorityModule) {
         throw new Error(
@@ -330,10 +331,36 @@ try {
   await writeFile(
     path.join(consumer, "authorities.ts"),
     `
-      import { createNodeAuthorityServer } from "thimbledb/authority/node";
-      import authority from "thimbledb/authority/cloudflare";
+      import type { AuthorityRequestDiagnostics } from "thimbledb";
+      import {
+        createNodeAuthorityServer,
+        type RequestDiagnosticsHandler,
+      } from "thimbledb/authority/node";
+      import authority, {
+        createCloudflareAuthority,
+        type CloudflareAuthorityEnv,
+        type RequestDiagnosticsExecutionContext,
+      } from "thimbledb/authority/cloudflare";
 
-      void [createNodeAuthorityServer, authority];
+      const onRequestDiagnostics: RequestDiagnosticsHandler =
+        (record: AuthorityRequestDiagnostics) => {
+          void [
+            record.method,
+            record.stores.data.get.count,
+            record.phases.headPublication.durationMs,
+            record.commit.casRetries,
+          ];
+        };
+      const configuredNode = () =>
+        createNodeAuthorityServer({ onRequestDiagnostics });
+      const configuredWorker =
+        createCloudflareAuthority({ onRequestDiagnostics });
+      const fetchWithDiagnostics = (
+        request: Request,
+        env: CloudflareAuthorityEnv,
+        context: RequestDiagnosticsExecutionContext,
+      ) => configuredWorker.fetch(request, env, context);
+      void [configuredNode, authority, configuredWorker, fetchWithDiagnostics];
     `,
   );
   runTypeScript(consumer);

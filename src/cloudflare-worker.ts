@@ -84,6 +84,15 @@ import {
   MutationBatchRequestError,
   mutationBatchDocuments,
 } from "./mutation-batch.js";
+import {
+  createAuthorityScopeRuntime,
+  requestDataRuntime,
+} from "./authority/request-runtime.js";
+import {
+  RequestDiagnosticsRecorder,
+  type RequestDiagnosticsExecutionContext,
+  type RequestDiagnosticsHandler,
+} from "./request-diagnostics.js";
 
 type RateLimitBinding = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -131,6 +140,7 @@ type ScopeRuntime = {
   store: ObjectStore;
   trie: ContentAddressedTrieEngine;
   snapshot: ImmutableSnapshotEngine;
+  requestDiagnostics?: RequestDiagnosticsRecorder;
 };
 
 type WorkerScopeMaterial = {
@@ -159,6 +169,7 @@ type Runtime = {
   oidcProviders: string[];
   allowedOrigin: string;
   scope(scopeId: string): Promise<ScopeRuntime>;
+  forDiagnostics?(diagnostics: RequestDiagnosticsRecorder): Runtime;
 };
 
 export type CloudflareAuthorityOptions = {
@@ -169,74 +180,90 @@ export type CloudflareAuthorityOptions = {
   readBundles?: boolean;
   mutationBatches?: boolean;
   studioOrigin?: string;
+  onRequestDiagnostics?: RequestDiagnosticsHandler;
 };
+
+const defaultJsonResponse = json;
 
 export function createCloudflareAuthority(
   options: CloudflareAuthorityOptions = {},
 ) {
+  const onDiagnostics = options.onRequestDiagnostics;
+  if (onDiagnostics !== undefined && typeof onDiagnostics !== "function") {
+    throw new TypeError("onRequestDiagnostics must be a function");
+  }
   let runtimePromise: Promise<Runtime> | undefined;
-  return {
-    async fetch(request: Request, env: Env): Promise<Response> {
-      try {
-        runtimePromise ??= createRuntime(env, options).catch(
-          (error) => {
-            runtimePromise = undefined;
-            throw error;
-          },
-        );
-        return await route(await runtimePromise, request, env);
-      } catch (error) {
-        const handledError =
-          error instanceof SecondaryIndexLimitError
+  const fetchRequest = async (
+    request: Request,
+    env: Env,
+    diagnostics?: RequestDiagnosticsRecorder,
+  ): Promise<Response> => {
+    const respond: typeof json = diagnostics
+      ? (...args) => diagnostics.prepareResponse(() => json(...args))
+      : json;
+    try {
+      runtimePromise ??= createRuntime(env, options, onDiagnostics !== undefined).catch(
+        (error) => {
+          runtimePromise = undefined;
+          throw error;
+        },
+      );
+      const runtime = await runtimePromise;
+      return await route(
+        diagnostics ? runtime.forDiagnostics!(diagnostics) : runtime,
+        request, env, respond,
+      );
+    } catch (error) {
+      const handledError =
+        error instanceof SecondaryIndexLimitError
+          ? new AuthError(
+              413,
+              "secondary_index_too_large",
+              error.message,
+            )
+          : error instanceof MutationBatchRequestError
             ? new AuthError(
-                413,
-                "secondary_index_too_large",
+                error.status,
+                error.code,
                 error.message,
               )
-            : error instanceof MutationBatchRequestError
-              ? new AuthError(
-                  error.status,
-                  error.code,
-                  error.message,
-                )
-              : error;
-        if (
-          !(
-            handledError instanceof AuthError &&
-            handledError.status < 500
-          )
-        ) {
-          console.error(handledError);
-        }
-        const status =
-          handledError instanceof AuthError
-            ? handledError.status
-            : 500;
-        const headers = new Headers();
-        if (
-          handledError instanceof AuthError &&
-          handledError.retryAfterSeconds
-        ) {
-          headers.set(
-            "retry-after",
-            String(handledError.retryAfterSeconds),
-          );
-        }
-        return json(
-          {
-            error:
-              handledError instanceof AuthError
-                ? handledError.code
-                : "internal_error",
-            message:
-              handledError instanceof AuthError
-                ? handledError.message
-                : "Request failed",
-          },
-          status,
-          headers,
-        );
+            : error;
+      if (!(handledError instanceof AuthError && handledError.status < 500)) {
+        console.error(handledError);
       }
+      const status = handledError instanceof AuthError ? handledError.status : 500;
+      const headers = new Headers();
+      if (handledError instanceof AuthError && handledError.retryAfterSeconds) {
+        headers.set("retry-after", String(handledError.retryAfterSeconds));
+      }
+      return respond(
+        {
+          error: handledError instanceof AuthError ? handledError.code : "internal_error",
+          message: handledError instanceof AuthError ? handledError.message : "Request failed",
+        },
+        status,
+        headers,
+      );
+    }
+  };
+  return {
+    fetch(
+      request: Request,
+      env: Env,
+      context?: RequestDiagnosticsExecutionContext,
+    ): Promise<Response> {
+      if (!onDiagnostics) return fetchRequest(request, env);
+      const diagnostics = new RequestDiagnosticsRecorder(request.method, request.url, onDiagnostics);
+      return fetchRequest(request, env, diagnostics).then(
+        (response) => {
+          diagnostics.finish(response.status, context);
+          return response;
+        },
+        (error) => {
+          diagnostics.finish(500, context);
+          throw error;
+        },
+      );
     },
   };
 }
@@ -249,6 +276,7 @@ async function route(
   runtime: Runtime,
   request: Request,
   env: Env,
+  json: typeof defaultJsonResponse = defaultJsonResponse,
 ): Promise<Response> {
   const url = new URL(request.url);
 
@@ -1132,6 +1160,7 @@ async function route(
 async function createRuntime(
   env: Env,
   options: CloudflareAuthorityOptions,
+  diagnosticsEnabled: boolean,
 ): Promise<Runtime> {
   const masterKey = base64ToBytes(env.THIMBLE_MASTER_KEY);
   if (masterKey.byteLength < 32) {
@@ -1152,39 +1181,29 @@ async function createRuntime(
     "system-auth",
     1,
   );
-  const authStore = new EnvelopeObjectStore(
-    new PrefixObjectStore(
-      new R2ObjectStore(env.AUTH_DB),
-      "auth-v1",
-    ),
-    {
-      key: authMaterial.key!,
-      keyId: authMaterial.keyId!,
-      compression: "gzip",
-      objectKeyPrefix: "auth-v1",
-    },
-  );
+  const authRootStore = new R2ObjectStore(env.AUTH_DB);
   const authIndex = (value: string) =>
     authMaterial.addressNode(new TextEncoder().encode(value));
-  const repository = new AuthRepository(
-    authStore,
-    authIndex,
-    hashText,
-  );
   const adapters = configuredIdentityAdapters(env);
-  const rateLimiter = workerRateLimiter(
-    env,
-    authStore,
-    authIndex,
-  );
-  const auth = new AuthService({
-    repository,
-    authorizer: new DefaultScopeAuthorizer(),
-    rateLimiter,
-    identityAdapters: adapters,
-    sessionTtlSeconds: 3_600,
-    secureCookies: true,
-  });
+  const authorizer = new DefaultScopeAuthorizer();
+  const createAuth = (store: ObjectStore) => {
+    const authStore = new EnvelopeObjectStore(
+      new PrefixObjectStore(store, "auth-v1"),
+      {
+        key: authMaterial.key!, keyId: authMaterial.keyId!,
+        compression: "gzip", objectKeyPrefix: "auth-v1",
+      },
+    );
+    return new AuthService({
+      repository: new AuthRepository(authStore, authIndex, hashText),
+      authorizer,
+      rateLimiter: workerRateLimiter(env, authStore, authIndex),
+      identityAdapters: adapters,
+      sessionTtlSeconds: 3_600,
+      secureCookies: true,
+    });
+  };
+  const auth = createAuth(authRootStore);
   const collectionLayouts = options.collectionLayouts
     ? validateCollectionLayouts(options.collectionLayouts)
     : configuredCollectionLayouts(env);
@@ -1236,7 +1255,7 @@ async function createRuntime(
     );
   };
 
-  return {
+  const runtime: Runtime = {
     auth,
     dataRootStore,
     headTtlMs: parseInteger(env.THIMBLE_HEAD_TTL_MS, 1_000),
@@ -1257,6 +1276,14 @@ async function createRuntime(
     allowedOrigin: env.THIMBLE_ALLOWED_ORIGIN,
     scope,
   };
+  if (diagnosticsEnabled) {
+    runtime.forDiagnostics = (diagnostics) => ({
+      ...runtime,
+      ...requestDataRuntime(runtime, diagnostics),
+      auth: createAuth(diagnostics.observeStore(authRootStore, "auth")),
+    });
+  }
+  return runtime;
 }
 
 async function createScopeRuntime(
@@ -1271,46 +1298,7 @@ async function createScopeRuntime(
       scopeMaterial(masterKey, scopeId, version),
     ),
   );
-  const material = materials[0]!;
-  const decryptionKeys = new Map(
-    materials.flatMap((candidate) =>
-      candidate.keyId && candidate.key
-        ? [[candidate.keyId, candidate.key] as const]
-        : [],
-    ),
-  );
-  const store = new EnvelopeObjectStore(
-    new PrefixObjectStore(
-      dataRootStore,
-      scopeStoragePrefix(scopeId),
-    ),
-    {
-      key: material.key!,
-      keyId: material.keyId!,
-      compression: "gzip",
-      objectKeyPrefix: scopeStoragePrefix(scopeId),
-      decryptionKeys,
-    },
-  );
-  return {
-    material,
-    materials,
-    store,
-    trie: new ContentAddressedTrieEngine(
-      store,
-      40,
-      material.addressNode,
-      false,
-      collectionIndexes,
-    ),
-    snapshot: new ImmutableSnapshotEngine(
-      store,
-      40,
-      material.addressNode,
-      false,
-      collectionIndexes,
-    ),
-  };
+  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
 }
 
 async function scopeMaterial(

@@ -97,6 +97,14 @@ import {
   MutationBatchRequestError,
   mutationBatchDocuments,
 } from "./mutation-batch.js";
+import {
+  createAuthorityScopeRuntime,
+  requestDataRuntime,
+} from "./authority/request-runtime.js";
+import {
+  RequestDiagnosticsRecorder,
+  type RequestDiagnosticsHandler,
+} from "./request-diagnostics.js";
 
 type ScopeRuntime = {
   material: ScopeMaterial;
@@ -104,6 +112,7 @@ type ScopeRuntime = {
   store: ObjectStore;
   trie: ContentAddressedTrieEngine;
   snapshot: ImmutableSnapshotEngine;
+  requestDiagnostics?: RequestDiagnosticsRecorder;
 };
 
 type ServerContext = {
@@ -125,6 +134,7 @@ type ServerContext = {
   developmentIdentity: boolean;
   oidcProviders: string[];
   scope(scopeId: string): Promise<ScopeRuntime>;
+  forDiagnostics?(diagnostics: RequestDiagnosticsRecorder): ServerContext;
 };
 
 export type NodeAuthorityServer = {
@@ -142,20 +152,49 @@ export type NodeAuthorityOptions = {
   readBundles?: boolean;
   mutationBatches?: boolean;
   studioOrigin?: string;
+  onRequestDiagnostics?: RequestDiagnosticsHandler;
 };
+
+const defaultJsonSender = sendJson;
 
 export async function createNodeAuthorityServer(
   options: NodeAuthorityOptions = {},
 ): Promise<NodeAuthorityServer> {
   const host = process.env.THIMBLE_HOST ?? "127.0.0.1";
   const port = parseInteger(process.env.THIMBLE_PORT, 8787);
-  const context = await createContext(options);
+  const onDiagnostics = options.onRequestDiagnostics;
+  if (onDiagnostics !== undefined && typeof onDiagnostics !== "function") {
+    throw new TypeError("onRequestDiagnostics must be a function");
+  }
+  const context = await createContext(options, onDiagnostics !== undefined);
   const server = createServer((request, response) => {
+    if (onDiagnostics) {
+      void handleDiagnosticRequest(context, request, response, onDiagnostics);
+      return;
+    }
     void handleRequest(context, request, response).catch((error) => {
       handleServerError(error, response);
     });
   });
   return { server, host, port, provider: context.provider };
+}
+
+async function handleDiagnosticRequest(
+  context: ServerContext,
+  request: IncomingMessage,
+  response: ServerResponse,
+  sink: RequestDiagnosticsHandler,
+): Promise<void> {
+  const diagnostics = new RequestDiagnosticsRecorder(request.method, request.url ?? "/", sink);
+  const respond: typeof sendJson = (...args) =>
+    diagnostics.prepareResponse(() => sendJson(...args));
+  try {
+    await handleRequest(context.forDiagnostics!(diagnostics), request, response, respond);
+  } catch (error) {
+    handleServerError(error, response, respond);
+  } finally {
+    diagnostics.finish(response.statusCode);
+  }
 }
 
 export async function startNodeAuthority(
@@ -178,6 +217,7 @@ if (isDirectExecution()) {
 
 async function createContext(
   options: NodeAuthorityOptions,
+  diagnosticsEnabled: boolean,
 ): Promise<ServerContext> {
   const provider = providerName();
   const host = process.env.THIMBLE_HOST ?? "127.0.0.1";
@@ -223,44 +263,39 @@ async function createContext(
     keyVersion: 1,
     local: provider === "local",
   });
-  const authStore = new EnvelopeObjectStore(
-    new PrefixObjectStore(stores.auth, "auth-v1"),
-    {
-      key: authMaterial.key!,
-      keyId: authMaterial.keyId!,
-      compression: "gzip",
-      objectKeyPrefix: "auth-v1",
-    },
-  );
   const authIndex = (value: string) =>
     authMaterial.addressNode(new TextEncoder().encode(value));
-  const repository = new AuthRepository(
-    authStore,
-    authIndex,
-    (value) => createHash("sha256").update(value).digest("hex"),
-  );
   const identityAdapters = configuredIdentityAdapters(
     developmentIdentity,
   );
   const secureCookies =
     process.env.THIMBLE_SECURE_COOKIES === "true" ||
     provider !== "local";
-  const auth = new AuthService({
-    repository,
-    authorizer: new DefaultScopeAuthorizer(),
-    rateLimiter: new ObjectStoreAuthRateLimiter(
-      authStore,
-      authIndex,
-      parseInteger(process.env.THIMBLE_AUTH_RATE_LIMIT, 5),
-      parseInteger(process.env.THIMBLE_AUTH_RATE_WINDOW_MS, 60_000),
-    ),
-    identityAdapters,
-    sessionTtlSeconds: parseInteger(
-      process.env.THIMBLE_SESSION_TTL_SECONDS,
-      3_600,
-    ),
-    secureCookies,
-  });
+  const authRateLimit = parseInteger(process.env.THIMBLE_AUTH_RATE_LIMIT, 5);
+  const authRateWindowMs = parseInteger(process.env.THIMBLE_AUTH_RATE_WINDOW_MS, 60_000);
+  const sessionTtlSeconds = parseInteger(process.env.THIMBLE_SESSION_TTL_SECONDS, 3_600);
+  const authorizer = new DefaultScopeAuthorizer();
+  const createAuth = (store: ObjectStore) => {
+    const authStore = new EnvelopeObjectStore(
+      new PrefixObjectStore(store, "auth-v1"),
+      {
+        key: authMaterial.key!, keyId: authMaterial.keyId!,
+        compression: "gzip", objectKeyPrefix: "auth-v1",
+      },
+    );
+    return new AuthService({
+      repository: new AuthRepository(
+        authStore, authIndex,
+        (value) => createHash("sha256").update(value).digest("hex"),
+      ),
+      authorizer,
+      rateLimiter: new ObjectStoreAuthRateLimiter(
+        authStore, authIndex, authRateLimit, authRateWindowMs,
+      ),
+      identityAdapters, sessionTtlSeconds, secureCookies,
+    });
+  };
+  const auth = createAuth(stores.auth);
   const collectionLayouts = options.collectionLayouts
     ? validateCollectionLayouts(options.collectionLayouts)
     : configuredCollectionLayouts();
@@ -310,7 +345,7 @@ async function createContext(
     );
   };
 
-  return {
+  const context: ServerContext = {
     provider,
     dataRootStore,
     auth,
@@ -336,6 +371,14 @@ async function createContext(
     ),
     scope,
   };
+  if (diagnosticsEnabled) {
+    context.forDiagnostics = (diagnostics) => ({
+      ...context,
+      ...requestDataRuntime(context, diagnostics),
+      auth: createAuth(diagnostics.observeStore(stores.auth, "auth")),
+    });
+  }
+  return context;
 }
 
 async function createScopeRuntime(
@@ -356,58 +399,14 @@ async function createScopeRuntime(
       }),
     ),
   );
-  const material = materials[0]!;
-  const decryptionKeys = new Map(
-    materials.flatMap((candidate) =>
-      candidate.keyId && candidate.key
-        ? [[candidate.keyId, candidate.key] as const]
-        : [],
-    ),
-  );
-  const rawStore = new PrefixObjectStore(
-    dataRootStore,
-    scopeStoragePrefix(scopeId),
-  );
-  const store = new EnvelopeObjectStore(
-    rawStore,
-    material.encrypted
-      ? {
-          key: material.key!,
-          keyId: material.keyId!,
-          compression: "gzip",
-          objectKeyPrefix: scopeStoragePrefix(scopeId),
-          decryptionKeys,
-        }
-      : {
-          compression: "gzip",
-          objectKeyPrefix: scopeStoragePrefix(scopeId),
-        },
-  );
-  return {
-    material,
-    materials,
-    store,
-    trie: new ContentAddressedTrieEngine(
-      store,
-      40,
-      material.addressNode,
-      false,
-      collectionIndexes,
-    ),
-    snapshot: new ImmutableSnapshotEngine(
-      store,
-      40,
-      material.addressNode,
-      false,
-      collectionIndexes,
-    ),
-  };
+  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
 }
 
 async function handleRequest(
   context: ServerContext,
   request: IncomingMessage,
   response: ServerResponse,
+  sendJson: typeof defaultJsonSender = defaultJsonSender,
 ): Promise<void> {
   const url = new URL(
     request.url ?? "/",
@@ -2277,6 +2276,7 @@ function requiredEnvironment(name: string): string {
 function handleServerError(
   error: unknown,
   response: ServerResponse,
+  sendJson: typeof defaultJsonSender = defaultJsonSender,
 ): void {
   const handledError =
     error instanceof SecondaryIndexLimitError

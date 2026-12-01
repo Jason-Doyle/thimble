@@ -91,6 +91,11 @@ The built-in persistent cache also accepts opt-in namespace limits through
 `persistentCacheLimits`. Defaults remain unchanged. See
 [Browser cache budgets](BROWSER-CACHE.md) before relying on offline coverage.
 
+Authority instrumentation is separately opt-in through
+`onRequestDiagnostics` on the server factory. It is not enabled by the
+scaffold. See [request diagnostics](REQUEST-DIAGNOSTICS.md) for examples and
+delivery limits.
+
 ## Move to production identity
 
 Before deployment:
