@@ -270,19 +270,29 @@ try {
   runTypeScript(consumer);
   const browserEntry = path.join(consumer, "browser.ts");
   await writeFile(browserEntry, 'export * from "thimbledb";\n');
-  const browserBuild = await build({
-    root: consumer,
-    configFile: false,
-    logLevel: "silent",
-    build: {
-      write: false,
-      minify: false,
-      lib: {
-        entry: browserEntry,
-        formats: ["es"],
+  const previousNodeEnv = process.env.NODE_ENV;
+  let browserBuild;
+  try {
+    browserBuild = await build({
+      root: consumer,
+      configFile: false,
+      logLevel: "silent",
+      build: {
+        write: false,
+        minify: false,
+        lib: {
+          entry: browserEntry,
+          formats: ["es"],
+        },
       },
-    },
-  });
+    });
+  } finally {
+    if (previousNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
+  }
   const browserResults = Array.isArray(browserBuild)
     ? browserBuild
     : [browserBuild];
