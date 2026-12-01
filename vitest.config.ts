@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     exclude: [
       "tests/e2e/**",
-      "node_modules/**",
+      "**/node_modules/**",
       "site/**",
       "examples/**",
       "dist/**",

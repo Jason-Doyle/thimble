@@ -81,10 +81,14 @@ import {
   STUDIO_API_VERSION,
   StudioLimitError,
   studioCollectionCatalog,
-  studioCollectionExport,
+  studioCollectionDownload,
   studioDeletedDocuments,
   studioScopes,
 } from "./studio-api.js";
+import {
+  CollectionExportError,
+  collectionExportFormat,
+} from "./collection-export.js";
 import { readPointBundle } from "./read-bundle.js";
 import {
   MUTATION_BATCH_MAX_REQUEST_BYTES,
@@ -771,9 +775,10 @@ async function handleRequest(
     const scopeId = decodePathSegment(studioCollectionRoute[1]);
     requireGrant(authenticated.session.grants, scopeId, "read");
     const collection = decodePathSegment(studioCollectionRoute[2]);
-    const runtime = await context.scope(scopeId);
     try {
-      const exported = await studioCollectionExport({
+      const format = collectionExportFormat(url.searchParams);
+      const runtime = await context.scope(scopeId);
+      const exported = await studioCollectionDownload({
         engine: engineFor(
           context,
           runtime,
@@ -781,17 +786,18 @@ async function handleRequest(
         ),
         scopeId,
         collection,
+        format,
       });
       sendText(
         response,
         200,
-        exported.ndjson,
-        "application/x-ndjson; charset=utf-8",
+        exported.body,
+        exported.contentType,
         {
           "content-disposition":
-            `attachment; filename="${safeDownloadName(scopeId)}--${collection}.ndjson"`,
-          "x-thimble-records": String(exported.manifest.records),
-          "x-thimble-sha256": exported.manifest.sha256,
+            `attachment; filename="${safeDownloadName(scopeId)}--${collection}.${exported.extension}"`,
+          "x-thimble-records": String(exported.records),
+          "x-thimble-sha256": exported.sha256,
         },
       );
     } catch (error) {
@@ -1559,6 +1565,9 @@ function requireStudioEnabled(context: ServerContext): void {
 }
 
 function studioAuthError(error: unknown): Error {
+  if (error instanceof CollectionExportError) {
+    return new AuthError(error.status, error.code, error.message);
+  }
   return error instanceof StudioLimitError
     ? new AuthError(413, "studio_limit", error.message)
     : error instanceof Error

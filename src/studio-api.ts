@@ -5,6 +5,10 @@ import {
   type ObjectStore,
 } from "./core.js";
 import {
+  encodeToonExport,
+  type CollectionExportFormat,
+} from "./collection-export.js";
+import {
   ContentAddressedTrieEngine,
 } from "./engines/content-trie.js";
 import {
@@ -227,16 +231,80 @@ export async function studioDeletedDocuments(options: {
     .sort((left, right) => left.id.localeCompare(right.id));
 }
 
-export async function studioCollectionExport(options: {
+type StudioCollectionExportOptions = {
   engine:
     | ContentAddressedTrieEngine
     | ImmutableSnapshotEngine;
   scopeId: string;
   collection: string;
   maximum?: number;
-}): Promise<{
+};
+
+export async function studioCollectionExport(
+  options: StudioCollectionExportOptions,
+): Promise<{
   manifest: ArchiveCollection;
   ndjson: string;
+}> {
+  const { collection, documents } =
+    await studioExportDocuments(options);
+  return createArchiveCollection(
+    collection,
+    `collections/${encodeURIComponent(options.scopeId)}--${encodeURIComponent(collection)}.ndjson`,
+    documents as TrieStoredDocument[],
+    false,
+  );
+}
+
+export async function studioCollectionDownload(
+  options: StudioCollectionExportOptions & {
+    format: CollectionExportFormat;
+  },
+): Promise<{
+  body: string;
+  contentType: string;
+  extension: CollectionExportFormat;
+  records: number;
+  sha256: string;
+}> {
+  if (options.format === "ndjson") {
+    const exported = await studioCollectionExport(options);
+    return {
+      body: exported.ndjson,
+      contentType: "application/x-ndjson; charset=utf-8",
+      extension: "ndjson",
+      records: exported.manifest.records,
+      sha256: exported.manifest.sha256,
+    };
+  }
+  const { documents } = await studioExportDocuments(options);
+  documents.sort((left, right) =>
+    left.id.localeCompare(right.id),
+  );
+  const body = await encodeToonExport(
+    documents,
+    STUDIO_MAX_EXPORT_BYTES,
+  );
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(body).buffer,
+  );
+  return {
+    body,
+    contentType: "text/toon; charset=utf-8",
+    extension: "toon",
+    records: documents.length,
+    sha256: [...new Uint8Array(digest)]
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join(""),
+  };
+}
+
+async function studioExportDocuments(
+  options: StudioCollectionExportOptions,
+): Promise<{
+  collection: string;
+  documents: JsonDocument[];
 }> {
   const collection = validateName(
     options.collection,
@@ -259,12 +327,7 @@ export async function studioCollectionExport(options: {
     );
   }
 
-  return createArchiveCollection(
-    collection,
-    `collections/${encodeURIComponent(options.scopeId)}--${encodeURIComponent(collection)}.ndjson`,
-    documents as TrieStoredDocument[],
-    false,
-  );
+  return { collection, documents };
 }
 
 async function boundedStoredDocuments(

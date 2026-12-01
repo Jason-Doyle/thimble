@@ -24,7 +24,7 @@ scope and one collection.
 - [Quickstart](${site.url}/docs/quickstart/): Install the package and configure Cloudflare, Node, and browser clients.
 - [Local development](${site.url}/docs/development/): Scaffold a complete local app with the safe development identity.
 - [Configuration reference](${site.url}/docs/configuration/): Authority options, environment variables, defaults, provider settings, and template coverage.
-- [ThimbleDB Studio](${site.url}/docs/studio/): Package-owned management UI for explicit scopes, bounded queries, index health, exports, and guarded operations.
+- [ThimbleDB Studio](${site.url}/docs/studio/): Package-owned management UI, bounded queries, NDJSON exports, explicit TOON API output, and guarded operations.
 - [Starter examples](${site.url}/examples/): Local notes and Cloudflare authority examples.
 - [Node starter repository](https://github.com/Jason-Doyle/thimbledb-node-starter): Local-first authenticated notes application.
 - [Cloudflare starter repository](https://github.com/Jason-Doyle/thimbledb-cloudflare-starter): Worker, private R2, external OIDC, and typed notes.

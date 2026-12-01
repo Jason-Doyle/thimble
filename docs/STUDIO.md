@@ -27,6 +27,7 @@ Studio provides:
 - JSON document creation and editing
 - retained deletion and restore
 - deterministic checksummed NDJSON export
+- explicit TOON export through the same bounded API
 - configured secondary-index rebuild
 - expired tombstone purge
 - a downloadable browser-session action log
@@ -207,14 +208,88 @@ record. Ordinary writes and other maintenance paths refuse index-set drift.
 
 ## Export format
 
-Studio downloads one collection as deterministic NDJSON. Response headers
-include:
+The Studio download control continues to produce deterministic NDJSON.
+Node and Cloudflare authorities also support an explicit TOON representation
+through the same session-protected endpoint:
 
-- record count
-- SHA-256 checksum
+```text
+GET /api/studio/scopes/:scopeId/collections/:collection/export
+GET /api/studio/scopes/:scopeId/collections/:collection/export?format=toon
+```
+
+Omitting `format`, or specifying `format=ndjson`, preserves the existing
+NDJSON response. `format=toon` returns a `.toon` attachment using the official
+`@toon-format/toon` 4.4 encoder. Other values, empty values, and repeated
+`format` parameters are rejected. The `Accept` header does not select a
+format.
+
+Both formats contain the same live documents, ordered by document ID.
+Retained tombstones are excluded. TOON represents the documents as a root
+array, including an empty array when the collection has no live documents.
+It uses the encoder's default comma delimiter and two-space indentation.
+Each non-empty output ends with a newline.
+
+| Response | NDJSON | TOON |
+| --- | --- | --- |
+| Content type | `application/x-ndjson; charset=utf-8` | `text/toon; charset=utf-8` (provisional media type) |
+| Download extension | `.ndjson` | `.toon` |
+| `x-thimble-records` | Live document count | Live document count |
+| `x-thimble-sha256` | SHA-256 of the UTF-8 response body | SHA-256 of the UTF-8 response body |
+
+Exports require Studio to be enabled, a valid session cookie, and an explicit
+`read` grant for the requested scope. Responses use `Cache-Control: no-store`.
+For an already authenticated same-origin application:
+
+```ts
+const response = await fetch(
+  `/api/studio/scopes/${encodeURIComponent(scopeId)}` +
+    `/collections/${encodeURIComponent(collection)}/export?format=toon`,
+  { credentials: "same-origin", cache: "no-store" },
+);
+if (!response.ok) {
+  throw new Error(`Export failed with status ${response.status}`);
+}
+const toon = await response.text();
+```
+
+The existing bounds of 10,000 stored records and 16 MiB of decoded collection
+pages apply to both formats. Retained tombstones count towards the stored
+record bound. TOON additionally rejects:
+
+- output above 16 MiB of UTF-8, including the final newline
+- JSON depth above 64, with the export array at depth zero
+- more than 250,000 JSON values, counting the export array, documents,
+  nested containers, and leaf values
+- unpaired UTF-16 surrogates in string values or object keys
+
+Object keys are checked for valid Unicode but are not counted as JSON values.
+These additional TOON bounds do not change NDJSON behaviour. Encoding completes
+before the response is sent; failures never return a partial download or
+silently switch formats.
+
+| Status | Error code | Action |
+| --- | --- | --- |
+| `400` | `invalid_export_format` | Specify `format=ndjson` or `format=toon` exactly once, or omit it |
+| `413` | `studio_limit` | Reduce the collection or use the CLI migration tools for larger exports |
+| `422` | `unsupported_export_value` | Use NDJSON for stored strings or keys containing unpaired surrogates |
+
+TOON is an optional representation for consumers that already accept
+[TOON](https://github.com/toon-format/toon). It changes neither TDB1 storage,
+encryption, ordinary reads and writes, nor the typed query API. The encoder
+dependency is installed with the package and loaded on demand for TOON
+exports; it is excluded from the browser/core entry point.
+
+Use NDJSON logical archives for backup, migration, retained deletions, or
+imports. TOON export is not an archive, and there is no TOON import endpoint
+or CLI format. Large or deeply nested collections are a poor fit for this
+bounded endpoint. Smaller prompts, lower token costs, and better model
+accuracy are not guaranteed; evaluate the actual data, tokenizer, and
+consumer before choosing a representation. Exported document content remains
+untrusted input to any downstream model.
 
 The export contains plaintext application data. Protect it like any database
-export and remove it after use.
+export and remove it after use. Exporting does not send data to a model or
+another external service.
 
 For multi-collection archives, imports, dry runs, and external database
 adapters, use [Logical migration](MIGRATION.md).

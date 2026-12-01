@@ -45,6 +45,11 @@ The manifest records:
 
 Collection files are deterministically ordered NDJSON.
 
+The optional [Studio TOON export](STUDIO.md#export-format) is a bounded
+plaintext representation for external consumers. It is not a logical archive
+and cannot be passed to the archive importer. CLI archives and migration
+formats remain unchanged.
+
 ## Export from ThimbleDB
 
 ```powershell

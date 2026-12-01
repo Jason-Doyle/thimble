@@ -259,6 +259,11 @@ await startNodeAuthority({
 
 Then open `/studio/`. See [ThimbleDB Studio](docs/STUDIO.md).
 
+The existing Studio collection export API also accepts `?format=toon` for
+consumers that use TOON. NDJSON remains the default. Both formats require a
+session and an explicit scope grant, and share the existing export bounds.
+See [export formats and limits](docs/STUDIO.md#export-format).
+
 The base install includes the browser/core APIs, authentication, Cloudflare
 authority, local provider, and Node authority without cloud storage SDKs.
 Install only the Node storage adapter your deployment uses:

@@ -6,6 +6,11 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Added explicit `format=toon` downloads to the existing session-protected
+  Studio collection export API on Node and Cloudflare. NDJSON remains the
+  default; storage, typed query results, and CLI archives are unchanged.
+- Bounded TOON output to 16 MiB, depth 64, and 250,000 JSON values, with
+  explicit errors for unsupported Unicode and no silent format fallback.
 - Reused Trie secondary-index pages already loaded during configuration
   validation, removing one object-store read per configured index without
   changing stored protocol objects.
