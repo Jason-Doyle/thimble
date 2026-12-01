@@ -1,3 +1,4 @@
+import { deepStrictEqual } from "node:assert";
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
@@ -133,14 +134,15 @@ describe("ThimbleDB binary envelope", () => {
         { maximumDecodedBytes: 64 * 1024 },
       ),
     ).rejects.toThrow("exceeds");
-    await expect(
-      decodeEnvelope(
+    deepStrictEqual(
+      await decodeEnvelope(
         envelope,
         undefined,
         undefined,
         { maximumDecodedBytes: plaintext.byteLength },
       ),
-    ).resolves.toEqual(plaintext);
+      plaintext,
+    );
   });
 
   it("validates decoded limits before encoding or decoding", async () => {
