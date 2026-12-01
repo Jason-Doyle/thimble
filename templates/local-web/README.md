@@ -22,6 +22,10 @@ The local authority:
 - configures a snapshot collection with title and modification-time indexes
 - proxies `/api` and `/studio` so the app and Studio share an origin
 
+Keep one local adapter instance per storage root in one Node process. Local
+storage does not provide power-loss durability or cross-process conditional
+writes. See the [local storage limits](https://thimbledb.com/docs/storage-providers/#local-filesystem).
+
 Run the project check:
 
 ```powershell

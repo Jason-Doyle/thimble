@@ -41,6 +41,7 @@ scope and one collection.
 - [Machine and service access](${site.url}/docs/service-access/): Entra roles, service principals, live viewers, and why there is no global admin key.
 - [Kubernetes deployment](${site.url}/docs/deployment-kubernetes/): Signed multi-architecture image, OCI Helm chart, secure defaults, same-origin routing, and scaling limits.
 - [Object protocol](${site.url}/docs/protocol/): TDB1 envelopes, snapshots, tries, and conditional writes.
+- [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, local file replacement, reserved temporary names, and durability limits.
 - [Queries and indexes](${site.url}/docs/queries-indexes/): Typed predicates, developer-declared secondary indexes, and explicit covering projections.
 - [Deletion and retention](${site.url}/docs/deletion-retention/): Tombstones, restore windows, and physical collection.
 - [Logical migration](${site.url}/docs/migration/): Portable archives and database adapters.
@@ -60,6 +61,10 @@ ThimbleDB does not provide SQL, joins, multi-record ACID transactions,
 full-text search, vector search, analytical queries, real-time collaboration,
 or offline write conflict resolution. It does not claim general performance
 or cost superiority over another database.
+
+Local filesystem conditions are coordinated by one adapter instance per
+storage root. Atomic file replacement does not add power-loss durability or
+cross-process locking.
 `);
 }
 

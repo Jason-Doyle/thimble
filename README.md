@@ -178,9 +178,12 @@ It does not remove per-collection conditional-write contention or change the
 browser API.
 
 The stored object and encryption protocol stays the same across providers.
-Only bindings, credentials, and deployment primitives differ. The local
-filesystem adapter remains single-process; use shared cloud object storage
-before horizontally scaling a Node authority.
+Bindings, credentials, deployment primitives, and storage guarantees differ.
+Use one local adapter instance per storage root in one Node process. Its key
+conditions are not coordinated across instances or processes. The
+[local provider guide](docs/STORAGE-PROVIDERS.md#local-filesystem) distinguishes
+atomic file replacement from power-loss durability. Use shared cloud object
+storage before horizontally scaling a Node authority.
 
 ## Features
 

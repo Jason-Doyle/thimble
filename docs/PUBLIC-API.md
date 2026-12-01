@@ -181,6 +181,10 @@ import { LocalObjectStore } from "thimbledb/providers/local";
 The local entry point also exports `PrefixObjectStore`, `CachedObjectStore`,
 and `MeteredObjectStore`. It has no cloud SDK dependency.
 
+Use one `LocalObjectStore` instance per storage root. See the
+[local provider guide](STORAGE-PROVIDERS.md#local-filesystem) for replacement
+semantics, reserved temporary-file names, permissions, and durability limits.
+
 ### `thimbledb/providers/azure`
 
 ```powershell

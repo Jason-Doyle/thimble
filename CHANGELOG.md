@@ -11,6 +11,11 @@ The format follows Keep a Changelog and the package uses semantic versioning.
   default; storage, typed query results, and CLI archives are unchanged.
 - Bounded TOON output to 16 MiB, depth 64, and 250,000 JSON values, with
   explicit errors for unsupported Unicode and no silent format fallback.
+- Replaced in-place local object writes with synced same-directory staging and
+  replacement, retaining single-instance conditional-write limits. Local key
+  components matching `.thimbledb-write-<UUID>.tmp` are now reserved; migrate
+  existing matches before upgrading. Staging files stay outside listings.
+  This does not establish power-loss durability.
 - Reused Trie secondary-index pages already loaded during configuration
   validation, removing one object-store read per configured index without
   changing stored protocol objects.
