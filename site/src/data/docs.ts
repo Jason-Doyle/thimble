@@ -242,7 +242,8 @@ export const docs: DocMeta[] = [
     id: "studio",
     title: "ThimbleDB Studio",
     description:
-      "Host the packaged management frontend for scoped browsing, queries, index health, exports, and guarded operations.",
+      "Host the packaged management frontend for scoped browsing, queries, index health, NDJSON and optional TOON exports, and guarded operations.",
+    keywords: ["NDJSON", "TOON", "collection export"],
     group: "Start here",
     order: 18,
     featured: true,

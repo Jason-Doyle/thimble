@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { decode } from "@toon-format/toon";
 import {
   ContentAddressedTrieEngine,
   ImmutableSnapshotEngine,
@@ -14,6 +15,7 @@ import {
   rebuildStudioIndexes,
   studioCollectionCatalog,
   StudioLimitError,
+  studioCollectionDownload,
   studioCollectionExport,
   studioDeletedDocuments,
   studioScopes,
@@ -263,6 +265,160 @@ describe("Studio API helpers", () => {
       await rm(directory, { recursive: true, force: true });
     }
   });
+
+  it.each([
+    ["trie", ContentAddressedTrieEngine],
+    ["snapshot", ImmutableSnapshotEngine],
+  ] as const)(
+    "exports equivalent live documents without changing %s storage",
+    async (_layout, Engine) => {
+      const directory = await mkdtemp(
+        path.join(os.tmpdir(), "thimble-studio-formats-"),
+      );
+      try {
+        const store = new LocalObjectStore(directory);
+        const engine = new Engine(store);
+        await engine.putMany("notes", [
+          { id: "z", value: "false", nested: { empty: [] } },
+          { id: "a", value: false, nested: { empty: null } },
+          { id: "deleted", value: "private-deleted-value" },
+        ]);
+        await engine.delete("notes", "deleted", {
+          restoreWindowMs: 60_000,
+          purgeGraceMs: 60_000,
+        });
+        const keys = await store.list("");
+        const before = await Promise.all(
+          keys.map((key) => store.get(key)),
+        );
+        const options = {
+          engine,
+          scopeId: "user:one",
+          collection: "notes",
+        };
+        const original = await studioCollectionExport(options);
+        const ndjson = await studioCollectionDownload({
+          ...options,
+          format: "ndjson",
+        });
+        const toon = await studioCollectionDownload({
+          ...options,
+          format: "toon",
+        });
+
+        expect(ndjson.body).toBe(original.ndjson);
+        expect(ndjson.sha256).toBe(original.manifest.sha256);
+        expect(decode(toon.body)).toEqual(
+          ndjson.body.trim().split("\n").map(
+            (line) => JSON.parse(line) as unknown,
+          ),
+        );
+        expect(toon.records).toBe(2);
+        expect(toon.body).not.toContain("private-deleted-value");
+        expect(toon).toEqual(await studioCollectionDownload({
+          ...options,
+          format: "toon",
+        }));
+        await expect(
+          studioCollectionDownload({
+            ...options,
+            format: "toon",
+            maximum: 0,
+          }),
+        ).rejects.toBeInstanceOf(StudioLimitError);
+        expect(await store.list("")).toEqual(keys);
+        expect(await Promise.all(
+          keys.map((key) => store.get(key)),
+        )).toEqual(before);
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it.each([
+    ["trie", ContentAddressedTrieEngine],
+    ["snapshot", ImmutableSnapshotEngine],
+  ] as const)(
+    "accepts 10000 records and rejects 10001 in either %s export format",
+    async (_layout, Engine) => {
+      const directory = await mkdtemp(
+        path.join(os.tmpdir(), "thimble-studio-record-bound-"),
+      );
+      try {
+        const store = new LocalObjectStore(directory);
+        const engine = new Engine(store);
+        await engine.putMany("notes", Array.from(
+          { length: 10_000 },
+          (_, index) => ({ id: `note-${index}` }),
+        ));
+        const options = {
+          engine,
+          scopeId: "user:one",
+          collection: "notes",
+        };
+        for (const format of ["ndjson", "toon"] as const) {
+          expect((await studioCollectionDownload({
+            ...options, format,
+          })).records).toBe(10_000);
+        }
+        await engine.put("notes", "overflow", { id: "overflow" });
+        for (const format of ["ndjson", "toon"] as const) {
+          await expect(studioCollectionDownload({
+            ...options, format,
+          })).rejects.toBeInstanceOf(StudioLimitError);
+        }
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+    30_000,
+  );
+
+  it.each([
+    ["trie", ContentAddressedTrieEngine],
+    ["snapshot", ImmutableSnapshotEngine],
+  ] as const)(
+    "rejects oversized %s source data before fetching its document pages",
+    async (_layout, Engine) => {
+      const directory = await mkdtemp(
+        path.join(os.tmpdir(), "thimble-studio-byte-bound-"),
+      );
+      try {
+        const store = new LocalObjectStore(directory);
+        const engine = new Engine(store);
+        const value = "x".repeat(8 * 1024 * 1024);
+        await engine.putMany("notes", [
+          { id: "a", value }, { id: "b", value },
+        ]);
+        const documentPages = new Set<string>();
+        for (const key of await store.list("")) {
+          if ((await store.get(key))!.bytes.byteLength >= value.length) {
+            documentPages.add(key);
+          }
+        }
+        expect(documentPages.size).toBeGreaterThan(0);
+        const get = store.get.bind(store);
+        store.get = async (key) => {
+          if (documentPages.has(key)) {
+            throw new Error("Fetched an oversized document page");
+          }
+          return get(key);
+        };
+        for (const format of ["ndjson", "toon"] as const) {
+          await expect(studioCollectionDownload({
+            engine: new Engine(store),
+            scopeId: "user:one",
+            collection: "notes",
+            format,
+          })).rejects.toBeInstanceOf(StudioLimitError);
+        }
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+    30_000,
+  );
 
   it("rejects legacy snapshots before loading an unbounded page", async () => {
     const directory = await mkdtemp(

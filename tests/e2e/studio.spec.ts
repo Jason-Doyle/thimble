@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { decode } from "@toon-format/toon";
 
 test("manages an explicitly granted scope through Studio", async ({
   page,
@@ -134,6 +135,23 @@ test("manages an explicitly granted scope through Studio", async ({
     .click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toContain("products.ndjson");
+
+  const toon = await page.evaluate(async (scopeId) => {
+    const response = await fetch(
+      `/api/studio/scopes/${encodeURIComponent(scopeId)}` +
+        "/collections/products/export?format=toon",
+    );
+    return {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      body: await response.text(),
+    };
+  }, scopeId);
+  expect(toon.status).toBe(200);
+  expect(toon.contentType).toBe("text/toon; charset=utf-8");
+  expect(decode(toon.body)).toContainEqual(
+    expect.objectContaining({ id: documentId, sku: "STUDIO-001" }),
+  );
 
   const forbidden = await page.evaluate(() =>
     fetch(

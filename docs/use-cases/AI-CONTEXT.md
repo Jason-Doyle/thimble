@@ -66,6 +66,22 @@ await db.write("approved-facts", "fact-123", {
 The application should show stored context and provide delete and restore
 controls. A model should not silently create permanent records.
 
+## Selecting context and optional export
+
+Use bounded typed queries to select the approved records and fields needed
+for an operation. Query results remain JSON.
+
+If a consumer already accepts TOON, the optional
+[Studio export API](../STUDIO.md#export-format) can return live documents from
+one explicitly granted collection as TOON. That endpoint exports the whole
+bounded collection; it has no filter or projection parameter. Use a dedicated
+approved-context collection or keep using typed queries for a selected
+working set.
+
+Changing the representation does not change approval, retention, or scope
+boundaries. Token savings and model accuracy are not guaranteed. Treat
+exported document content as untrusted data when constructing a prompt.
+
 ## Scaffold prompt
 
 ```text

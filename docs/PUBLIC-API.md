@@ -238,6 +238,21 @@ npx thimbledb studio-assets .\<asset-directory>\studio
 
 See [ThimbleDB Studio](STUDIO.md).
 
+### Collection export API
+
+With Studio enabled, Node and Cloudflare authorities expose
+`GET /api/studio/scopes/:scopeId/collections/:collection/export` to an
+authenticated session with a `read` grant for that scope.
+
+The default response remains NDJSON. Add `?format=toon` for an explicit,
+bounded TOON download. Both formats exclude retained tombstones and include
+the live record count and a SHA-256 checksum of the actual response body.
+This HTTP option does not change package exports, typed query results,
+storage, or the CLI archive format.
+
+See [Export format](STUDIO.md#export-format) for headers, request examples,
+limits, rejection criteria, and the NDJSON escape hatch.
+
 ### CLI authentication tooling
 
 Generate a non-destructive Microsoft Entra authorization manifest fragment:

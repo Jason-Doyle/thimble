@@ -9,6 +9,10 @@ npm run dev
 Open `http://127.0.0.1:5173`.
 Open `http://127.0.0.1:5173/studio/` for the packaged Studio.
 
+Studio downloads NDJSON by default. Its existing authenticated collection
+export API accepts `?format=toon` for TOON consumers without changing stored
+data. See [export formats and limits](https://thimbledb.com/docs/studio/#export-format).
+
 The local authority:
 
 - binds only to `127.0.0.1`

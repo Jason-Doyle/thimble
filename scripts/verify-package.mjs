@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { build } from "vite";
 
 const root = process.cwd();
 const rootPackage = JSON.parse(
@@ -87,6 +88,17 @@ try {
   );
   await assertMissing(
     path.join(consumer, "node_modules", "pg"),
+  );
+  await assertPresent(
+    path.join(
+      consumer, "node_modules", "@toon-format", "toon", "package.json",
+    ),
+  );
+  await assertPresent(
+    path.join(
+      consumer, "node_modules", "thimbledb", "dist", "package",
+      "collection-export.js",
+    ),
   );
   await assertPresent(
     path.join(
@@ -256,6 +268,47 @@ try {
     `,
   );
   runTypeScript(consumer);
+  const browserEntry = path.join(consumer, "browser.ts");
+  await writeFile(browserEntry, 'export * from "thimbledb";\n');
+  const previousNodeEnv = process.env.NODE_ENV;
+  let browserBuild;
+  try {
+    browserBuild = await build({
+      root: consumer,
+      configFile: false,
+      logLevel: "silent",
+      build: {
+        write: false,
+        minify: false,
+        lib: {
+          entry: browserEntry,
+          formats: ["es"],
+        },
+      },
+    });
+  } finally {
+    if (previousNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
+  }
+  const browserResults = Array.isArray(browserBuild)
+    ? browserBuild
+    : [browserBuild];
+  for (const result of browserResults) {
+    for (const chunk of result.output) {
+      if (chunk.type !== "chunk") continue;
+      const authorityModule = Object.keys(chunk.modules).find(
+        (id) => /@toon-format|collection-export|studio-api/.test(id),
+      );
+      if (authorityModule) {
+        throw new Error(
+          `Authority export code entered the browser bundle: ${authorityModule}`,
+        );
+      }
+    }
+  }
   run(
     [
       "install",
@@ -342,7 +395,7 @@ try {
   );
   runTypeScript(consumer);
 
-  console.log("Verified lightweight and provider package exports.");
+  console.log("Verified browser isolation, optional providers and package exports.");
 } finally {
   await rm(workspace, { recursive: true, force: true });
 }
