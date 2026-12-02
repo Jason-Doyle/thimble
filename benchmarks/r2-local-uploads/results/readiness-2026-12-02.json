@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-02T04:13:58.638Z",
+  "kind": "local-readiness-audit-not-live-ab-evidence",
+  "liveExperimentPerformed": false,
+  "liveOnOffTrials": 0,
+  "cloudResourcesCreated": 0,
+  "bucketSettingsChanged": false,
+  "promotionQualified": false,
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "captureCommit": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "runtime": {
+    "node": "v22.22.2",
+    "platform": "win32",
+    "arch": "x64",
+    "executableSha256": "ae1a50511be58e987483fdbc12125407443926d2d394669ade2352776e920dd3"
+  },
+  "source": {
+    "encoding": "SHA-256 of UTF-8 text with CRLF normalised to LF; non-text fixtures use unchanged bytes.",
+    "inventoryEncoding": "SHA-256 of UTF-8 JSON.stringify(files), with lexicographically sorted repository-relative paths.",
+    "inventorySha256": "ea755b057d15b117317a196c712e72c02f486d023ca12aa4a35fc02f10d136d0",
+    "filesVerifiedUnchanged": 140,
+    "files": {
+      "benchmarks/current-regional/scenario.ts": "9d0a465db8e8abb02811391603099d7bea5702fdbc49beab7f478de9eead92c9",
+      "benchmarks/r2-local-uploads/audit.mjs": "3130bef4cede205e615dbba4ed0f9fa0cf02363adb1617477258c393953884e2",
+      "benchmarks/r2-local-uploads/protocol.json": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9",
+      "benchmarks/write-scaling/regional/aggregate.mjs": "f8a12c959f34a9072c480daded78646bace3b9cd44a5d2403dcf569e38440f48",
+      "benchmarks/write-scaling/regional/client-runner.ts": "1fa98f357465024e87e43231652b9e572702768a8349fc288114d2e2cd288eb1",
+      "benchmarks/write-scaling/regional/generate-data.mjs": "8eee5941372a643ecb68622bf7239bf176f3012b636880ceb60b67e58d8fce7f",
+      "benchmarks/write-scaling/regional/scenario.ts": "168e2d4a05534b1e59bf0e430c9e7465998f237a9e3b94c43832876cd0984938",
+      "benchmarks/write-scaling/regional/tsconfig.json": "2329b76b3062d838a360f23d88b8b2c0cc580a40b887e21879f8b311be0198e4",
+      "benchmarks/write-scaling/regional/upload.mjs": "8ce944eb302010fbf91f74048a8419c2b82cb89be8191f383e3d50190d2d2596",
+      "benchmarks/write-scaling/regional/vite.config.ts": "b6e7049166d6acfddf792e9257a365c3a87008b2f23589a8dfe52ede0abdcfc8",
+      "benchmarks/write-scaling/regional/worker.ts": "1086bb44bcb40cc4b55d1a8c24f56acbf58ce9939e28b6ebe6844df5d2e5346b",
+      "evidence/write-scaling-regional-worker-2026-09-28.json": "a433e2729528787929fcaed89448fbbce3ed51977dec6d8b95c06bc40bad09dd",
+      "package-lock.json": "1cd3149353e5c564b536c3a996d7f2ba37356702141c4605187c433a5ca96a41",
+      "package.json": "0338e9c35684da0b8a01923a442f7fc5fd3e9149ffe5807d7af3cd3302c88368",
+      "src/async-lru-cache.ts": "c18a9ab4c1306bac2598e5a22b3e4b35b27929e22313a60e24ee05663edfb343",
+      "src/auth/dev-identity.ts": "14c61dc6991df243ff00f72af17649cda8a56c3cf17d18be88f75d5111ed48d0",
+      "src/auth/index.ts": "7d17ad2066481660c2b38a120fb33d8c93f65f566b8f3c54129ff5175a2fab31",
+      "src/auth/legacy-migration.ts": "82b41a4f817bbadd9873b55d4e5efeee77786c1fa11d4541e3ef65bac414d61c",
+      "src/auth/oidc.ts": "8d53c4da468bb13e149190052b0876f3a18800e88d9825edf2f5637605474f9c",
+      "src/auth/policy.ts": "1a723af4ca68de677a497373f5573bf5d59b0151d78000f33cf5d63a1db341e6",
+      "src/auth/rate-limit.ts": "29a705339f25a1fcadd5c71dc08bb5ddd66073d1ad952eb4a03407265b2cef6d",
+      "src/auth/repository.ts": "2cd7e82dcc1a0ce091e7a10e080027d8b3ce3f52f84eccc9eaec02e82fc1b00a",
+      "src/auth/service.ts": "1d9079a2da1f8a499916cc47acde5437074faae867044283ebf4ff17ce7fe6b6",
+      "src/auth/types.ts": "ba06dec883f1653bd5d0e79831d2056f096f35ddc37511993dd85a82ed93161d",
+      "src/authority/cloudflare.ts": "13bcd296b6b20c327430ae7769c5feda45143bf4b2060b4f676a971ae5920713",
+      "src/authority/node.ts": "4dc949daec86683e6c3b0798007b8662cb64392d9a98e0c460264162ee9b5be3",
+      "src/authority/request-runtime.ts": "4a1152af2f077c8cf72f8daf1927d5486bc84b466c2a51362d8adc7365ed3f8a",
+      "src/benchmark.ts": "9bb0e2d1467e5ec7ed2636cb0e47fd1f41d49de59fd0b0ad5f274f095ef68fc3",
+      "src/browser/cache.ts": "9ef8419e6ab04a7f3113eddbe9fc47a9226296733b436c85d7ce7154ee07dd95",
+      "src/browser/client.ts": "270c495803623e35e1ff0bd61e205f9c1b949584688a87cd9231284dfeedd7cb",
+      "src/browser/collection.ts": "7f4723e93d287742e59e9b561dd11049a89edd72f0a4d825a70eeb0e965aa2f6",
+      "src/browser/connect.ts": "19ebd4d614212682867a08fe57333a5db9bb883b510622004383ffadf519f2c7",
+      "src/browser/main.ts": "5d3030658749d403a34ebd1195106d29f9988e8c540b015d371d441733106be9",
+      "src/browser/remote-reader.ts": "12bbbdfb9094d85495be15da62edc66f12c58d2fa431d875178d393cbba3f098",
+      "src/browser/styles.css": "c1bc4253240ee8ede68d4a95814dcacfaad444b06442c839fd693f21b375681e",
+      "src/cli.ts": "2c627056f5b1e776578b9537ec64aeaaf3a5849a16446ed8fb3068b36c1d8e0c",
+      "src/client-ip.ts": "dcf33c329f3506aea17f9a8fd10d4f4a3c04f02e1695735be863ecbb1ceef6a6",
+      "src/cloudflare-worker.ts": "1cd7835e1990d152934e248e3c75585983964dd95fdb3a3bc01b133914c65cb3",
+      "src/cloudflare/r2-object-store.ts": "2d0e1ea56951ee66d6fab44fb004684b03953ea149e50c1aabf2823b042e7688",
+      "src/collection-export.ts": "43d613745229dd2f005376f988d5b5c40d984991beabe7a826d76056e1743e99",
+      "src/core.ts": "1b73693c9c3ea62d60eb5e01d062c232bfa5d0f2a3b0d9709c7430a3c9512f25",
+      "src/engines/content-trie.ts": "ba4a4b455a262e37c62e6ac52964e78c4895ddef85d4ecb494c8f6676e249949",
+      "src/engines/immutable-snapshot.ts": "f29975e2c9528f0284f77d48876a3957ba338f7761e4162069f3413b1cfc1c0d",
+      "src/engines/log-snapshot.ts": "b866519a985b79524424d9f7de4fd744c8e21c85a64904dfa5328fef714bfcd7",
+      "src/engines/monolith.ts": "016641dd5c549d834cca283e68cc39ca5d1584cd0236a4cf1067389a9a19a26f",
+      "src/envelope-store.ts": "be7fff49bb688bbc7746ad7e672910fc9438e19c8bea3fae9c21304b9fc41cf2",
+      "src/envelope.ts": "aa4092e18fccf77c10be3856591f61906fb71c69b5fd2d6acc917d9ff925a095",
+      "src/index-migrate.ts": "96a4902cfdbe94a059dec8f31e94ab8b649ba8a1111c054ffedd4dacf82bdeb1",
+      "src/index.ts": "dfe16b5bebfa9d48a7eb6606cc550b9fda352d1b9e07b2e2d01b63d4b06f9a4d",
+      "src/key-migrate.ts": "d84d24b7a10b61c7f99e32f8b8d01cfb2c17cdae410c0274425a74e4700bcbce",
+      "src/layout-advisor-cli.ts": "fc986433df1298a096b30e400a0a23c88ff19a78838d22dfe09f8d867767ccc2",
+      "src/layout-advisor.ts": "2a2b864b997edf581b5a37da63b02438709f7d16e1d0e70a3544e9fd29d63b29",
+      "src/layout-migrate.ts": "6bcb212c1c0eff88fe13dbd292414aacd74aa6397101456b1e44b26821b74cf7",
+      "src/metadata-migrate.ts": "87465c97369bb31ad9e928c3d6871758a8b0f7a9a50459fc610ab88ae5343593",
+      "src/migration/adapters-node.ts": "13fbc1150eea574f0ab5e6b908203b5c32fd4ef8f71c94ac53d37160d3d7349c",
+      "src/migration/adapters.ts": "c4cc5f4700ca95362dd757651c1efe3ba988a05d8148bb9a012b32c4bbfbcf49",
+      "src/migration/archive.ts": "8f7f9f6fe11a5da3f8b3134a6abda6ccd31205bc2a852b7921f233a4cb811aba",
+      "src/migration/index.ts": "90b4802fb149b25f5c31dba6aa3a66fd2620c4d93f384f837bd3dbc1564cba63",
+      "src/migration/node.ts": "a451bc6d402d6512145d6b81cbc8b7cd6a27e1aa7e2890d1e032880391b16446",
+      "src/mutation-batch.ts": "a043e8e5e4af60c36fa4194e0979edea50cc91023e91e4e7c132774884512983",
+      "src/prefix-store.ts": "bc3e7d28d1492975cc96d95a260973f29a75063399e33d49d43b08bfdafb1d8f",
+      "src/providers/azure.ts": "2efd093f913d8dc296b572c03ee04bac93f5f9efa39dd22503e1fef0d5f05474",
+      "src/providers/configured.ts": "239cf9ef8c238d287526a5d085852774ef01e49a1d3c30d64d1545a2f6dd92d3",
+      "src/providers/local.ts": "212d13dd9c4fc0ee30d558cb21d05b169ef47177b4a111c5d18cbea38e7f4356",
+      "src/providers/s3.ts": "94fea72df72db99e3954ecc4d7dd66807e511821a81fe81032a1f74b71098008",
+      "src/query.ts": "d03c349acbe25a91076331ec450c83ae6581350b5b75796d60244cc67dfa497b",
+      "src/read-bundle.ts": "c5faf8852d0ba1d4a565f90371b54deda9fb5f4721bcf93bd9fe89db7192f774",
+      "src/remove-local-auth.ts": "3ae557078d56bc2a0e2c61fd248b16f51a391d3ec8b19091e0ef3486ee6cc527",
+      "src/request-diagnostics.ts": "a5fc23ca2d1973496f8e80be94d285cd4bc9297cf009105be6b46c5efdb59a37",
+      "src/retention-maintain.ts": "cbd935a88144a75090b29080921ab821451b6d2e8006c385495b8827f0490dbc",
+      "src/secondary-index.ts": "037d2e4f97762376475a70b0bc1eb5d93ab67bd3ce2b9321be47fa637f7e6a21",
+      "src/server-keys.ts": "090f2b648bb46627bc0013fcf1a25bdc12ac12af01e88c28725880c507e90a3c",
+      "src/server.ts": "f0b29e1aedb280461d4446d5e6c32e5472dd2f347782909e18487f0ab47373ef",
+      "src/shared-utils.ts": "3d0eff4c32280431e9ddd824f6894509af9ab355becb797664e083111a6bc05a",
+      "src/snapshot-protocol.ts": "f7736aed9748d8be8f502fa03ea8f71bd450178370215f5ff25e2f14d971eeae",
+      "src/store-utils.ts": "66e7b71a9e17534a774def2cfb090f416c4f4619a9c6bf4c53f6b2b0833af49b",
+      "src/stores.ts": "07a4b8b3f5257b385f35d89c75e37d50c583adf3d1c87de7a931449db91ba0ac",
+      "src/studio-api.ts": "672fb3a12a0791e0336dfcaf39fd8258520b9004c83d46468740282e6910cc78",
+      "src/trie-protocol.ts": "96b00f39334575a1982ba7051893716ecae723eee7d756d6058aa4eace893146",
+      "src/utils.ts": "8782b0e6999b08ff25873d4db7809d7fa984db73531f394dd66b3197f2983848",
+      "src/workload.ts": "0e150bc40238dfa1b3abf72102803a4683dd7fe3331903f51db5eebb646426e1",
+      "tests/async-lru-cache.test.ts": "4a8cd76960c41b4eaa7b7da8f246bf2d730e253094e1709e6959f2bb10f063be",
+      "tests/auth-oidc.test.ts": "466ed394849f40bec466a965cd6fb53bcc74aab1c436ac5d5e19c52752579f3e",
+      "tests/auth-policy.test.ts": "92b9ccaca8c823bd1f54bb45b1ff09deab8d64d09452c1fd3ca1fac076665fbe",
+      "tests/auth-rate-limit.test.ts": "7c1654a9b71d40776496af58ede0197eff153a0b6c9a9089fbbbbb5e8428eb9a",
+      "tests/auth-repository.test.ts": "99c2235a0a774761c5a130aa26d7fbcedc8f9c9903be9f5b3c7ca55d71dfa487",
+      "tests/auth-service.test.ts": "e1026e930dbb274f8980ab8e9eb55f031440d7cb151dc23e911f91495bf8b8f9",
+      "tests/authority-diagnostics.test.ts": "d4b291713f46cc5622027b9e11540170cf2945f2d4ff85c126a3b584772ef3b1",
+      "tests/browser-cache-failure.test.ts": "752897f8ccfe9bd51b55b522c278db470ca598cba87a7fb9e130d6ac6cfcead4",
+      "tests/browser-cache-limits.test.ts": "10c46f0004289de3718c4f9d68ee128948fe3bb77e0c8a4c9c3735e4bf60831f",
+      "tests/browser-client.test.ts": "88bfdc51868b701f7128d27135c71cbdf2c5fd272ada7eb7cddbc9a61e7c9434",
+      "tests/browser-connect.test.ts": "15bcc190b0a1a958e9a0a27098e99cf6f1e02022655662171bcbaac396414298",
+      "tests/cli.test.ts": "12e10a7b0511c8b294c6b18c58aee3df3a9ff9bdd16f9afebcf1fb6455a71267",
+      "tests/client-ip.test.ts": "45cc69b1da0e4bc2291f88731543aafb3d6ba47c65bbb427e5217ced1e5462ab",
+      "tests/cloudflare-worker.test.ts": "5bc75f17d0b8e9a2e3fe4b44af96ac74436d1f4c4e5368f01dc915b87d47fdec",
+      "tests/collection-export-loading.test.ts": "ae97d4afe4ab1d20d8388977223a81ea1fb87e92304cf96a1fd89d4a01f6f45b",
+      "tests/collection-export.test.ts": "3bc79326c54b6ea63f0df21cab81f33599d8cff668d204be899ad1bd3741a6f4",
+      "tests/collection.test.ts": "4f2443874973c35fb760885b3e055be067885c4989269c0d3de6673bb182f1aa",
+      "tests/compaction-safety.test.ts": "c0d11880f002c893504f8171a48a3c04bb522936a989043091a1c03e37cf829a",
+      "tests/deletion-retention.test.ts": "7d0528faa0d97d79a2f66f87bb69c30b07ae893b1e528c2b0ad1bd5fdc37b339",
+      "tests/dev-identity.test.ts": "3e2bab33bad2471e5b065b9bf3f770576e478e6943c95da51a9913c2a12bd127",
+      "tests/e2e/authenticated-store.spec.ts": "e5d2b2a5f94568d8c3aa7c41bb795f46fc73eb2fcc8d76dc1cdc557afbb0111d",
+      "tests/e2e/browser-cache.spec.ts": "ad1cc411e3dca000b1b9ec7d3b5faa894cc4496911b5ccfbfb6b29254528595b",
+      "tests/e2e/studio.spec.ts": "95c12490e07586bbae0533a5de856fdc48bc9384ef76284b270a77ebb4d050f7",
+      "tests/engines.test.ts": "e566ee2354a845fc1919d19774eeb2cd23db1e766809f2d493117969f1337128",
+      "tests/entra-roles.test.ts": "5cc63dcd3650e6b2b57345ab8ca311fe8098459a843576de132f5fd4cce859ca",
+      "tests/envelope-store.test.ts": "489367437f73bbc21d4016620b16a9a36d6801d0494c7bd707608a8638c51ea6",
+      "tests/envelope.test.ts": "128d9c56aee8ad659cbf4d8ffb39dd72b7b8ca6387080260b3bb628ac38c0d4d",
+      "tests/fixtures/local-object-write-child.mjs": "dc8aff569d2084d1bcaf1970268f37911856817070466508752a6f6ffae6ee33",
+      "tests/index-migrate.test.ts": "96155682caada9d1c3bb3fdab7e29ed19658905b8abace444a3159ed9a10c737",
+      "tests/key-rotation.test.ts": "029c22ad970f1069f96b745b91e3719782a4e0717561a81d8dfbf51a9bda85bb",
+      "tests/layout-advisor.test.ts": "d873df3fd4b5f56d3aa86b19266fb99b41750d11d53fcce0e59e16e322508fe2",
+      "tests/layout-migration.test.ts": "abeffa430d26f3dfc8f32246cc360a1b5e58b68fd1d00b42b1b9f5c5775b7bde",
+      "tests/legacy-auth-migration.test.ts": "ba9004be7d6c02cd01ddd8fbbeb7564f87db964d24b226c72291ed3deb40a815",
+      "tests/local-object-atomic.test.ts": "d4d1ee07ca439aba2a10c32164679e75dae441f8f89cd4f1af2b5278da1663be",
+      "tests/local-object-crash.test.ts": "89ac2e1359576d4b73cdf53dd8efabce7903e2179d37ae227734f3424317bd30",
+      "tests/metadata-migrate.test.ts": "f65eb1261e258e5ca47ace593ac69db49ebf266e3d44f03d25da31e666456293",
+      "tests/migration-adapters.test.ts": "05b4a0b243d69a1a56dcd2786a9d419ec57966b22a411e1c3be0cc2269a9df6d",
+      "tests/migration-archive.test.ts": "27ad9c718f4d88f53a0e711e88cd2cfb24894f235118190743a45966a93f7f47",
+      "tests/migration-node.test.ts": "dcbd212baf375d1ff783818c8be14e768b92876337707a2c87ed11c9c7dd1c7e",
+      "tests/mutation-batch.test.ts": "5c2af77f5a854d68e50cb010f469e9dd73d7ad220f9cfe7d38b9b06305373d23",
+      "tests/npm-invocation.test.ts": "b6a53fd559fe0ed5d7d9b848e54da6b81d2331d493c5bcaec4d6466391717633",
+      "tests/parallel-write-pipeline.test.ts": "d7a9c528432d569fc18813bdb501cfbf6908256fe26c7d1cd774e8b85bddb814",
+      "tests/protocol-fixtures.test.ts": "87204b435cdc357e91621acf92c4c17467e2edd14c26daa44b4127969df14c18",
+      "tests/providers.test.ts": "f1740df9df8ebc6b3fbd55244a94e5e660668a225ac8aaccac33ef0c8bc3de14",
+      "tests/query.test.ts": "f27924fa99aec158948cf21b11e35ff21d73b18e056ceab1cf2b4e0d23f5c024",
+      "tests/r2-object-store.test.ts": "7bb9b7ca6081ecfee59cb357cc81e9b2aafb9f41795f53fdb5d5b5bececdb0db",
+      "tests/read-bundle.test.ts": "bbd12d92b308175f9aae5ac1a23daab2eecb24dbad4ebbede1ae19f0c1f86e99",
+      "tests/remote-reader.test.ts": "b922b0812f0564ea41447ece6ef234eb4ada4056a4cccd697487f0418c783733",
+      "tests/request-diagnostics.test.ts": "c52379b5442f737e2a947dec7c2ae8ea4b6e125ba059eb0937cdebac116834cb",
+      "tests/secondary-index.test.ts": "07d81259dc19b6dbac0eb59f60aca59d7061d28ead92d8b260b9e45afb758400",
+      "tests/server-keys.test.ts": "27809c0a3215b6018c1483379de08d179ac7cb903c64dba969ed518b86644506",
+      "tests/stores.test.ts": "ee25b103c91178989e79f0a058dd74a0f310330cbd39d0dda7b82ba4c585fbd0",
+      "tests/studio-api.test.ts": "f1e07bc3f4bb60fa7087658c643234b6848752df3cb176244249ef9483148c7a",
+      "tests/studio-export-http.test.ts": "328ed93c042f15eaafb3fe7d377d8a420aab078a60c6f51aaddd6270e82d6909",
+      "tests/trie-index-page-reuse.test.ts": "9773a8f961fec6903cc764da52bdbe67dc7a49bb11be18f118b0bb2d31c118d4",
+      "tests/verify-docs.test.ts": "4dd1fc3be562167ce211fb6f304c9c989b624d3a5c16e28fcf341bb44bbbefc6",
+      "tsconfig.json": "50fcabeaeed63a7341367d3e998fabc30233f19714b5e4f0c98666e879e5bd15",
+      "vite.config.ts": "16c0ec86d9339a08519d968be259bcac59a1d619ff30fa3ab58d34fa20a2005d",
+      "vitest.config.ts": "f1c0fb218457f00cc48edfa0c8ff24ce53d42e5b0e2764d2e87cec2333c20c52"
+    }
+  },
+  "historical": {
+    "path": "evidence/write-scaling-regional-worker-2026-09-28.json",
+    "rawSha256": "a433e2729528787929fcaed89448fbbce3ed51977dec6d8b95c06bc40bad09dd",
+    "sourceCommit": "2c648a603d21f69872839272b560a547abb13a9b",
+    "generatedAt": "2026-09-28T18:41:00.052Z",
+    "runs": 14,
+    "callerRegions": [
+      "eastus",
+      "westus2",
+      "northeurope",
+      "southeastasia",
+      "japaneast",
+      "australiaeast",
+      "brazilsouth"
+    ],
+    "cases": 18,
+    "attemptedMutations": 1008,
+    "byLayout": {
+      "snapshot": {
+        "attempts": 504,
+        "succeeded": 501,
+        "failed": 3
+      },
+      "trie": {
+        "attempts": 504,
+        "succeeded": 504,
+        "failed": 0
+      }
+    },
+    "failures": [
+      {
+        "region": "eastus",
+        "replicate": "a",
+        "case": "write-small-none-snapshot",
+        "status": 500,
+        "error": "put: We encountered an internal error. Please try again. (10001)"
+      },
+      {
+        "region": "westus2",
+        "replicate": "a",
+        "case": "write-small-none-snapshot",
+        "status": 500,
+        "error": "put: We encountered an internal error. Please try again. (10001)"
+      },
+      {
+        "region": "northeurope",
+        "replicate": "a",
+        "case": "write-small-none-snapshot",
+        "status": 500,
+        "error": "put: We encountered an internal error. Please try again. (10001)"
+      }
+    ],
+    "recordedLocalUploadsFields": [],
+    "localUploadsState": "not-recorded",
+    "runMetadataKeys": [
+      "colo",
+      "generatedAt",
+      "harnessCommit",
+      "iterations",
+      "region",
+      "replicate",
+      "runId",
+      "runtime",
+      "samples",
+      "sourceCommit"
+    ]
+  },
+  "installedTooling": {
+    "wrangler": "4.169.1",
+    "localUploadsHelpExitCode": 0,
+    "getHelpExitCode": 0,
+    "availableCommands": [
+      "get",
+      "enable",
+      "disable"
+    ],
+    "commandsExecuted": [
+      "r2 bucket local-uploads --help",
+      "r2 bucket local-uploads get --help"
+    ],
+    "helpSha256": "ed9c08b0d3161c0eaec3126dba384ac86f1a7eff712dc608e3be7d45e4d81137",
+    "getHelpSha256": "ddc7c4f02b9d9652a6b61b91449d6a0715a065ad52f2196b992e45020af90e5a",
+    "bucketOrAccountSelected": false
+  },
+  "localQualification": {
+    "runner": "Vitest",
+    "version": "4.1.12",
+    "command": "node node_modules\\vitest\\vitest.mjs run <protocol tests> --maxWorkers=2 --reporter=json",
+    "success": true,
+    "totalTests": 44,
+    "passedTests": 44,
+    "failedTests": 0,
+    "pendingTests": 0,
+    "suites": [
+      {
+        "file": "tests/authority-diagnostics.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "Node request diagnostics reports bounded, private read and commit diagnostics for both layouts",
+            "status": "passed"
+          },
+          {
+            "name": "Node request diagnostics does not await or propagate a throw diagnostic sink",
+            "status": "passed"
+          },
+          {
+            "name": "Node request diagnostics does not await or propagate a reject diagnostic sink",
+            "status": "passed"
+          },
+          {
+            "name": "Node request diagnostics does not await or propagate a pending diagnostic sink",
+            "status": "passed"
+          },
+          {
+            "name": "Node request diagnostics isolates overlapping reads and writes, including HEAD conflicts and retries",
+            "status": "passed"
+          },
+          {
+            "name": "Node request diagnostics records bounded authentication and storage errors without error messages",
+            "status": "passed"
+          },
+          {
+            "name": "Node request diagnostics preserves concurrent writers and attributes their real HEAD race separately",
+            "status": "passed"
+          },
+          {
+            "name": "Node request diagnostics rejects a non-function callback before constructing the authority",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics reports bounded, private read and commit diagnostics for both layouts",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics does not await or propagate a throw diagnostic sink",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics does not await or propagate a reject diagnostic sink",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics does not await or propagate a pending diagnostic sink",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics isolates overlapping reads and writes, including HEAD conflicts and retries",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics records bounded authentication and storage errors without error messages",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics preserves concurrent writers and attributes their real HEAD race separately",
+            "status": "passed"
+          },
+          {
+            "name": "Worker request diagnostics rejects a non-function callback before constructing the authority",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/cloudflare-worker.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "Cloudflare Worker request parsing serves unauthenticated liveness and readiness probes",
+            "status": "passed"
+          },
+          {
+            "name": "Cloudflare Worker request parsing parses bounded JSON request bodies",
+            "status": "passed"
+          },
+          {
+            "name": "Cloudflare Worker request parsing reports malformed JSON as a client error",
+            "status": "passed"
+          },
+          {
+            "name": "Cloudflare Worker request parsing rejects declared bodies above the authority limit",
+            "status": "passed"
+          },
+          {
+            "name": "Cloudflare Worker request parsing ships lifecycle rules in Wrangler's R2 schema",
+            "status": "passed"
+          },
+          {
+            "name": "Cloudflare Worker request parsing advertises only configured external identity providers",
+            "status": "passed"
+          },
+          {
+            "name": "Cloudflare Worker request parsing keeps Studio opt-in and session protected",
+            "status": "passed"
+          },
+          {
+            "name": "Cloudflare Worker request parsing does not apply Studio catalog limits when Studio is disabled",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/parallel-write-pipeline.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "bounded parallel write pipeline limits an async operation group to three in flight",
+            "status": "passed"
+          },
+          {
+            "name": "bounded parallel write pipeline preserves snapshot protocol objects while overlapping immutable writes",
+            "status": "passed"
+          },
+          {
+            "name": "bounded parallel write pipeline preserves trie protocol objects while overlapping immutable writes",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/r2-object-store.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "R2ObjectStore maps object-store conditional writes to R2 onlyIf conditions",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/request-diagnostics.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "request diagnostic accounting counts attempted bytes, returned bytes and conditional failures without changing store calls",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting separates parallel operation sums from elapsed phase and request time",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting freezes an in-flight error snapshot without later mutation or duplicate delivery",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting uses elapsed unions for nested preparation spans and always ends response preparation",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting supports frozen Worker clocks and keeps authentication out of data phases and CAS counts",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting never exposes unknown methods, raw paths, queries or error messages",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting delivers without a recorder this-binding and registers a handled promise with waitUntil",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting ignores synchronous delivery and waitUntil failures",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting bounds Worker keepalive for a never-resolving sink and clears completed timers",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting ignores Worker keepalive allocation failures without dropping sink error handling",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting counts restarted trie attempts, not the terminal conflict",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting counts restarted snapshot attempts, not the terminal conflict",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting ends trie preparation when content addressing fails",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting ends snapshot preparation when content addressing fails",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting includes trie Studio rewriter retries and preparation",
+            "status": "passed"
+          },
+          {
+            "name": "request diagnostic accounting includes snapshot Studio rewriter retries and preparation",
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "provesProviderLocalUploadsBehaviour": false
+  },
+  "proposedWorkloadArithmetic": {
+    "cellsPerArm": 24,
+    "measuredMutations": 4320,
+    "warmupMutations": 720,
+    "immediateMeasuredReadChecks": 8640,
+    "providerOperationCountsMeasured": false,
+    "resourceAndMonetaryApprovalGranted": false
+  }
+}

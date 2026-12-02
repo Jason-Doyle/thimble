@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-ab-protocol",
+  "preparedOn": "2026-12-02",
+  "status": "awaiting-cloud-resource-approval",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "historicalArtifact": "evidence/write-scaling-regional-worker-2026-09-28.json",
+  "historicalSourceCommit": "2c648a603d21f69872839272b560a547abb13a9b",
+  "localQualification": {
+    "tests": [
+      "tests/r2-object-store.test.ts",
+      "tests/parallel-write-pipeline.test.ts",
+      "tests/request-diagnostics.test.ts",
+      "tests/authority-diagnostics.test.ts",
+      "tests/cloudflare-worker.test.ts"
+    ],
+    "maximumWorkers": 2,
+    "providerPerformanceEmulated": false
+  },
+  "approval": {
+    "required": true,
+    "granted": false,
+    "accountAndResourceAllowlistApproved": false,
+    "monetaryBudgetApproved": false,
+    "cleanupProcedureApproved": false,
+    "executionManifestRequiredBeforeProvisioning": true
+  },
+  "proposedResources": {
+    "nonProductionOnly": true,
+    "r2Buckets": 2,
+    "bucketLocation": "ENAM",
+    "jurisdictionRestricted": false,
+    "workers": 2,
+    "workerCompatibilityDate": "2026-09-01",
+    "smartPlacement": false,
+    "regionalCallers": ["eastus", "northeurope", "australiaeast"],
+    "productionBucketsOrWorkersPermitted": false
+  },
+  "matrix": {
+    "layouts": ["snapshot", "trie"],
+    "documentCounts": [128, 5000],
+    "coveringIndexCounts": [0, 2],
+    "replicates": 3,
+    "measuredMutationsPerCellPerArmPerReplicate": 30,
+    "warmupMutationsPerCellPerArmPerReplicate": 5,
+    "independentFixtureConcurrencyPerCaller": 2,
+    "mutationsInFlightPerFixture": 1,
+    "bucketAssignmentsByReplicate": [
+      {"A": "off", "B": "on"},
+      {"A": "on", "B": "off"},
+      {"A": "off", "B": "on"}
+    ],
+    "pairedRequestOrder": "Alternate off/on and on/off within each cell.",
+    "fixtureIsolation": "New equivalent deterministic fixture prefixes for every arm, replicate, caller region and case."
+  },
+  "requiredCapture": [
+    "Protocol SHA-256 and approved execution-manifest identity before provisioning.",
+    "Actual bucket location and jurisdiction, not only a location hint.",
+    "Read-only Local Uploads configuration responses before and after each arm.",
+    "Source, lockfile, SDK, Wrangler and Worker deployment versions.",
+    "Worker placement configuration and per-request ingress colo; do not treat caller geography as execution-location proof.",
+    "Encoded object sizes, data/auth operation counts and bytes, including setup and failed attempts.",
+    "Caller latency through complete response-body receipt and validation.",
+    "P3 stateLoad, objectPreparation, immutableUpload, headPublication and responsePreparation diagnostics.",
+    "All attempted outcomes, failures, timeouts and unresolved commit outcomes without silent resampling."
+  ],
+  "correctness": [
+    "Conditional create accepts exactly one of competing same-key creates.",
+    "A stale direct HEAD ifMatch fails without replacing the current value.",
+    "Concurrent engine writes retain all acknowledged documents under existing CAS retry behaviour.",
+    "Immediately after acknowledgement, fresh binding/store instances in uploader-side and bucket-side regions can read the mutation and affected index entries.",
+    "Verify final document counts, document values, HEAD revision and affected index results for every fixture.",
+    "Do not blindly replay a transport-ambiguous HTTP mutation."
+  ],
+  "promotionGates": {
+    "conditionalWriteViolations": 0,
+    "staleOrMissingAcknowledgedReads": 0,
+    "documentOrIndexCorruptions": 0,
+    "additionalCandidateFailuresPerCell": 0,
+    "unresolvedCommitOutcomes": 0,
+    "remoteMedianPairedWriteP95RatioMaximum": 0.9,
+    "remoteEachReplicateWriteP95RatioMaximum": 1,
+    "nearBucketMedianPairedWriteP95RatioMaximum": 1.05,
+    "nearBucketEachReplicateWriteP95RatioMaximum": 1.1,
+    "immediateReadMedianPairedP95RatioMaximum": 1.05,
+    "immediateReadEachReplicateP95RatioMaximum": 1.1,
+    "allPredeclaredCellsAndReplicatesRequired": true,
+    "poolingCannotOverrideFailedCell": true
+  },
+  "proposedStopLimits": {
+    "workerRequests": 30000,
+    "measuredAndWarmupMutationRequests": 6000,
+    "objectStoreCallsIncludingSetupAndCleanup": 400000,
+    "storedBytes": 3221225472,
+    "wallClockMinutes": 240,
+    "additionalMonetaryApprovalRequired": true,
+    "notAProviderBillingGuarantee": true
+  },
+  "cleanup": [
+    "Persist and hash evidence outside disposable resources before deletion.",
+    "Delete only the approved resource allowlist and owned object prefixes.",
+    "Verify removal of both Workers, both buckets, caller resources and temporary credentials.",
+    "Do not apply blanket object-age expiry or modify production bucket lifecycle rules."
+  ],
+  "references": [
+    "https://developers.cloudflare.com/r2/buckets/local-uploads/",
+    "https://developers.cloudflare.com/changelog/post/2026-02-03-r2-local-uploads/",
+    "https://developers.cloudflare.com/r2/how-r2-works/",
+    "https://developers.cloudflare.com/r2/api/workers/workers-api-reference/"
+  ]
+}
