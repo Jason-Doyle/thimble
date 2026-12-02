@@ -93,6 +93,7 @@ import {
   type RequestDiagnosticsExecutionContext,
   type RequestDiagnosticsHandler,
 } from "./request-diagnostics.js";
+import { CasRetryExhaustedError, validateCasRetryPolicy, type CasRetryPolicy } from "./cas-retry.js";
 
 type RateLimitBinding = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -141,6 +142,7 @@ type ScopeRuntime = {
   trie: ContentAddressedTrieEngine;
   snapshot: ImmutableSnapshotEngine;
   requestDiagnostics?: RequestDiagnosticsRecorder;
+  casRetryPolicy?: CasRetryPolicy;
 };
 
 type WorkerScopeMaterial = {
@@ -159,6 +161,7 @@ type Runtime = {
   deletionPolicy: DeletionPolicy;
   collectionLayouts: Record<string, CollectionLayout>;
   collectionIndexes: CollectionIndexConfiguration;
+  casRetryPolicy: CasRetryPolicy | undefined;
   collections: string[];
   layoutGeneration: string;
   maintenanceMode: boolean;
@@ -181,6 +184,7 @@ export type CloudflareAuthorityOptions = {
   mutationBatches?: boolean;
   studioOrigin?: string;
   onRequestDiagnostics?: RequestDiagnosticsHandler;
+  casRetryPolicy?: CasRetryPolicy;
 };
 
 const defaultJsonResponse = json;
@@ -192,6 +196,7 @@ export function createCloudflareAuthority(
   if (onDiagnostics !== undefined && typeof onDiagnostics !== "function") {
     throw new TypeError("onRequestDiagnostics must be a function");
   }
+  const casRetryPolicy = validateCasRetryPolicy(options.casRetryPolicy);
   let runtimePromise: Promise<Runtime> | undefined;
   const fetchRequest = async (
     request: Request,
@@ -202,7 +207,7 @@ export function createCloudflareAuthority(
       ? (...args) => diagnostics.prepareResponse(() => json(...args))
       : json;
     try {
-      runtimePromise ??= createRuntime(env, options, onDiagnostics !== undefined).catch(
+      runtimePromise ??= createRuntime(env, options, onDiagnostics !== undefined, casRetryPolicy).catch(
         (error) => {
           runtimePromise = undefined;
           throw error;
@@ -215,7 +220,9 @@ export function createCloudflareAuthority(
       );
     } catch (error) {
       const handledError =
-        error instanceof SecondaryIndexLimitError
+        error instanceof CasRetryExhaustedError
+          ? new AuthError(409, "cas_retry_exhausted", error.message)
+          : error instanceof SecondaryIndexLimitError
           ? new AuthError(
               413,
               "secondary_index_too_large",
@@ -1161,6 +1168,7 @@ async function createRuntime(
   env: Env,
   options: CloudflareAuthorityOptions,
   diagnosticsEnabled: boolean,
+  casRetryPolicy: CasRetryPolicy | undefined,
 ): Promise<Runtime> {
   const masterKey = base64ToBytes(env.THIMBLE_MASTER_KEY);
   if (masterKey.byteLength < 32) {
@@ -1251,6 +1259,7 @@ async function createRuntime(
         scopeId,
         configuredKeyVersions(env),
         collectionIndexes,
+        casRetryPolicy,
       ),
     );
   };
@@ -1262,6 +1271,7 @@ async function createRuntime(
     deletionPolicy: configuredDeletionPolicy(env),
     collectionLayouts,
     collectionIndexes,
+    casRetryPolicy,
     collections,
     layoutGeneration,
     maintenanceMode: env.THIMBLE_MAINTENANCE_MODE === "true",
@@ -1292,13 +1302,14 @@ async function createScopeRuntime(
   scopeId: string,
   versions: number[],
   collectionIndexes: CollectionIndexConfiguration,
+  casRetryPolicy?: CasRetryPolicy,
 ): Promise<ScopeRuntime> {
   const materials = await Promise.all(
     versions.map((version) =>
       scopeMaterial(masterKey, scopeId, version),
     ),
   );
-  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
+  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes, undefined, casRetryPolicy);
 }
 
 async function scopeMaterial(

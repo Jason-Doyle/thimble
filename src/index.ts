@@ -4,6 +4,11 @@ export * from "./browser/collection.js";
 export * from "./browser/connect.js";
 export * from "./browser/remote-reader.js";
 export * from "./core.js";
+export {
+  CasRetryExhaustedError,
+  type CasRetryExhaustionReason,
+  type CasRetryPolicy,
+} from "./cas-retry.js";
 export * from "./engines/content-trie.js";
 export * from "./engines/immutable-snapshot.js";
 export * from "./envelope-store.js";

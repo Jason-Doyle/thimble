@@ -13,6 +13,7 @@ general performance or cost superiority over another database.
 | [Write scaling](write-scaling/README.md) | Measures Snapshot and Trie writes across collection sizes and index counts |
 | [Trie index-page reuse](trie-index-page-reuse/README.md) | Measures the effect of reusing index pages already loaded during write validation |
 | [Comparative application harness](comparative/README.md) | Defines one deterministic notes workload for adapters without presenting unlike local architectures as a product comparison |
+| [Budgeted CAS retries](cas-retries/README.md) | Records a rejected local opt-in backoff candidate, fixed latency/work gates, SDK qualification, and complete raw evidence |
 
 ## How to read the reports
 

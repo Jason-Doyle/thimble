@@ -4,6 +4,7 @@ import {
   type JsonValue,
   type ObjectStore,
 } from "./core.js";
+import type { CasRetryPolicy } from "./cas-retry.js";
 import {
   encodeToonExport,
   type CollectionExportFormat,
@@ -106,6 +107,7 @@ export type StudioScopeRuntime = {
   trie: ContentAddressedTrieEngine;
   snapshot: ImmutableSnapshotEngine;
   requestDiagnostics?: RequestDiagnosticsRecorder;
+  casRetryPolicy?: CasRetryPolicy;
 };
 
 export function studioScopes(
@@ -415,6 +417,7 @@ export async function rebuildStudioIndexes(options: {
           options.collectionIndexes,
           true,
           options.runtime.requestDiagnostics,
+          options.runtime.casRetryPolicy,
         )
       : new ContentAddressedTrieEngine(
           options.runtime.store,
@@ -424,6 +427,7 @@ export async function rebuildStudioIndexes(options: {
           options.collectionIndexes,
           true,
           options.runtime.requestDiagnostics,
+          options.runtime.casRetryPolicy,
         );
   if (rewriter instanceof ContentAddressedTrieEngine) {
     await rewriter.rebuildIndexesFromStored(

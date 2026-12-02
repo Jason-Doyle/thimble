@@ -22,6 +22,7 @@ import type {
   MutationBatchBundle,
 } from "../mutation-batch.js";
 import type { RequestPhaseObserver } from "../request-diagnostics.js";
+import { CasRetryController, validateCasRetryPolicy, type CasRetryPolicy } from "../cas-retry.js";
 import {
   isTrieTombstone,
   trieCollectionPrefix,
@@ -81,6 +82,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
   private nodesCreated = 0;
   private reusedNodes = 0;
   private garbageCollected = 0;
+  private readonly casRetryPolicy: Readonly<Required<CasRetryPolicy>> | undefined;
 
   constructor(
     private readonly store: ObjectStore,
@@ -92,7 +94,10 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     private readonly indexConfiguration: CollectionIndexConfiguration = {},
     private readonly allowIndexConfigurationChange = false,
     private readonly requestDiagnostics?: RequestPhaseObserver,
-  ) {}
+    casRetryPolicy?: CasRetryPolicy,
+  ) {
+    this.casRetryPolicy = validateCasRetryPolicy(casRetryPolicy);
+  }
 
   async get(
     collection: string,
@@ -226,7 +231,9 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     policy: DeletionPolicy,
   ): Promise<boolean> {
     const normalized = validateName(collection, "Collection");
+    const retry = this.casRetryPolicy ? new CasRetryController(this.casRetryPolicy) : undefined;
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (retry) await retry.beforeAttempt();
       if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const current = await this.readStoredAtHead(
@@ -263,7 +270,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       }
       this.casRetries += 1;
     }
-    throw new Error(
+    throw retry?.exhausted() ?? new Error(
       `Content-addressed trie delete exceeded ${this.maxRetries} retries`,
     );
   }
@@ -274,7 +281,9 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     now = new Date(),
   ): Promise<JsonDocument | null> {
     const normalized = validateName(collection, "Collection");
+    const retry = this.casRetryPolicy ? new CasRetryController(this.casRetryPolicy) : undefined;
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (retry) await retry.beforeAttempt();
       if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const current = await this.readStoredAtHead(
@@ -300,7 +309,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       }
       this.casRetries += 1;
     }
-    throw new Error(
+    throw retry?.exhausted() ?? new Error(
       `Content-addressed trie restore exceeded ${this.maxRetries} retries`,
     );
   }
@@ -310,7 +319,9 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     policy: DeletionPolicy,
   ): Promise<number> {
     const normalized = validateName(collection, "Collection");
+    const retry = this.casRetryPolicy ? new CasRetryController(this.casRetryPolicy) : undefined;
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (retry) await retry.beforeAttempt();
       if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const documents = await this.scanStoredFromHead(
@@ -353,7 +364,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       }
       this.casRetries += 1;
     }
-    throw new Error(
+    throw retry?.exhausted() ?? new Error(
       `Content-addressed trie erasure exceeded ${this.maxRetries} retries`,
     );
   }
@@ -363,7 +374,9 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     now = new Date(),
   ): Promise<number> {
     const normalized = validateName(collection, "Collection");
+    const retry = this.casRetryPolicy ? new CasRetryController(this.casRetryPolicy) : undefined;
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (retry) await retry.beforeAttempt();
       if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const documents = await this.scanStoredFromHead(
@@ -392,7 +405,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       }
       this.casRetries += 1;
     }
-    throw new Error(
+    throw retry?.exhausted() ?? new Error(
       `Content-addressed trie purge exceeded ${this.maxRetries} retries`,
     );
   }
@@ -471,7 +484,9 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       documents,
     );
     const indexes = await this.commitIndexes(preparedIndexes);
+    const retry = this.casRetryPolicy ? new CasRetryController(this.casRetryPolicy) : undefined;
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (retry) await retry.beforeAttempt();
       if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const nextHead: TrieHead = {
@@ -497,7 +512,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
         this.casRetries += 1;
       }
     }
-    throw new Error(
+    throw retry?.exhausted() ?? new Error(
       `Trie index rebuild exceeded ${this.maxRetries} retries`,
     );
   }
@@ -547,7 +562,10 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
 
     const attempts =
       expectedHeadEtag === undefined ? this.maxRetries : 1;
+    const retry = expectedHeadEtag === undefined && this.casRetryPolicy
+      ? new CasRetryController(this.casRetryPolicy) : undefined;
     for (let attempt = 0; attempt < attempts; attempt += 1) {
+      if (retry) await retry.beforeAttempt();
       if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const head = await this.loadHead(normalized);
       const currentIndexPages =
@@ -621,7 +639,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     if (expectedHeadEtag !== undefined) {
       return false;
     }
-    throw new Error(
+    throw retry?.exhausted() ?? new Error(
       `Content-addressed trie write exceeded ${this.maxRetries} retries`,
     );
   }

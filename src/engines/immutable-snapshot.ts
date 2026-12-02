@@ -22,6 +22,7 @@ import type {
   MutationBatchBundle,
 } from "../mutation-batch.js";
 import type { RequestPhaseObserver } from "../request-diagnostics.js";
+import { CasRetryController, validateCasRetryPolicy, type CasRetryPolicy } from "../cas-retry.js";
 import {
   snapshotHeadKey,
   snapshotCollectionPrefix,
@@ -68,6 +69,7 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
   private snapshotsCreated = 0;
   private reusedSnapshots = 0;
   private garbageCollected = 0;
+  private readonly casRetryPolicy: Readonly<Required<CasRetryPolicy>> | undefined;
 
   constructor(
     private readonly store: ObjectStore,
@@ -79,7 +81,10 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
     private readonly indexConfiguration: CollectionIndexConfiguration = {},
     private readonly allowIndexConfigurationChange = false,
     private readonly requestDiagnostics?: RequestPhaseObserver,
-  ) {}
+    casRetryPolicy?: CasRetryPolicy,
+  ) {
+    this.casRetryPolicy = validateCasRetryPolicy(casRetryPolicy);
+  }
 
   async get(
     collection: string,
@@ -572,7 +577,9 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
     ) => { changed: boolean; result: T },
   ): Promise<T> {
     const normalized = validateName(collection, "Collection");
+    const retry = this.casRetryPolicy ? new CasRetryController(this.casRetryPolicy) : undefined;
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      if (retry) await retry.beforeAttempt();
       if (attempt > 0) this.requestDiagnostics?.recordCasRetry();
       const loaded = await this.loadCurrent(normalized);
       await this.requireIndexConfiguration(
@@ -658,7 +665,7 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
         this.casRetries += 1;
       }
     }
-    throw new Error(
+    throw retry?.exhausted() ?? new Error(
       `Immutable snapshot write exceeded ${this.maxRetries} retries`,
     );
   }

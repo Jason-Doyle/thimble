@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-02T00:23:12.604Z",
+  "node": "v22.22.2",
+  "platform": "win32",
+  "scope": "Loopback HTTP with the installed SDK, static fixture credentials, isolated AWS config, and Math.random fixed at 0.5 in disposable child processes. No cloud requests. This is retry qualification, not a latency benchmark.",
+  "sdkVersion": "3.1138.0",
+  "smithyCoreVersion": "3.35.0",
+  "sourceHashes": {
+    "benchmarks/cas-retry-sdk.mjs": "e6a2e6e2b855019d2cb34a6a6161c35d90795f6db2586dee56626532e2d273e0",
+    "package-lock.json": "1cd3149353e5c564b536c3a996d7f2ba37356702141c4605187c433a5ca96a41",
+    "node_modules/@smithy/core/retry": "fa9bbb94190f640b166ca4a1a10cddaaef12faac6713ea9f01eed8787f931689",
+    "node_modules/@aws-sdk/core/client": "2513eb655db232b804f895e8b3b24e52dbc83b9d3a98ea84300b61e23b05f04b"
+  },
+  "cases": [
+    {
+      "name": "default-transient",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sdkAttempt": "attempt=3; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 200,
+        "attempts": 3,
+        "totalRetryDelay": 150
+      },
+      "errorName": null,
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 490,
+      "passed": true
+    },
+    {
+      "name": "updated-transient",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": true,
+        "transientBaseMs": 50,
+        "throttlingBaseMs": 1000
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sdkAttempt": "attempt=3; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 200,
+        "attempts": 3,
+        "totalRetryDelay": 75
+      },
+      "errorName": null,
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 486,
+      "passed": true
+    },
+    {
+      "name": "default-throttling",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sdkAttempt": "attempt=3; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 200,
+        "attempts": 3,
+        "totalRetryDelay": 750
+      },
+      "errorName": null,
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 495,
+      "passed": true
+    },
+    {
+      "name": "updated-throttling",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": true,
+        "transientBaseMs": 50,
+        "throttlingBaseMs": 1000
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sdkAttempt": "attempt=3; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 200,
+        "attempts": 3,
+        "totalRetryDelay": 1500
+      },
+      "errorName": null,
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 495,
+      "passed": true
+    },
+    {
+      "name": "explicit-over-environment",
+      "effective": {
+        "maxAttempts": 2,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=2"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=2"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 503,
+        "attempts": 2,
+        "totalRetryDelay": 50
+      },
+      "errorName": "InternalError",
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 490,
+      "passed": true
+    },
+    {
+      "name": "environment-attempt-cap",
+      "effective": {
+        "maxAttempts": 1,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=1"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 503,
+        "attempts": 1,
+        "totalRetryDelay": 0
+      },
+      "errorName": "InternalError",
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 500,
+      "passed": true
+    },
+    {
+      "name": "shared-config-attempt-cap",
+      "effective": {
+        "maxAttempts": 2,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=2"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=2"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 503,
+        "attempts": 2,
+        "totalRetryDelay": 50
+      },
+      "errorName": "InternalError",
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 490,
+      "passed": true
+    },
+    {
+      "name": "case-sensitive-flag",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sdkAttempt": "attempt=3; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 200,
+        "attempts": 3,
+        "totalRetryDelay": 150
+      },
+      "errorName": null,
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 490,
+      "passed": true
+    },
+    {
+      "name": "flag-read-once",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 503,
+          "sdkAttempt": "attempt=2; max=3"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sdkAttempt": "attempt=3; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 200,
+        "attempts": 3,
+        "totalRetryDelay": 150
+      },
+      "errorName": null,
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 490,
+      "passed": true
+    },
+    {
+      "name": "conditional-conflict",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "PUT",
+          "status": 412,
+          "sdkAttempt": "attempt=1; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 412,
+        "attempts": 1,
+        "totalRetryDelay": 0
+      },
+      "errorName": "PreconditionFailed",
+      "simulatedAcceptedWrite": false,
+      "remainingRetryQuota": 500,
+      "passed": true
+    },
+    {
+      "name": "accepted-then-retried-conflict",
+      "effective": {
+        "maxAttempts": 3,
+        "mode": "standard",
+        "updated2026": false,
+        "transientBaseMs": 100,
+        "throttlingBaseMs": 500
+      },
+      "requests": [
+        {
+          "method": "PUT",
+          "status": 503,
+          "sdkAttempt": "attempt=1; max=3"
+        },
+        {
+          "method": "PUT",
+          "status": 412,
+          "sdkAttempt": "attempt=2; max=3"
+        }
+      ],
+      "metadata": {
+        "httpStatusCode": 412,
+        "attempts": 2,
+        "totalRetryDelay": 50
+      },
+      "errorName": "PreconditionFailed",
+      "simulatedAcceptedWrite": true,
+      "remainingRetryQuota": 490,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

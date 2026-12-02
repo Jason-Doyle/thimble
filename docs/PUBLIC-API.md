@@ -3,6 +3,11 @@
 ThimbleDB is deployable on an application's own domain. The package does not
 depend on a vendor-hosted service.
 
+The [budgeted CAS retry experiment](../benchmarks/cas-retries/README.md)
+preserves a rejected prototype on its experiment branch. Its `casRetryPolicy`
+option, retry-error exports, and HTTP 409 `cas_retry_exhausted` response are
+experimental only, not stable exports or released 4.0.0 behaviour.
+
 ## Stable exports
 
 ### `thimbledb`

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="680" viewBox="0 0 1080 680" role="img" aria-labelledby="title description" data-source-sha256="17dc077e8d6d7927b7bd5ee73d2a1df0c3479140d64a40dc27133a36a0fc9333">
+<title id="title">Budgeted CAS retries: local burst work and p95</title>
+<desc id="description">Shared-host loopback Node results, not cloud guarantees. Raw JSON SHA-256: 17dc077e8d6d7927b7bd5ee73d2a1df0c3479140d64a40dc27133a36a0fc9333.</desc>
+<rect width="1080" height="680" fill="#ffffff"/><g font-family="system-ui,sans-serif" fill="#15222b">
+<text x="24" y="30" font-size="21">Budgeted CAS retries: local burst work and latency</text>
+<text x="24" y="70" font-size="16">CAS conflicts per mutation (4/8-writer bursts)</text>
+<text x="180" y="112" text-anchor="end" font-size="13">trie-plain</text>
+<rect x="194" y="90" width="634.7826086956522" height="11" fill="#657786"/><text x="834.7826086956522" y="100" font-size="11">2.833</text>
+<rect x="194" y="104" width="634.7826086956522" height="11" fill="#1d7891"/><text x="834.7826086956522" y="114" font-size="11">2.833</text>
+<rect x="194" y="118" width="506.42583120204597" height="11" fill="#995511"/><text x="706.425831202046" y="128" font-size="11">2.260</text>
+<text x="180" y="166" text-anchor="end" font-size="13">trie-indexed</text>
+<rect x="194" y="144" width="634.7826086956522" height="11" fill="#657786"/><text x="834.7826086956522" y="154" font-size="11">2.833</text>
+<rect x="194" y="158" width="634.7826086956522" height="11" fill="#1d7891"/><text x="834.7826086956522" y="168" font-size="11">2.833</text>
+<rect x="194" y="172" width="518.8725490196078" height="11" fill="#995511"/><text x="718.8725490196078" y="182" font-size="11">2.316</text>
+<text x="180" y="220" text-anchor="end" font-size="13">snapshot-plain</text>
+<rect x="194" y="198" width="564.3808610400682" height="11" fill="#657786"/><text x="764.3808610400682" y="208" font-size="11">2.519</text>
+<rect x="194" y="212" width="569.8263000852515" height="11" fill="#1d7891"/><text x="769.8263000852515" y="222" font-size="11">2.543</text>
+<rect x="194" y="226" width="415.79816709292413" height="11" fill="#995511"/><text x="615.7981670929241" y="236" font-size="11">1.856</text>
+<text x="180" y="274" text-anchor="end" font-size="13">snapshot-indexed</text>
+<rect x="194" y="252" width="579.9392583120205" height="11" fill="#657786"/><text x="779.9392583120205" y="262" font-size="11">2.589</text>
+<rect x="194" y="266" width="582.2730179028133" height="11" fill="#1d7891"/><text x="782.2730179028133" y="276" font-size="11">2.599</text>
+<rect x="194" y="280" width="441.8584825234442" height="11" fill="#995511"/><text x="641.8584825234442" y="290" font-size="11">1.972</text>
+<text x="24" y="350" font-size="16">Per-write p95 ms (8-writer bursts)</text>
+<text x="180" y="392" text-anchor="end" font-size="13">trie-plain</text>
+<rect x="194" y="370" width="375.0428013663594" height="11" fill="#657786"/><text x="575.0428013663594" y="380" font-size="11">285.935</text>
+<rect x="194" y="384" width="377.0014689346804" height="11" fill="#1d7891"/><text x="577.0014689346804" y="394" font-size="11">287.428</text>
+<rect x="194" y="398" width="558.9879581210793" height="11" fill="#995511"/><text x="758.9879581210793" y="408" font-size="11">426.176</text>
+<text x="180" y="446" text-anchor="end" font-size="13">trie-indexed</text>
+<rect x="194" y="424" width="408.625562244261" height="11" fill="#657786"/><text x="608.625562244261" y="434" font-size="11">311.539</text>
+<rect x="194" y="438" width="405.26580400663937" height="11" fill="#1d7891"/><text x="605.2658040066394" y="448" font-size="11">308.977</text>
+<rect x="194" y="452" width="634.7826086956522" height="11" fill="#995511"/><text x="834.7826086956522" y="462" font-size="11">483.962</text>
+<text x="180" y="500" text-anchor="end" font-size="13">snapshot-plain</text>
+<rect x="194" y="478" width="280.14192775050515" height="11" fill="#657786"/><text x="480.14192775050515" y="488" font-size="11">213.582</text>
+<rect x="194" y="492" width="279.28608459214587" height="11" fill="#1d7891"/><text x="479.28608459214587" y="502" font-size="11">212.929</text>
+<rect x="194" y="506" width="382.3692122927298" height="11" fill="#995511"/><text x="582.3692122927298" y="516" font-size="11">291.521</text>
+<text x="180" y="554" text-anchor="end" font-size="13">snapshot-indexed</text>
+<rect x="194" y="532" width="316.59901000333275" height="11" fill="#657786"/><text x="516.5990100033328" y="542" font-size="11">241.377</text>
+<rect x="194" y="546" width="310.70792347259965" height="11" fill="#1d7891"/><text x="510.70792347259965" y="556" font-size="11">236.886</text>
+<rect x="194" y="560" width="431.0763285336565" height="11" fill="#995511"/><text x="631.0763285336566" y="570" font-size="11">328.655</text>
+<rect x="194" y="630" width="14" height="14" fill="#657786"/><text x="215" y="642" font-size="13">baseline</text>
+<rect x="374" y="630" width="14" height="14" fill="#1d7891"/><text x="395" y="642" font-size="13">disabled</text>
+<rect x="554" y="630" width="14" height="14" fill="#995511"/><text x="575" y="642" font-size="13">enabled</text>
+<text x="24" y="668" font-size="12">32 encrypted/gzipped records, 1 KiB text, optional equality index. No-I/O P3 sink in all modes.</text></g></svg>

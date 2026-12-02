@@ -110,6 +110,8 @@
     "benchmark:local": "tsx src/cli.ts --provider local --profile tiny --latency-ms 8",
     "benchmark:browser-cache": "node benchmarks/browser-cache.mjs",
     "benchmark:request-diagnostics": "node benchmarks/request-diagnostics.mjs",
+    "benchmark:cas-retries": "node benchmarks/cas-retries.mjs",
+    "benchmark:cas-retry-sdk": "node benchmarks/cas-retry-sdk.mjs",
     "benchmark:azure": "tsx src/cli.ts --provider azure --profile tiny",
     "benchmark:s3": "tsx src/cli.ts --provider s3 --profile tiny",
     "benchmark:compare:local": "tsx benchmarks/comparative/run.mjs",

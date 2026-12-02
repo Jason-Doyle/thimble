@@ -1,4 +1,5 @@
 import type { ObjectStore } from "../core.js";
+import type { CasRetryPolicy } from "../cas-retry.js";
 import { ContentAddressedTrieEngine } from "../engines/content-trie.js";
 import { ImmutableSnapshotEngine } from "../engines/immutable-snapshot.js";
 import { EnvelopeObjectStore } from "../envelope-store.js";
@@ -22,6 +23,7 @@ type ScopeRuntime<T extends ScopeMaterial> = {
   trie: ContentAddressedTrieEngine;
   snapshot: ImmutableSnapshotEngine;
   requestDiagnostics?: RequestDiagnosticsRecorder;
+  casRetryPolicy?: CasRetryPolicy;
 };
 
 export function createAuthorityScopeRuntime<T extends ScopeMaterial>(
@@ -29,6 +31,7 @@ export function createAuthorityScopeRuntime<T extends ScopeMaterial>(
   materials: T[],
   collectionIndexes: CollectionIndexConfiguration,
   diagnostics?: RequestDiagnosticsRecorder,
+  casRetryPolicy?: CasRetryPolicy,
 ): ScopeRuntime<T> {
   const material = materials[0]!;
   const decryptionKeys = new Map(
@@ -49,14 +52,15 @@ export function createAuthorityScopeRuntime<T extends ScopeMaterial>(
     diagnostics,
   );
   const trie = new ContentAddressedTrieEngine(
-    store, 40, material.addressNode, false, collectionIndexes, false, diagnostics,
+    store, 40, material.addressNode, false, collectionIndexes, false, diagnostics, casRetryPolicy,
   );
   const snapshot = new ImmutableSnapshotEngine(
-    store, 40, material.addressNode, false, collectionIndexes, false, diagnostics,
+    store, 40, material.addressNode, false, collectionIndexes, false, diagnostics, casRetryPolicy,
   );
   return {
     material, materials, store, trie, snapshot,
     ...(diagnostics ? { requestDiagnostics: diagnostics } : {}),
+    ...(casRetryPolicy ? { casRetryPolicy } : {}),
   };
 }
 
@@ -64,6 +68,7 @@ export function requestDataRuntime<T extends ScopeMaterial>(
   runtime: {
     dataRootStore: ObjectStore;
     collectionIndexes: CollectionIndexConfiguration;
+    casRetryPolicy?: CasRetryPolicy | undefined;
     scope(scopeId: string): Promise<ScopeRuntime<T>>;
   },
   diagnostics: RequestDiagnosticsRecorder,
@@ -74,7 +79,7 @@ export function requestDataRuntime<T extends ScopeMaterial>(
     scope(scopeId: string): Promise<ScopeRuntime<T>> {
       return runtime.scope(scopeId).then((cached) =>
         createAuthorityScopeRuntime(
-          dataRootStore, cached.materials, runtime.collectionIndexes, diagnostics,
+          dataRootStore, cached.materials, runtime.collectionIndexes, diagnostics, runtime.casRetryPolicy,
         ),
       );
     },

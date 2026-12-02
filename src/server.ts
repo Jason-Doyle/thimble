@@ -105,6 +105,7 @@ import {
   RequestDiagnosticsRecorder,
   type RequestDiagnosticsHandler,
 } from "./request-diagnostics.js";
+import { CasRetryExhaustedError, validateCasRetryPolicy, type CasRetryPolicy } from "./cas-retry.js";
 
 type ScopeRuntime = {
   material: ScopeMaterial;
@@ -113,6 +114,7 @@ type ScopeRuntime = {
   trie: ContentAddressedTrieEngine;
   snapshot: ImmutableSnapshotEngine;
   requestDiagnostics?: RequestDiagnosticsRecorder;
+  casRetryPolicy?: CasRetryPolicy;
 };
 
 type ServerContext = {
@@ -124,6 +126,7 @@ type ServerContext = {
   deletionPolicy: DeletionPolicy;
   collectionLayouts: Record<string, CollectionLayout>;
   collectionIndexes: CollectionIndexConfiguration;
+  casRetryPolicy: CasRetryPolicy | undefined;
   collections: string[];
   layoutGeneration: string;
   maintenanceMode: boolean;
@@ -153,6 +156,7 @@ export type NodeAuthorityOptions = {
   mutationBatches?: boolean;
   studioOrigin?: string;
   onRequestDiagnostics?: RequestDiagnosticsHandler;
+  casRetryPolicy?: CasRetryPolicy;
 };
 
 const defaultJsonSender = sendJson;
@@ -166,7 +170,8 @@ export async function createNodeAuthorityServer(
   if (onDiagnostics !== undefined && typeof onDiagnostics !== "function") {
     throw new TypeError("onRequestDiagnostics must be a function");
   }
-  const context = await createContext(options, onDiagnostics !== undefined);
+  const casRetryPolicy = validateCasRetryPolicy(options.casRetryPolicy);
+  const context = await createContext(options, onDiagnostics !== undefined, casRetryPolicy);
   const server = createServer((request, response) => {
     if (onDiagnostics) {
       void handleDiagnosticRequest(context, request, response, onDiagnostics);
@@ -218,6 +223,7 @@ if (isDirectExecution()) {
 async function createContext(
   options: NodeAuthorityOptions,
   diagnosticsEnabled: boolean,
+  casRetryPolicy: CasRetryPolicy | undefined,
 ): Promise<ServerContext> {
   const provider = providerName();
   const host = process.env.THIMBLE_HOST ?? "127.0.0.1";
@@ -341,6 +347,7 @@ async function createContext(
         scopeId,
         provider === "local",
         collectionIndexes,
+        casRetryPolicy,
       ),
     );
   };
@@ -357,6 +364,7 @@ async function createContext(
     deletionPolicy: configuredDeletionPolicy(),
     collectionLayouts,
     collectionIndexes,
+    casRetryPolicy,
     collections,
     layoutGeneration,
     maintenanceMode:
@@ -386,6 +394,7 @@ async function createScopeRuntime(
   scopeId: string,
   local: boolean,
   collectionIndexes: CollectionIndexConfiguration,
+  casRetryPolicy?: CasRetryPolicy,
 ): Promise<ScopeRuntime> {
   const encrypted = scopeId !== "public";
   const versions = encrypted ? configuredKeyVersions() : [1];
@@ -399,7 +408,7 @@ async function createScopeRuntime(
       }),
     ),
   );
-  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
+  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes, undefined, casRetryPolicy);
 }
 
 async function handleRequest(
@@ -2279,7 +2288,9 @@ function handleServerError(
   sendJson: typeof defaultJsonSender = defaultJsonSender,
 ): void {
   const handledError =
-    error instanceof SecondaryIndexLimitError
+    error instanceof CasRetryExhaustedError
+      ? new AuthError(409, "cas_retry_exhausted", error.message)
+      : error instanceof SecondaryIndexLimitError
       ? new AuthError(
           413,
           "secondary_index_too_large",

@@ -13,6 +13,7 @@ import type {
 } from "../src/request-diagnostics.js";
 import { createNodeAuthorityServer } from "../src/server.js";
 import { LocalObjectStore } from "../src/stores.js";
+import type { CasRetryPolicy } from "../src/cas-retry.js";
 
 type Runtime = "Node" | "Worker";
 type Session = {
@@ -23,6 +24,7 @@ type Session = {
 type Hooks = {
   beforeGet?: (key: string) => Promise<void>;
   beforePut?: (key: string) => Promise<void>;
+  afterPut?: (key: string) => Promise<void>;
 };
 
 const origin = "https://app.example.test";
@@ -186,8 +188,10 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
     expect(JSON.stringify(fixture.events)).not.toContain("sensitive-provider-error-message");
   });
 
-  it("preserves concurrent writers and attributes their real HEAD race separately", async () => {
-    const fixture = await diagnosticsFixture(runtime);
+  it.each([false, true])("preserves concurrent writers with retry policy enabled=%s", async (enabled) => {
+    const fixture = await diagnosticsFixture(runtime, enabled ? {
+      casRetryPolicy: { maxElapsedMs: 2_000 },
+    } : {});
     const session = await fixture.login();
     fixture.events.length = 0;
     let arrivals = 0;
@@ -226,9 +230,97 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
       else createCloudflareAuthority(options);
     })).rejects.toThrow("onRequestDiagnostics must be a function");
   });
+
+  it.each([
+    ["sensitive-trie", true], ["sensitive-snapshot", true],
+    ["sensitive-trie", false], ["sensitive-snapshot", false],
+  ] as const)("returns opt-in budget exhaustion for %s with diagnostics=%s", async (collection, diagnostics) => {
+    const fixture = await diagnosticsFixture(runtime, {
+      casRetryPolicy: { maxElapsedMs: 1 }, diagnostics,
+    });
+    const session = await fixture.login();
+    fixture.events.length = 0;
+    let attempts = 0;
+    fixture.hooks.beforePut = async (key) => {
+      if (!key.includes(`/${collection}/`) || !key.endsWith("/HEAD.json")) return;
+      attempts += 1;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      throw new PreconditionFailedError("sensitive-conflict");
+    };
+    const response = await fixture.writeResponse(session, collection, { id: "one", value: 1 });
+    expect(response.status).toBe(409);
+    expect(response.headers.has("retry-after")).toBe(false);
+    expect(await response.json()).toEqual({
+      error: "cas_retry_exhausted",
+      message: "CAS retry policy exhausted; read current state before retrying",
+    });
+    expect(attempts).toBe(1);
+    if (diagnostics) {
+      await vi.waitFor(() => expect(fixture.events).toHaveLength(1));
+      expect(fixture.events[0]).toMatchObject({
+        status: 409, errorCategory: "conflict",
+        commit: { casAttempts: 1, casConflicts: 1, casRetries: 0 },
+      });
+    } else {
+      expect(fixture.events).toEqual([]);
+    }
+  });
+
+  it("preserves legacy exhaustion when the policy is omitted", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fixture = await diagnosticsFixture(runtime);
+    const session = await fixture.login();
+    let attempts = 0;
+    fixture.hooks.beforePut = async (key) => {
+      if (!key.includes("/fast/") || !key.endsWith("/HEAD.json")) return;
+      attempts += 1;
+      throw new PreconditionFailedError("fixture conflict");
+    };
+    const exhausted = await fixture.writeResponse(session, "fast", { id: "one" });
+    expect(exhausted.status).toBe(500);
+    expect(await exhausted.json()).toEqual({ error: "internal_error", message: "Request failed" });
+    expect(attempts).toBe(40);
+  });
+
+  it.each([
+    ["fast", false], ["sensitive-snapshot", false],
+    ["fast", true], ["sensitive-snapshot", true],
+  ] as const)("does not claim no commit for %s with a mapped conflict=%s", async (collection, mappedConflict) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fixture = await diagnosticsFixture(runtime, { casRetryPolicy: { maxElapsedMs: 1 } });
+    const session = await fixture.login();
+    let attempts = 0;
+    fixture.hooks.beforePut = async (key) => {
+      if (key.includes(`/${collection}/`) && key.endsWith("/HEAD.json")) attempts += 1;
+    };
+    fixture.hooks.afterPut = async (key) => {
+      if (key.includes(`/${collection}/`) && key.endsWith("/HEAD.json")) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        if (mappedConflict) throw new PreconditionFailedError("simulated SDK final conflict");
+        throw new Error("lost acknowledgement after acceptance");
+      }
+    };
+    const ambiguous = await fixture.writeResponse(session, collection, { id: "two", value: 2 });
+    expect(ambiguous.status).toBe(mappedConflict ? 409 : 500);
+    const body = await ambiguous.json();
+    expect(body.error).toBe(mappedConflict ? "cas_retry_exhausted" : "internal_error");
+    expect(body).not.toHaveProperty("committed");
+    expect(body).not.toHaveProperty("retryable");
+    expect(attempts).toBe(1);
+    const read = await fixture.read(session, collection, "two");
+    expect((await read.json()).document).toEqual({ id: "two", value: 2 });
+  });
+
+  it.each([null, { maxElapsedMs: 0 }])("rejects invalid retry settings before constructing the authority", async (casRetryPolicy) => {
+    const options = { casRetryPolicy: casRetryPolicy as unknown as CasRetryPolicy };
+    await expect(Promise.resolve().then(async () => {
+      if (runtime === "Node") await createNodeAuthorityServer(options);
+      else createCloudflareAuthority(options);
+    })).rejects.toThrow(TypeError);
+  });
 });
 
-async function diagnosticsFixture(runtime: Runtime) {
+async function diagnosticsFixture(runtime: Runtime, retry: { casRetryPolicy?: CasRetryPolicy; diagnostics?: boolean } = {}) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-diagnostics-"));
   const hooks: Hooks = {};
   const events: AuthorityRequestDiagnostics[] = [];
@@ -273,7 +365,8 @@ async function diagnosticsFixture(runtime: Runtime) {
     OIDC_REQUIRED_SCOPE: "thimble.access",
   };
   const options = {
-    onRequestDiagnostics,
+    ...(retry.diagnostics === false ? {} : { onRequestDiagnostics }),
+    ...(retry.casRetryPolicy ? { casRetryPolicy: retry.casRetryPolicy } : {}),
     readBundles: true,
     studio: true,
     studioOrigin: origin,
@@ -308,7 +401,9 @@ async function diagnosticsFixture(runtime: Runtime) {
     vi.spyOn(LocalObjectStore.prototype, "put").mockImplementation(
       async function (this: LocalObjectStore, key, bytes, conditions) {
         await hooks.beforePut?.(key);
-        return originalPut.call(this, key, bytes, conditions);
+        const result = await originalPut.call(this, key, bytes, conditions);
+        await hooks.afterPut?.(key);
+        return result;
       },
     );
     server = (await createNodeAuthorityServer(options)).server;
@@ -335,11 +430,24 @@ async function diagnosticsFixture(runtime: Runtime) {
       { waitUntil(promise) { background.push(promise); } },
     );
   }
+  const writeResponse = (session: Session, collection: string, document: JsonDocument) =>
+    request(`/api/collections/${collection}/documents/${document.id}`, {
+      method: "POST",
+      headers: {
+        cookie: session.cookie, origin, "content-type": "application/json",
+        "x-thimble-csrf": session.csrfToken,
+        "x-thimble-layout-generation": session.layoutGeneration,
+        "x-thimble-scope": scopeId,
+      },
+      body: JSON.stringify(document),
+      signal: AbortSignal.timeout(3_000),
+    });
   return {
     events,
     background,
     hooks,
     request,
+    writeResponse,
     setSink(value: RequestDiagnosticsHandler) { sink = value; },
     async login(): Promise<Session> {
       const response = await request("/api/auth/oidc/diagnostics/session", {
@@ -361,17 +469,7 @@ async function diagnosticsFixture(runtime: Runtime) {
       return { cookie, csrfToken: config.csrfToken, layoutGeneration: config.layoutGeneration };
     },
     async write(session: Session, collection: string, document: JsonDocument) {
-      const response = await request(`/api/collections/${collection}/documents/${document.id}`, {
-        method: "POST",
-        headers: {
-          cookie: session.cookie, origin, "content-type": "application/json",
-          "x-thimble-csrf": session.csrfToken,
-          "x-thimble-layout-generation": session.layoutGeneration,
-          "x-thimble-scope": scopeId,
-        },
-        body: JSON.stringify(document),
-        signal: AbortSignal.timeout(3_000),
-      });
+      const response = await writeResponse(session, collection, document);
       expect(response.status, await response.text()).toBe(200);
     },
     read(session: Session | undefined, collection: string, id: string) {
@@ -410,6 +508,7 @@ function memoryBucket(hooks: Hooks): R2BucketBinding {
         : new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
       const etag = String(++revision);
       objects.set(key, { bytes: new Uint8Array(source), etag });
+      await hooks.afterPut?.(key);
       return { etag };
     },
     async delete(keys) {
