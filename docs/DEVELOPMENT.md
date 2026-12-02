@@ -3,6 +3,65 @@
 ThimbleDB provides a loopback-only development path for evaluating the full
 authority and browser flow without configuring an external identity provider.
 
+## Node requirements
+
+The published ESM package keeps `engines.node: >=22`. Development tools have
+their own requirements:
+
+| Workload | Node requirement |
+| --- | --- |
+| Installed library, local authority, CLI without frontend builds | 22 or newer |
+| Repository tools and generated Vite app development | 22.12.0 or newer |
+| Static website development, checks and builds | 22.23.4 or newer |
+| Optional SQLite migration adapter without startup flags | 22.13.0 or newer |
+
+Use a fully patched, maintained Node LTS release for development and
+deployment. The package minimum is a compatibility boundary, not a
+recommendation to deploy an old patch. Optional provider SDKs also have their
+own Node requirements. Cloudflare Workers use workerd rather than Node.
+
+The private website and generated app declare their respective development
+floors in `package.json`; these do not raise the library runtime requirement.
+The website's locked Astro version requires the higher floor. Install its
+locked graph with `npm --prefix site ci` before qualifying a site change.
+
+### Runtime qualification
+
+After building the package, run the dependency-free packed-consumer checks
+through npm. Use an absolute executable path to target a different installed
+Node version:
+
+```powershell
+npm run build:package
+npm run verify:node-runtime
+npm run verify:node-runtime -- --node 'C:\runtimes\node.exe' --expected-node v22.23.5 --output runtime-result.json
+```
+
+The verifier installs a temporary packed consumer, checks declared dependency
+engines on the target Node, imports public entries, reads committed TDB1
+fixtures, exercises CLI commands, and performs authenticated encrypted
+write/read/delete/restore round trips on both layouts over loopback HTTP.
+It separately imports S3 and Azure entries with the repository's locked peer
+versions. No provider credentials or cloud requests are required.
+
+The target runtime does not load Vite, TypeScript, Astro or Vitest. This
+allows the advertised Node 22.0.0 minimum to be checked independently of
+current build tools. SQLite unavailability is reported explicitly on older
+Node 22 builds, with the adapter's rejection checked rather than counted as
+a successful SQLite round trip.
+
+Run `npm run check`, `npm test`, `npm run build`, `npm run verify:package`,
+`npm run verify:scaffold` and `npm run site:build` with suitable development
+versions as separate checks. Scaffold browser verification uses local ports
+5173 and 8787; run it sequentially and do not stop unrelated listeners.
+Package and scaffold verifiers invoked through npm keep nested npm commands
+on `process.execPath`, including on Windows.
+
+The checked-in [runtime qualification report](https://github.com/Jason-Doyle/thimble/tree/main/benchmarks/node-runtime)
+records tested versions, raw outcomes and exclusions. These are functional
+checks, not a performance benchmark or a guarantee for every future Node or
+SDK release. No CI matrix, container runtime or deployment default is changed.
+
 ## Scaffold a local web app
 
 ```powershell

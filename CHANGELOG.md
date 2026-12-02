@@ -6,6 +6,12 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Separated the Node 22 library runtime floor from development-tool requirements:
+  Node 22.12.0 for the generated Vite app and 22.23.4 for the static website.
+  Added packed-consumer runtime qualification and documented the optional
+  SQLite adapter's feature-specific requirement. No storage format, CI matrix,
+  container runtime or deployment default changed.
+
 - Added an optional `onRequestDiagnostics` callback to Node and Worker
   authorities for immutable request-local store observations, selected phase
   timings, and actual CAS retry starts. Bounded labels exclude raw paths,

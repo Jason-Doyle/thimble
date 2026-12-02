@@ -5,14 +5,21 @@ The site is a static Astro build. Repository Markdown under `../docs`,
 
 ## Local development
 
+Use a patched, maintained Node LTS release, at least 22.23.4. This is the
+locked Astro version's development requirement, not the published ThimbleDB
+library's Node runtime floor. See [Node requirements](../docs/DEVELOPMENT.md#node-requirements).
+
 From the repository root:
 
 ```powershell
-npm --prefix site install
+npm --prefix site ci
 npm run site:dev
 ```
 
 Open `http://localhost:4321`.
+
+Use the lockfile rather than an older installed `node_modules` graph when
+checking compatibility. No global Node installation change is required.
 
 ## Production build
 

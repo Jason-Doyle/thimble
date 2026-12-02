@@ -55,6 +55,12 @@ npm install thimbledb
 ThimbleDB is ESM-only and requires Node.js 22 or newer for Node deployments.
 The base package does not install Azure or AWS SDKs.
 
+Use a patched, maintained Node LTS release. Developing the generated Vite app
+requires Node 22.12.0 or newer; building this repository's website requires
+22.23.4 or newer. These are tooling floors, separate from the installed library.
+See [Node requirements](DEVELOPMENT.md#node-requirements), including the
+optional SQLite adapter's feature-specific requirement.
+
 For a Node authority backed by Azure Blob:
 
 ```powershell

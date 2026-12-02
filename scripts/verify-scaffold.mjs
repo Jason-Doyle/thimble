@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
+import { npmInvocation } from "./npm-invocation.mjs";
 
 const root = process.cwd();
 const workspace = await mkdtemp(
@@ -179,10 +180,11 @@ function captureProcess(child, name) {
 }
 
 function runNpm(args, cwd) {
-  const result = spawnSync("npm", args, {
+  const invocation = npmInvocation(args);
+  const result = spawnSync(invocation.command, invocation.args, {
     cwd,
     encoding: "utf8",
-    shell: process.platform === "win32",
+    shell: invocation.shell,
     stdio: ["ignore", "pipe", "pipe"],
   });
   if (result.error) {
