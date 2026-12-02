@@ -26,6 +26,235 @@ import {
 } from "../src/trie-protocol.js";
 
 describe("ThimbleDB browser client", () => {
+  it.each(["trie", "snapshot"] as const)(
+    "coalesces overlapping cold %s bundles and returns independent documents",
+    async (layout) => {
+      const fixture = coldBundleFixture(layout);
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => { release = resolve; });
+      const bundleReader = {
+        get: vi.fn(async () => {
+          await gate;
+          return structuredClone(fixture.result);
+        }),
+      };
+      const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+      const reader = new FakeReader(fixture.objects);
+      const client = new ThimbleClient({
+        cache, reader, bundleReader, headTtlMs: 10_000,
+        collectionLayouts: { products: layout }, channelName: uniqueName(),
+      });
+      const reads = Array.from({ length: 8 }, () => client.get("products", fixture.id));
+      try {
+        await vi.waitFor(() => expect(bundleReader.get).toHaveBeenCalled());
+        release();
+        const documents = await Promise.all(reads);
+        expect(bundleReader.get).toHaveBeenCalledTimes(1);
+        expect(reader.calls).toBe(0);
+        expect(documents).toEqual(Array.from({ length: 8 }, () => fixture.document));
+        documents[0]!.name = "Changed by one caller";
+        expect(documents[1]).toEqual(fixture.document);
+        expect(await client.get("products", fixture.id)).toEqual(fixture.document);
+        expect(client.metrics()).toMatchObject({
+          remoteReads: 1, bundleReads: 1, bundleBytes: 512, remoteBytes: 512,
+        });
+        await cache.clearAll();
+        expect(await client.get("products", fixture.id)).toEqual(fixture.document);
+        expect(bundleReader.get).toHaveBeenCalledTimes(2);
+      } finally {
+        release();
+        await Promise.allSettled(reads);
+        client.close();
+        await cache.destroy();
+      }
+    },
+  );
+
+  it("evicts a shared bundle failure so a later cold read can retry", async () => {
+    const fixture = coldBundleFixture("trie");
+    const bundleReader = { get: vi.fn()
+      .mockRejectedValueOnce(new HttpObjectReadError(503, "bundle"))
+      .mockImplementation(async () => structuredClone(fixture.result)) };
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      cache, reader: new FakeReader(fixture.objects), bundleReader,
+      headTtlMs: 10_000, channelName: uniqueName(),
+    });
+    try {
+      const results = await Promise.allSettled(
+        Array.from({ length: 8 }, () => client.get("products", fixture.id)),
+      );
+      expect(results.every((result) => result.status === "rejected" && result.reason.status === 503)).toBe(true);
+      expect(bundleReader.get).toHaveBeenCalledTimes(1);
+      expect(await client.get("products", fixture.id)).toEqual(fixture.document);
+      expect(bundleReader.get).toHaveBeenCalledTimes(2);
+    } finally { client.close(); await cache.destroy(); }
+  });
+
+  it("coalesces a missing-document bundle without treating it as a fallback", async () => {
+    const fixture = coldBundleFixture("snapshot");
+    const bundleReader = { get: vi.fn(async () => ({
+      ...structuredClone(fixture.result),
+      bundle: { ...structuredClone(fixture.result.bundle), id: "missing", document: null },
+    })) };
+    const reader = new FakeReader(fixture.objects);
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      cache, reader, bundleReader, headTtlMs: 10_000,
+      collectionLayouts: { products: "snapshot" }, channelName: uniqueName(),
+    });
+    try {
+      expect(await Promise.all(Array.from({ length: 8 }, () => client.get("products", "missing"))))
+        .toEqual(Array(8).fill(null));
+      expect(bundleReader.get).toHaveBeenCalledTimes(1);
+      expect(reader.calls).toBe(0);
+      expect(client.metrics().bundleFallbacks).toBe(0);
+    } finally { client.close(); await cache.destroy(); }
+  });
+
+  it("uses a newer cached write instead of joining an older in-flight bundle", async () => {
+    const fixture = coldBundleFixture("snapshot");
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const bundleReader = { get: vi.fn(async () => {
+      await gate;
+      return structuredClone(fixture.result);
+    }) };
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      cache, reader: new FakeReader(new Map()), bundleReader, headTtlMs: 10_000,
+      collectionLayouts: { products: "snapshot" }, channelName: uniqueName(),
+    });
+    const oldRead = client.get("products", fixture.id);
+    const latest = { ...fixture.document, name: "Latest committed product" };
+    try {
+      await vi.waitFor(() => expect(bundleReader.get).toHaveBeenCalledTimes(1));
+      await client.applyBundle({
+        collection: "products", id: fixture.id, revision: 2, layout: "snapshot",
+        document: latest,
+        objects: [
+          { key: snapshotHeadKey("products"), etag: "head-two",
+            value: { revision: 2, snapshotHash: "page-two" } },
+          { key: snapshotPageKey("products", "page-two"), etag: "page-two",
+            value: { documents: { [fixture.id]: latest } } },
+        ],
+      });
+      expect(await client.get("products", fixture.id)).toEqual(latest);
+      release();
+      expect(await oldRead).toEqual(fixture.document);
+      expect(await client.get("products", fixture.id)).toEqual(latest);
+      expect(bundleReader.get).toHaveBeenCalledTimes(1);
+    } finally { release(); await Promise.allSettled([oldRead]); client.close(); await cache.destroy(); }
+  });
+
+  it("shares only the overlapping bundle fallback and preserves object reads", async () => {
+    const fixture = coldBundleFixture("trie");
+    const bundleReader = { get: vi.fn(async () => ({ status: "fallback" as const })) };
+    const reader = new FakeReader(fixture.objects);
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      cache, reader, bundleReader, headTtlMs: 10_000, channelName: uniqueName(),
+    });
+    try {
+      expect(await Promise.all(Array.from({ length: 8 }, () => client.get("products", fixture.id))))
+        .toEqual(Array.from({ length: 8 }, () => fixture.document));
+      expect(bundleReader.get).toHaveBeenCalledTimes(1);
+      expect(client.metrics().bundleFallbacks).toBe(1);
+      expect(reader.calls).toBeGreaterThanOrEqual(4);
+      expect(client.metrics().remoteReads).toBe(reader.calls + 1);
+      await cache.clearAll();
+      await client.get("products", fixture.id);
+      expect(bundleReader.get).toHaveBeenCalledTimes(2);
+    } finally { client.close(); await cache.destroy(); }
+  });
+
+  it.each([401, 403])("retains %s rejection for every coalesced bundle waiter", async (status) => {
+    const fixture = coldBundleFixture("trie");
+    const bundleReader = { get: vi.fn(async () => { throw new HttpObjectReadError(status, "bundle"); }) };
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      cache, reader: new FakeReader(fixture.objects), bundleReader,
+      headTtlMs: 10_000, channelName: uniqueName(),
+    });
+    try {
+      const results = await Promise.allSettled(
+        Array.from({ length: 8 }, () => client.get("products", fixture.id)),
+      );
+      expect(results.every((result) => result.status === "rejected" && result.reason.status === status)).toBe(true);
+      expect(bundleReader.get).toHaveBeenCalledTimes(1);
+      expect(await cache.get(trieHeadKey("products"))).toBeNull();
+      expect(client.metrics().offlineFallbacks).toBe(0);
+      await expect(client.get("products", fixture.id)).rejects.toThrow("logged out");
+    } finally { client.close(); await cache.destroy(); }
+  });
+
+  it("does not share bundle work across client scopes", async () => {
+    const fixture = coldBundleFixture("trie");
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const bundleReader = { get: vi.fn(async () => { await gate; return structuredClone(fixture.result); }) };
+    const caches = [0, 1].map(() => new TieredObjectCache(new MemoryObjectCache(), false));
+    const clients = caches.map((cache, index) => new ThimbleClient({
+      cache, reader: new FakeReader(fixture.objects), bundleReader,
+      scopeId: `scope:${index}`, headTtlMs: 10_000, channelName: uniqueName(),
+    }));
+    const reads = clients.map((client) => client.get("products", fixture.id));
+    try {
+      await vi.waitFor(() => expect(bundleReader.get).toHaveBeenCalledTimes(2));
+      release();
+      expect(await Promise.all(reads)).toEqual([fixture.document, fixture.document]);
+    } finally {
+      release(); await Promise.allSettled(reads);
+      clients.forEach((client) => client.close());
+      await Promise.all(caches.map((cache) => cache.destroy()));
+    }
+  });
+
+  it("does not combine the same document ID in different collections", async () => {
+    const fixtures = new Map(["products", "settings"].map((collection) =>
+      [collection, coldBundleFixture("trie", collection)]));
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const bundleReader = { get: vi.fn(async (collection: string) => {
+      await gate;
+      return structuredClone(fixtures.get(collection)!.result);
+    }) };
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      cache, reader: new FakeReader(new Map()), bundleReader,
+      headTtlMs: 10_000, channelName: uniqueName(),
+    });
+    const reads = [...fixtures].map(([collection, fixture]) => client.get(collection, fixture.id));
+    try {
+      await vi.waitFor(() => expect(bundleReader.get).toHaveBeenCalledTimes(2));
+      release();
+      expect(await Promise.all(reads)).toEqual([...fixtures.values()].map((fixture) => fixture.document));
+    } finally { release(); await Promise.allSettled(reads); client.close(); await cache.destroy(); }
+  });
+
+  it("rejects every shared bundle waiter when logout precedes its response", async () => {
+    const fixture = coldBundleFixture("trie");
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const bundleReader = { get: vi.fn(async () => { await gate; return structuredClone(fixture.result); }) };
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      cache, reader: new FakeReader(fixture.objects), bundleReader,
+      headTtlMs: 10_000, channelName: uniqueName(),
+    });
+    const reads = Array.from({ length: 8 }, () => client.get("products", fixture.id));
+    const outcomes = Promise.allSettled(reads);
+    try {
+      await vi.waitFor(() => expect(bundleReader.get).toHaveBeenCalled());
+      await client.logout();
+      release();
+      expect((await outcomes).every((result) =>
+        result.status === "rejected" && /logged out/.test(result.reason.message))).toBe(true);
+      expect(bundleReader.get).toHaveBeenCalledTimes(1);
+      expect(await cache.get(trieHeadKey("products"))).toBeNull();
+    } finally { release(); await outcomes; client.close(); await cache.destroy(); }
+  });
+
   it("uses one cold read bundle and reuses its cached objects", async () => {
     const fixture = trieFixture("products", "product-bundle");
     const bundleReader = new FakeBundleReader({
@@ -1237,4 +1466,26 @@ function snapshotFixture(
 
 function uniqueName(): string {
   return `thimbledb-test-${crypto.randomUUID()}`;
+}
+
+function coldBundleFixture(
+  layout: "trie" | "snapshot",
+  collection = "products",
+) {
+  const fixture = layout === "trie"
+    ? trieFixture(collection, "product-coalesced")
+    : snapshotFixture(collection, "product-coalesced");
+  return {
+    ...fixture,
+    result: {
+      status: "found" as const, bytes: 512,
+      bundle: {
+        collection, id: fixture.id, revision: 1,
+        document: fixture.document, layout,
+        objects: [...fixture.objects].map(([key, object]) => ({
+          key, etag: object.etag, value: structuredClone(object.value),
+        })),
+      },
+    },
+  };
 }
