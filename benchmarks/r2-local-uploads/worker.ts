@@ -11,7 +11,7 @@ import { scopeStoragePrefix, trieHeadKey, trieIndexKey } from "../../src/trie-pr
 import {
   canonical, configuration, CONTROL_PREFIX, DATA_PREFIX, digest, documentAt,
   emptyMetrics, findCell, REGIONS, REQUEST_LIMITS, scopeMaterial,
-  type NativeMetrics,
+  SHAKEDOWN_PREFIX, type NativeMetrics,
 } from "./scenario.js";
 
 type Environment = CloudflareAuthorityEnv & {
@@ -20,20 +20,33 @@ type Environment = CloudflareAuthorityEnv & {
   P7_RUN_ID: string;
   P7_JWK: string;
   P7_DEADLINE: string;
+  P7_CLEANUP_DEADLINE?: string;
 };
 type Context = Parameters<ReturnType<typeof createCloudflareAuthority>["fetch"]>[2];
-type Slot = { metrics: NativeMetrics; maximumCalls: number; diagnostics?: unknown; busy: boolean };
+type Slot = {
+  metrics: NativeMetrics; maximumCalls: number; diagnostics?: unknown; busy: boolean;
+  storageFailure?: { operation: string; name: string; code: number | null };
+};
 type Route = keyof typeof REQUEST_LIMITS;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const maximumPutBytes = 4 * 1024 * 1024;
-const ownedPrefixes = [`${DATA_PREFIX}/`, "auth-v1/", CONTROL_PREFIX, "p7-probes/"];
+const ownedPrefixes = [`${DATA_PREFIX}/`, "auth-v1/", CONTROL_PREFIX, SHAKEDOWN_PREFIX, "p7-probes/"];
 
 function permitted(key: string): boolean {
   return !key.includes("..") && ownedPrefixes.some((prefix) => key.startsWith(prefix));
 }
 
 export function meteredBucket(bucket: R2BucketBinding, slot: Slot): R2BucketBinding {
+  function failed(operation: string, error: unknown) {
+    slot.metrics.errors += 1;
+    const code = error instanceof Error
+      ? error.message.match(/\((1\d{3,5})\)|\bcode[ :=]+(1\d{3,5})\b/i) : null;
+    slot.storageFailure ??= {
+      operation, name: error instanceof Error ? error.name : "unknown",
+      code: code ? Number(code[1] ?? code[2]) : null,
+    };
+  }
   function admit(key: string, count = 1) {
     if (!permitted(key)) throw new Error("Object key is outside the owned prefixes");
     if (slot.metrics.calls + count > slot.maximumCalls) throw new Error("Request operation budget exhausted");
@@ -52,10 +65,10 @@ export function meteredBucket(bucket: R2BucketBinding, slot: Slot): R2BucketBind
               const bytes = await object.arrayBuffer();
               slot.metrics.readBytes += bytes.byteLength;
               return bytes;
-            } catch (error) { slot.metrics.errors += 1; throw error; }
+            } catch (error) { failed("read-body", error); throw error; }
           },
         };
-      } catch (error) { slot.metrics.errors += 1; throw error; }
+      } catch (error) { failed("get", error); throw error; }
     },
     async put(key, value, options) {
       admit(key);
@@ -68,7 +81,7 @@ export function meteredBucket(bucket: R2BucketBinding, slot: Slot): R2BucketBind
         const result = await bucket.put(key, value, options);
         if (!result) slot.metrics.conditionalRejections += 1;
         return result;
-      } catch (error) { slot.metrics.errors += 1; throw error; }
+      } catch (error) { failed("put", error); throw error; }
     },
     async delete(input) {
       const keys = typeof input === "string" ? [input] : input;
@@ -76,13 +89,13 @@ export function meteredBucket(bucket: R2BucketBinding, slot: Slot): R2BucketBind
       admit(keys[0] ?? `${CONTROL_PREFIX}empty`, keys.length);
       slot.metrics.deletes += keys.length;
       try { await bucket.delete(input); }
-      catch (error) { slot.metrics.errors += 1; throw error; }
+      catch (error) { failed("delete", error); throw error; }
     },
     async list(options) {
       admit(options?.prefix || `${CONTROL_PREFIX}list`);
       slot.metrics.lists += 1;
       try { return await bucket.list(options); }
-      catch (error) { slot.metrics.errors += 1; throw error; }
+      catch (error) { failed("list", error); throw error; }
     },
   };
 }
@@ -289,11 +302,15 @@ export function createHarness() {
       slot.busy = true;
       slot.metrics = emptyMetrics();
       delete slot.diagnostics;
+      delete slot.storageFailure;
       const bucket = lane?.bucket ?? meteredBucket(env.DB, slot);
       let response: Response;
       try {
         const cleanup = url.pathname === "/p7/cleanup";
-        if (!cleanup && Date.now() >= Number(env.P7_DEADLINE)) throw new Error("Execution deadline reached");
+        const deadline = Number(env.P7_CLEANUP_DEADLINE ?? env.P7_DEADLINE);
+        if (!cleanup && Date.now() >= deadline) throw new Error("Execution deadline reached");
+        if ((route === "mutation" || route === "probe" || url.pathname === "/p7/fixtures") &&
+            Date.now() >= Number(env.P7_DEADLINE)) throw new Error("Trial admission deadline reached");
         if (url.pathname.startsWith("/api/")) {
           if (!collectionMatch && !(
             (request.method === "POST" && url.pathname === "/api/auth/oidc/p7/session") ||
@@ -362,7 +379,8 @@ export function createHarness() {
           const command = commandObject ? JSON.parse(decoder.decode(await commandObject.arrayBuffer())) as {
             kind: string; replicate: number;
           } : null;
-          if (command?.kind !== "run" || command.replicate !== cell.replicate) {
+          if (Date.now() >= Number(env.P7_DEADLINE) ||
+              command?.kind !== "run" || command.replicate !== cell.replicate) {
             response = json({ allowed: false });
           } else {
             const result = await bucket.put(
@@ -374,29 +392,62 @@ export function createHarness() {
           }
         } else if (url.pathname === "/p7/result" && request.method === "POST") {
           const input = await body(request);
-          if (typeof input.key !== "string" || !/^(frames|done|fatal)\/[a-z0-9_/-]+\.json$/.test(input.key)) throw new Error("Invalid result key");
+          if (typeof input.key !== "string" || !/^(frames|done|fatal|drained|qualification)\/[a-z0-9_/-]+\.json$/.test(input.key)) throw new Error("Invalid result key");
           const result = await bucket.put(`${CONTROL_PREFIX}${input.key}`, encoder.encode(JSON.stringify(input.value)), {
             onlyIf: { etagDoesNotMatch: "*" },
           });
           response = json({ stored: Boolean(result) }, result ? 200 : 409);
         } else if (url.pathname === "/p7/results" && request.method === "GET") {
           const page = await bucket.list({
-            prefix: CONTROL_PREFIX,
+            prefix: url.searchParams.get("scope") === "shakedown" ? SHAKEDOWN_PREFIX : CONTROL_PREFIX,
             limit: 1000,
             ...(url.searchParams.get("cursor") ? { cursor: url.searchParams.get("cursor")! } : {}),
           });
-          response = json(page);
+          response = json({
+            objects: page.objects.map((object) => ({ key: object.key })),
+            truncated: page.truncated, ...(page.truncated ? { cursor: page.cursor } : {}),
+          });
         } else if (url.pathname === "/p7/results" && request.method === "POST") {
           const input = await body(request);
           if (!Array.isArray(input.keys) || input.keys.length > 32 ||
-              input.keys.some((key) => typeof key !== "string" || !key.startsWith(CONTROL_PREFIX) || !permitted(key))) {
+              input.keys.some((key) => typeof key !== "string" ||
+                !(key.startsWith(CONTROL_PREFIX) || key.startsWith(SHAKEDOWN_PREFIX)) || !permitted(key))) {
             throw new Error("Invalid result batch");
           }
-          const values = await Promise.all((input.keys as string[]).map(async (key) => {
-            const object = await bucket.get(key);
-            return { key, value: object ? JSON.parse(decoder.decode(await object.arrayBuffer())) : null };
-          }));
+          const values = [];
+          let failure: PromiseRejectedResult | undefined;
+          for (let offset = 0; offset < input.keys.length; offset += 4) {
+            const outcomes = await Promise.allSettled((input.keys as string[]).slice(offset, offset + 4).map(async (key) => {
+              const object = await bucket.get(key);
+              return { key, value: object ? JSON.parse(decoder.decode(await object.arrayBuffer())) : null };
+            }));
+            failure ??= outcomes.find((outcome): outcome is PromiseRejectedResult => outcome.status === "rejected");
+            values.push(...outcomes.filter((outcome) => outcome.status === "fulfilled")
+              .map((outcome) => (outcome as PromiseFulfilledResult<unknown>).value));
+          }
+          if (failure) throw failure.reason;
           response = json({ values });
+        } else if (url.pathname === "/p7/shakedown" && request.method === "POST") {
+          const input = await body(request);
+          if (input.cleanup === true) {
+            const page = await bucket.list({ prefix: SHAKEDOWN_PREFIX, limit: 31 });
+            if (page.objects.length) await bucket.delete(page.objects.map((object) => object.key));
+            response = json({ deleted: page.objects.length });
+          } else {
+            if (!Array.isArray(input.records) || input.records.length > 32 || !input.records.length) {
+              throw new Error("Invalid shakedown batch");
+            }
+            for (const record of input.records as Array<{ key: string; value: unknown }>) {
+              if (!/^p7-shakedown\/frames\/[a-z0-9/-]+\.json$/.test(record.key)) throw new Error("Invalid shakedown key");
+            }
+            for (const record of input.records as Array<{ key: string; value: unknown }>) {
+              const created = await bucket.put(record.key, encoder.encode(JSON.stringify(record.value)), {
+                onlyIf: { etagDoesNotMatch: "*" },
+              });
+              if (!created) throw new Error("Shakedown records cannot be replaced");
+            }
+            response = json({ stored: input.records.length });
+          }
         } else if (url.pathname === "/p7/asset" && request.method === "POST") {
           const input = await body(request);
           if (typeof input.source !== "string" || encoder.encode(input.source).byteLength > 1024 * 1024) throw new Error("Invalid runner source");
@@ -417,6 +468,10 @@ export function createHarness() {
         response = json({
           error: "benchmark-request-failed",
           category: error instanceof Error ? error.name : "unknown",
+          classification: slot.storageFailure ? "storage" :
+            error instanceof Error && /budget|deadline/.test(error.message) ? "budget" : "harness",
+          ...(slot.storageFailure ? { storageFailure: slot.storageFailure } : {}),
+          calls: slot.metrics.calls, maximumCalls: slot.maximumCalls,
         }, 500);
       } finally { slot.busy = false; }
       const headers = new Headers(response.headers);

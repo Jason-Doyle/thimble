@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "kind": "r2-local-uploads-repaired-unit-qualification",
+  "startedAt": "2026-12-02T17:42:30.476Z",
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32",
+    "sharedHost": true
+  },
+  "passedTests": 92,
+  "failedTests": 0,
+  "pendingTests": 0,
+  "testFiles": 8,
+  "suites": [
+    {
+      "file": "tests/authority-diagnostics.test.ts",
+      "status": "passed",
+      "passed": 16
+    },
+    {
+      "file": "tests/cloudflare-worker.test.ts",
+      "status": "passed",
+      "passed": 8
+    },
+    {
+      "file": "tests/parallel-write-pipeline.test.ts",
+      "status": "passed",
+      "passed": 3
+    },
+    {
+      "file": "tests/r2-local-uploads-analysis.test.ts",
+      "status": "passed",
+      "passed": 9
+    },
+    {
+      "file": "tests/r2-local-uploads-campaign.test.mjs",
+      "status": "passed",
+      "passed": 20
+    },
+    {
+      "file": "tests/r2-local-uploads-harness.test.ts",
+      "status": "passed",
+      "passed": 19
+    },
+    {
+      "file": "tests/r2-object-store.test.ts",
+      "status": "passed",
+      "passed": 1
+    },
+    {
+      "file": "tests/request-diagnostics.test.ts",
+      "status": "passed",
+      "passed": 16
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "tests/authority-diagnostics.test.ts",
+      "sha256": "d4b291713f46cc5622027b9e11540170cf2945f2d4ff85c126a3b584772ef3b1"
+    },
+    {
+      "path": "tests/cloudflare-worker.test.ts",
+      "sha256": "5bc75f17d0b8e9a2e3fe4b44af96ac74436d1f4c4e5368f01dc915b87d47fdec"
+    },
+    {
+      "path": "tests/parallel-write-pipeline.test.ts",
+      "sha256": "d7a9c528432d569fc18813bdb501cfbf6908256fe26c7d1cd774e8b85bddb814"
+    },
+    {
+      "path": "tests/r2-local-uploads-analysis.test.ts",
+      "sha256": "6f74c669f83d0bb0a4d2bf1719414bf53ad77653cbc71492541b0cd14e013ac7"
+    },
+    {
+      "path": "tests/r2-local-uploads-campaign.test.mjs",
+      "sha256": "64caad6811bd751623dc44055336ff31bacfaffc487014320934f236c9855f67"
+    },
+    {
+      "path": "tests/r2-local-uploads-harness.test.ts",
+      "sha256": "a14a49446ff1fad849dc7669d4b2797c070fe3f40851f1e142bf67a6bdc16544"
+    },
+    {
+      "path": "tests/r2-object-store.test.ts",
+      "sha256": "7bb9b7ca6081ecfee59cb357cc81e9b2aafb9f41795f53fdb5d5b5bececdb0db"
+    },
+    {
+      "path": "tests/request-diagnostics.test.ts",
+      "sha256": "c52379b5442f737e2a947dec7c2ae8ea4b6e125ba059eb0937cdebac116834cb"
+    }
+  ],
+  "limitation": "Regression checks on the shared local host; no provider-performance claim.",
+  "passed": true
+}

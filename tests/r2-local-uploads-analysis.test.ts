@@ -1,9 +1,42 @@
 import { describe, expect, it } from "vitest";
 import { analyseRecords, percentile, ratioGate, type Evidence, type Sample } from "../benchmarks/r2-local-uploads/analyse.js";
 import { assignment, cells, documentAt, emptyMetrics, type Arm, type Cell } from "../benchmarks/r2-local-uploads/scenario.js";
+import { lifecycleGates } from "../benchmarks/r2-local-uploads/analyse-v2.js";
 
 const runId = "synthetic-analysis-only";
 const hash = "a".repeat(64);
+function lifecycleFixture() {
+  const control = {
+    "/p7/claim": 1, "/p7/runner.mjs": 1, "/p7/begin-pair": 840, "/p7/result": 870, "/p7/command": 10,
+  };
+  const controller = {
+    "GET /p7/results": 1, "POST /p7/results": 1, "POST /p7/command": 1,
+    "POST /p7/asset": 1, "POST /p7/shakedown": 1,
+  };
+  const zero = { requests: 0, calls: 0, putBytes: 0 };
+  const artifact = { records: 5133, uncompressedSha256: hash };
+  const raw = {
+    productionBaseline: "def9d1c1b34288770df80b42a01b320a9f984564", sourceCommit: "b".repeat(40),
+    campaignVersion: 2, controllerPending: zero, cleanupPending: zero,
+    controlTraffic: { A: controller, B: { ...controller } },
+    outcomesArtifact: artifact, mirroredOutcomes: { A: artifact, B: { ...artifact } },
+    callerLogs: ["eastus", "northeurope", "australiaeast"].map((region) => ({
+      region, records: [
+        { kind: "caller-drained", pending: zero },
+        { kind: "caller-stopped", pending: zero, controlTraffic: { A: control, B: { ...control } } },
+      ],
+    })),
+    shutdown: { complete: true, relayReleased: true },
+    events: [
+      { phase: "all-callers-drained" },
+      { phase: "relay-released", allCallersDrained: true },
+      { phase: "collection-shakedown-completed", recordsPerArm: 5201, valuePayloadBytes: 6144, realPagination: true,
+        matchingCopies: true, prefixVerifiedEmpty: true, performanceMutations: 0 },
+      { phase: "cloud-callers-qualified", fixtureArmChecks: 48, readChecks: 96, performanceMutations: 0 },
+    ],
+  };
+  return { raw, manifest: { productionBaseline: raw.productionBaseline, sourceCommit: raw.sourceCommit, campaignVersion: 2 } };
+}
 function fixture() {
   const records: Evidence[] = [];
   const receipt = () => ({
@@ -67,6 +100,25 @@ function fixture() {
 }
 
 describe("R2 Local Uploads frozen-gate analysis", () => {
+  it("requires complete mirrored control and drained lifecycle evidence before qualification", () => {
+    const { raw, manifest } = lifecycleFixture();
+    expect(Object.values(lifecycleGates(raw, manifest)).every(Boolean)).toBe(true);
+    raw.callerLogs[2]!.records.push({ kind: "mutation-outcome", pending: { requests: 1, calls: 1, putBytes: 0 } });
+    expect(lifecycleGates(raw, manifest).finalReservationsZero).toBe(false);
+    raw.mirroredOutcomes.B.uncompressedSha256 = "c".repeat(64);
+    expect(lifecycleGates(raw, manifest).matchingJournalCopies).toBe(false);
+  });
+
+  it("rejects asymmetric control, missing shakedowns and relay release before remote drain", () => {
+    const { raw, manifest } = lifecycleFixture();
+    raw.callerLogs[1]!.records[1]!.controlTraffic!.B["/p7/begin-pair"] += 1;
+    expect(lifecycleGates(raw, manifest).symmetricControlRequests).toBe(false);
+    raw.events.reverse();
+    expect(lifecycleGates(raw, manifest).relayReleasedAfterDrain).toBe(false);
+    raw.events = raw.events.filter((event) => event.phase !== "collection-shakedown-completed");
+    expect(lifecycleGates(raw, manifest).cloudCollectionQualified).toBe(false);
+  });
+
   it("uses nearest-rank p95 and rejects incomplete or single-regressed replicate ratios", () => {
     expect(percentile(Array.from({ length: 30 }, (_, index) => index + 1))).toBe(29);
     expect(percentile([])).toBeNull();

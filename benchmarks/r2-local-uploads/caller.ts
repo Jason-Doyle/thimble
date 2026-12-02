@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { ThimbleClient } from "../../src/browser/client.js";
 import { MemoryObjectCache, TieredObjectCache } from "../../src/browser/cache.js";
 import type { TrieReadBundle } from "../../src/trie-protocol.js";
+import { paired, settleAll } from "./control.js";
 import {
   assignment, Budget, canonical, cells, documentAt, emptyMetrics,
   findCell, MUTATIONS, ORIGIN, REGIONS, REQUEST_LIMITS, WARMUPS,
@@ -14,7 +15,7 @@ import {
 type Settings = {
   runId: string; region: Region; token: string; jwt: string; scopeId: string;
   arms: Record<Arm, string>; nearUrl: string; tlsCertificate: string; tlsKey?: string;
-  deadline: number;
+  deadline: number; cleanupDeadline: number;
   quotas: { requests: number; mutations: number; calls: number; putBytes: number };
 };
 type Receipt = {
@@ -109,16 +110,23 @@ export async function main() {
   if (process.version !== "v22.23.5" || process.platform !== "linux" || process.arch !== "x64") {
     throw new Error("Caller runtime does not match the pinned execution plan");
   }
-  const budget = new Budget({ ...settings.quotas, deadline: settings.deadline });
-  const bootstrap = budget.reserve(REQUEST_LIMITS.control, 0);
-  bootstrap(JSON.parse(process.env.P7_BOOTSTRAP_METRICS ?? "null") as NativeMetrics | undefined);
+  const budget = new Budget({ ...settings.quotas, deadline: settings.cleanupDeadline });
+  for (const metrics of JSON.parse(process.env.P7_BOOTSTRAP_METRICS ?? "[]") as NativeMetrics[]) {
+    budget.reserve(REQUEST_LIMITS.control, 0)(metrics);
+  }
+  const controlTraffic: Record<Arm, Record<string, number>> = { A: {}, B: {} };
+  for (const arm of ["A", "B"] as const) controlTraffic[arm]["/p7/runner.mjs"] = 1;
   let server: https.Server | undefined;
 
   async function request(
     arm: Arm, pathname: string, init: RequestInit = {},
     maximumCalls: number = REQUEST_LIMITS.control, mutation = false, charge = true,
   ) {
+    if (mutation && Date.now() >= settings.deadline) throw new Error("Trial admission deadline reached");
     const release = charge ? budget.reserve(maximumCalls, maximumRequestBytes, mutation) : undefined;
+    if (/^\/p7\/(claim|command|begin-pair|result|runner\.mjs)$/.test(pathname)) {
+      controlTraffic[arm][pathname] = (controlTraffic[arm][pathname] ?? 0) + 1;
+    }
     const started = performance.now();
     let record: Receipt | undefined;
     try {
@@ -186,15 +194,22 @@ export async function main() {
   }
 
   async function result(key: string, value: unknown) {
-    return jsonRequest("A", "/p7/result", { key, value });
+    return paired((arm) => jsonRequest(arm, "/p7/result", { key, value }));
+  }
+
+  async function command() {
+    const commands = await paired((arm) => jsonRequest(arm, "/p7/command")) as Array<{ kind: string; replicate?: number }>;
+    if (canonical(commands[0]) === canonical(commands[1])) return commands[0]!;
+    return { kind: commands.some((value) => ["stop", "release-relay"].includes(value.kind)) ? "stop" : "wait" };
   }
 
   try {
-    await jsonRequest("A", "/p7/claim", {
+    const claim = {
       region: settings.region,
       runtime: { node: process.version, architecture: process.arch, platform: process.platform },
       runnerSha256: process.env.P7_RUNNER_SHA,
-    });
+    };
+    await paired((arm) => jsonRequest(arm, "/p7/claim", claim));
     if (settings.region === "eastus") {
       if (!settings.tlsKey) throw new Error("Missing near-caller TLS key");
       server = https.createServer({ key: settings.tlsKey, cert: settings.tlsCertificate }, (incoming, outgoing) => {
@@ -234,20 +249,16 @@ export async function main() {
       });
       console.log(JSON.stringify({ kind: "relay-ready", port: (server.address() as AddressInfo).port }));
     } else await tlsJson(settings, "/health");
-    await result(`frames/${settings.region}/ready.json`, {
-      kind: "caller-ready", region: settings.region,
-      runtime: { node: process.version, architecture: process.arch, platform: process.platform },
-      runnerSha256: process.env.P7_RUNNER_SHA,
-    });
-
     async function session(arm: Arm) {
       const peerRequest = budget.reserve(0, 0);
-      const login = await request(arm, "/api/auth/oidc/p7/session", {
-        method: "POST", headers: {
-          origin: ORIGIN, authorization: `Bearer ${settings.jwt}`, "content-type": "application/json",
-        }, body: "{}",
-      }, REQUEST_LIMITS.authentication);
-      peerRequest(emptyMetrics());
+      let login;
+      try {
+        login = await request(arm, "/api/auth/oidc/p7/session", {
+          method: "POST", headers: {
+            origin: ORIGIN, authorization: `Bearer ${settings.jwt}`, "content-type": "application/json",
+          }, body: "{}",
+        }, REQUEST_LIMITS.authentication);
+      } finally { peerRequest(emptyMetrics()); }
       await login.response.text();
       const cookie = login.response.headers.get("set-cookie")?.split(";")[0];
       if (!login.response.ok || !cookie) throw new Error("Synthetic OIDC login failed");
@@ -298,15 +309,20 @@ export async function main() {
     }
 
     async function runCell(cell: Cell) {
-      const clients = { A: await client("A", cell), B: await client("B", cell) };
+      const first = await client("A", cell);
+      let second: Awaited<ReturnType<typeof client>> | undefined;
       const states = { A: { step: -1, revision: 1 }, B: { step: -1, revision: 1 } };
       try {
+        second = await client("B", cell);
+        const clients = { A: first, B: second };
         for (let step = 0; step < MUTATIONS; step += 1) {
-          const admission = await jsonRequest("A", "/p7/begin-pair", {
+          const intent = {
             collection: cell.collection, step, region: settings.region,
             startedAt: new Date().toISOString(), prior: structuredClone(states),
-          }) as { allowed: boolean };
-          if (!admission.allowed) throw new Error("Trial stopped before the next paired sample");
+          };
+          const admissions = await paired((arm) =>
+            jsonRequest(arm, "/p7/begin-pair", intent)) as Array<{ allowed: boolean }>;
+          if (admissions.some((admission) => !admission.allowed)) break;
           const modes = assignment(cell.replicate);
           const off: Arm = modes.A === "off" ? "A" : "B";
           const on: Arm = off === "A" ? "B" : "A";
@@ -365,15 +381,36 @@ export async function main() {
           });
         }
         await result(`frames/${settings.region}/${cell.collection}/final.json`, { kind: "final", cell, finals });
-      } finally { await Promise.all(Object.values(clients).map((value) => value.client.dispose())); }
+      } finally {
+        await settleAll([first, second].flatMap((value) => value ? [value.client.dispose()] : []));
+      }
     }
+
+    await paired((arm) => session(arm));
+    const qualification = [];
+    for (const cell of cells(1, settings.region)) {
+      for (const arm of ["A", "B"] as const) {
+        const [uploader, near] = await settleAll([
+          directCheck(arm, cell, -1, 1), nearCheck(arm, cell, -1, 1),
+        ]);
+        if (!uploader?.ok || !near?.ok) throw new Error("Fresh encrypted fixture qualification failed");
+        qualification.push({ collection: cell.collection, arm, uploader, near });
+      }
+    }
+    await result(`qualification/${settings.region}.json`, {
+      kind: "caller-qualification", region: settings.region, checks: qualification,
+      mutationsBeforeReady: budget.used.mutations,
+    });
+    await result(`frames/${settings.region}/ready.json`, {
+      kind: "caller-ready", ...claim,
+    });
 
     let completed = 0;
     while (Date.now() < settings.deadline) {
-      const command = await jsonRequest("A", "/p7/command") as { kind: string; replicate?: number };
-      if (command.kind === "stop") break;
-      if (command.kind === "run" && command.replicate === completed + 1) {
-        const replicate = command.replicate;
+      const current = await command();
+      if (["stop", "release-relay"].includes(current.kind)) break;
+      if (current.kind === "run" && current.replicate === completed + 1) {
+        const replicate = current.replicate;
         sessions.clear();
         const probes = [];
         for (const layout of ["snapshot", "trie"] as const) {
@@ -387,7 +424,8 @@ export async function main() {
         }
         const selected = cells(replicate, settings.region);
         for (let offset = 0; offset < selected.length; offset += 2) {
-          await Promise.all(selected.slice(offset, offset + 2).map(runCell));
+          sessions.clear();
+          await settleAll(selected.slice(offset, offset + 2).map(runCell));
         }
         completed = replicate;
         await result(`done/${settings.region}/r${replicate}.json`, {
@@ -404,7 +442,30 @@ export async function main() {
     try { await result(`fatal/${settings.region}/fatal.json`, failure); } catch { /* The controller also captures caller logs. */ }
     process.exitCode = 1;
   } finally {
-    if (server) await new Promise<void>((resolve) => server!.close(() => resolve()));
-    console.log(JSON.stringify({ kind: "caller-stopped", region: settings.region, budget: budget.used }));
+    try {
+      await result(`drained/${settings.region}.json`, {
+        kind: "caller-drained", region: settings.region, pending: budget.pending,
+        budgetBeforeResult: { ...budget.used },
+      });
+      console.log(JSON.stringify({ kind: "caller-drained", region: settings.region, pending: budget.pending }));
+    } catch (error) {
+      console.log(JSON.stringify({ kind: "drain-failed", region: settings.region, error: error instanceof Error ? error.name : "unknown" }));
+      process.exitCode = 1;
+    } finally {
+      if (server) {
+        while (Date.now() < settings.cleanupDeadline) {
+          try { if ((await command()).kind === "release-relay") break; }
+          catch (error) {
+            console.log(JSON.stringify({ kind: "relay-wait-warning", region: settings.region, error: error instanceof Error ? error.name : "unknown" }));
+          }
+          await pause(2_000);
+        }
+        await new Promise<void>((resolve) => server!.close(() => resolve()));
+      }
+      console.log(JSON.stringify({
+        kind: "caller-stopped", region: settings.region, budget: { ...budget.used },
+        pending: budget.pending, controlTraffic,
+      }));
+    }
   }
 }

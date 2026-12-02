@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "kind": "r2-local-uploads-repaired-campaign",
+  "preparedOn": "2026-12-02",
+  "baseProtocol": "protocol.json",
+  "baseProtocolSha256": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9",
+  "unchanged": ["productionBaseline", "matrix", "correctness", "promotionGates", "proposedResources"],
+  "previousCampaign": {
+    "runId": "p7-cc7bf2fe2b",
+    "rawSha256": "fb4076040331c9c61461e48144431d0187e5a2291b79b1f4726e04668a9e2d6d",
+    "outcome": "Rejected incomplete, confounded campaign. Its evidence and failed gates remain unchanged.",
+    "continuationPermitted": false
+  },
+  "scope": {
+    "productionChangesPermitted": false,
+    "controllerLocation": "Existing local orchestration; all measured workload and the near-read relay remain in Azure.",
+    "newInfrastructureTopology": false,
+    "monetaryPlanningCeilingUsd": 10,
+    "accountUpgradesPermitted": false
+  },
+  "control": {
+    "mirrored": ["runner asset and bootstrap", "regional claims", "commands and polling", "pair intents", "outcomes", "qualification", "drained markers", "collection"],
+    "identicalPayloadsRequired": true,
+    "bothJournalCopiesRetained": true,
+    "matchingFinalJournalHashesRequired": true,
+    "controlRequestCountsByArmAndRouteRequired": true,
+    "readOnlyCollectionAttemptsMaximum": 3,
+    "readOnlyRetryPolicy": "Retry both arms together only for recorded storage, timeout, transport or HTTP 429/502/503/504 failures. Never retry harness, accounting, authorisation or budget errors.",
+    "mutationTransportRetries": 0,
+    "collectionNativeGetConcurrencyMaximum": 4,
+    "collectionAttemptsAllRequestedKeysBeforeReturningAnError": true,
+    "collectionPollSeconds": 30,
+    "limitation": "Both compared Workers and buckets still carry equal synthetic control traffic; this is not an independent control plane."
+  },
+  "qualificationBeforeTrial": {
+    "performanceMutationsPermitted": 0,
+    "journalStressRecordsPerArm": 5201,
+    "journalStressValueBytesMinimum": 6144,
+    "realListPaginationRequired": true,
+    "identicalJournalReadbackRequired": true,
+    "shakedownPrefixRemovalRequired": true,
+    "genuineOidcInEveryCloudCallerRequired": true,
+    "syntheticSessionRenewal": "Between two-fixture batches, outside timed writes; production session TTL remains unchanged.",
+    "freshEncryptedFixtureChecks": "All eight first-replicate fixture cases, both arms, uploader and East US; no mutations.",
+    "localLifecycleChecks": "A failed concurrent task must drain its sibling before stopped/final-budget evidence. The relay cannot be released before every caller drains."
+  },
+  "shutdown": {
+    "stopAdmissionBeforeDraining": true,
+    "allConcurrentTasksSettledBeforeDrainedMarker": true,
+    "relayReleasedOnlyAfterAllCallersDrained": true,
+    "zeroPendingReservationsRequired": true,
+    "terminatedExitZeroAndLastStoppedRecordRequired": true,
+    "trialMinutesMaximum": 210,
+    "cleanupReservedMinutes": 30,
+    "drainMinutesMaximum": 12,
+    "retainAtLeastTwelveMinutesForResourceDeletion": true,
+    "forcedTerminationDisqualifiesPromotion": true
+  },
+  "proposedStopLimits": {
+    "workerRequests": 50000,
+    "measuredAndWarmupMutationRequests": 6000,
+    "objectStoreCallsIncludingSetupAndCleanup": 600000,
+    "storedBytes": 3221225472,
+    "wallClockMinutes": 240,
+    "notAProviderBillingGuarantee": true
+  },
+  "analysis": {
+    "source": "analyse-v2.ts",
+    "baseStatisticalAnalysis": "Unmodified analyse.ts analyseRecords with the unchanged protocol.json latency and correctness gates.",
+    "newMandatoryGates": ["cloud shakedown", "matching mirrored journals", "symmetric control request counts", "drained relay lifecycle", "fully final budgets and zero pending reservations", "exact mutation identity reconciliation"],
+    "allCellsCompletedUnlessSafetyOrOperationalFailure": true,
+    "doNotResampleFailedPerformanceCells": true,
+    "oldCollectorRootCause": "The original generic HTTP 500 is undiagnosed. Concurrency bounding, failure classification and read-only recovery are harness hardening, not a proven historical root-cause fix."
+  }
+}

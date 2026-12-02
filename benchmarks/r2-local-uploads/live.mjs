@@ -12,6 +12,7 @@ const regions = ["eastus", "northeurope", "australiaeast"];
 const allowedKinds = new Set([
   "relay-ready", "replicate-done", "caller-fatal", "caller-stopped",
   "bootstrap-fatal", "mutation-started", "mutation-outcome",
+  "caller-drained", "drain-failed", "relay-wait-warning",
 ]);
 const baseline = "def9d1c1b34288770df80b42a01b320a9f984564";
 
@@ -40,7 +41,7 @@ async function buildHarness(state) {
   await mkdir(directory, { recursive: true });
   for (const [entry, output, platform] of [
     ["worker", "worker", "browser"], ["caller", "caller", "node"],
-    ["generate", "generate", "node"], ["scenario", "budget", "node"],
+    ["generate", "generate", "node"], ["scenario", "budget", "node"], ["control", "control", "node"],
   ]) {
     await build({
       entryPoints: [path.join(here, `${entry}.ts`)],
@@ -62,7 +63,7 @@ async function buildHarness(state) {
     encodedBytesPerArm: fixtureManifest.encodedBytesPerArm,
   };
   state.bundles = {};
-  for (const entry of ["worker", "caller", "generate", "budget"]) {
+  for (const entry of ["worker", "caller", "generate", "budget", "control"]) {
     const bytes = await readFile(path.join(directory, `${entry}.mjs`));
     state.bundles[entry] = { sha256: sha(bytes), bytes: bytes.byteLength };
   }
@@ -73,7 +74,7 @@ async function buildHarness(state) {
 async function sourceInventory() {
   const tracked = run("git", ["ls-files", "-z", "--", "src", "package.json", "package-lock.json"])
     .split("\0").filter(Boolean);
-  const harness = (await readdir(here)).filter((file) => /\.(ts|mjs|json)$/.test(file))
+  const harness = (await readdir(here)).filter((file) => /\.(ts|mts|mjs|json)$/.test(file))
     .map((file) => `benchmarks/r2-local-uploads/${file}`);
   const paths = [...new Set([...tracked, ...harness,
     "tests/r2-local-uploads-harness.test.ts", "tests/r2-local-uploads-analysis.test.ts",
@@ -100,13 +101,17 @@ async function freeze(state) {
   for (const name of ["wrangler", "jose", "esbuild", "typescript", "vitest"]) {
     tooling[name] = JSON.parse(await readFile(path.join(root, "node_modules", name, "package.json"), "utf8")).version;
   }
-  const protocol = JSON.parse(await readFile(path.join(here, "protocol.json"), "utf8"));
-  if (sha((await readFile(path.join(here, "protocol.json"), "utf8")).replace(/\r\n/g, "\n")) !== state.protocolSha256) {
+  const baseProtocolBytes = (await readFile(path.join(here, "protocol.json"), "utf8")).replace(/\r\n/g, "\n");
+  const revisionBytes = (await readFile(path.join(here, "protocol-v2.json"), "utf8")).replace(/\r\n/g, "\n");
+  const revision = JSON.parse(revisionBytes);
+  const protocol = { ...JSON.parse(baseProtocolBytes), proposedStopLimits: revision.proposedStopLimits };
+  if (sha(revisionBytes) !== state.protocolSha256 || sha(baseProtocolBytes) !== revision.baseProtocolSha256 ||
+      state.campaignVersion !== 2) {
     throw new Error("The approved prospective protocol changed");
   }
   for (const [entry, output, platform] of [
     ["worker", "worker", "browser"], ["caller", "caller", "node"],
-    ["generate", "generate", "node"], ["scenario", "budget", "node"],
+    ["generate", "generate", "node"], ["scenario", "budget", "node"], ["control", "control", "node"],
   ]) {
     const compiled = await build({
       entryPoints: [path.join(here, `${entry}.ts`)],
@@ -137,9 +142,11 @@ async function freeze(state) {
     if (sha(committed) !== file.sha256) throw new Error(`Uncommitted benchmark input: ${file.path}`);
   }
   const manifest = {
-    schemaVersion: 1, kind: "approved-r2-local-uploads-execution",
+    schemaVersion: 2, campaignVersion: 2, kind: "approved-r2-local-uploads-execution",
     runId: state.runId, frozenAt: new Date().toISOString(),
     protocolSha256: state.protocolSha256,
+    baseProtocolSha256: revision.baseProtocolSha256,
+    previousRejectedCampaign: revision.previousCampaign,
     approval: state.approval,
     productionBaseline: baseline, sourceCommit, sourceHashPolicy: "UTF-8 CRLF normalised to LF",
     sourceInventory: state.sourceInventory,
@@ -176,6 +183,10 @@ async function freeze(state) {
       regionalLogRetention: "Capture mutation admission/outcome JSON and final budgets from ACI before resource deletion",
       smartPlacement: false, ingressColoIsNotExecutionLocationProof: true,
       mutationTransportRetries: 0,
+      mirroredControlTraffic: true,
+      matchedControlJournalCopiesRequired: true,
+      cloudQualificationBeforePerformanceMutations: revision.qualificationBeforeTrial,
+      shutdown: revision.shutdown,
     },
   };
   state.manifestPath = path.join(here, "results", `live-${state.runId}-manifest.json`);
@@ -216,6 +227,7 @@ function workerConfig(state, arm) {
       P7_SCOPE_ID: state.scopeId, P7_RUN_ID: state.runId,
       P7_JWK: JSON.stringify(state.publicJwk),
       P7_DEADLINE: String(state.trialDeadline ?? Date.now() + 210 * 60_000),
+      P7_CLEANUP_DEADLINE: String(state.cleanupDeadline ?? Date.now() + 240 * 60_000),
     },
   };
 }
@@ -234,6 +246,7 @@ async function execute(state, cleanupOnly = false) {
   if (sha(await readFile(state.manifestPath)) !== state.manifestSha256) throw new Error("Frozen execution manifest changed");
   if (!cleanupOnly && JSON.stringify(await sourceInventory()) !== JSON.stringify(state.sourceInventory)) throw new Error("Frozen source inventory changed");
   const { Budget, emptyMetrics } = await import(pathToFileURL(path.join(state.directory, "build", "budget.mjs")).href);
+  const { callersDrained, collectMirrored, paired, pairedRead } = await import(pathToFileURL(path.join(state.directory, "build", "control.mjs")).href);
   for (const [name, bundle] of Object.entries(state.bundles)) {
     if (sha(await readFile(path.join(state.directory, "build", `${name}.mjs`))) !== bundle.sha256) {
       throw new Error("Frozen executable bundle changed");
@@ -242,6 +255,7 @@ async function execute(state, cleanupOnly = false) {
   const cloud = new Cloud(state);
   await cloud.credentials();
   const values = new Map();
+  const captured = { A: new Map(), B: new Map() };
   const evidenceFile = path.join(state.directory, "captured-results.jsonl");
   try {
     for (const line of (await readFile(evidenceFile, "utf8")).trim().split("\n").filter(Boolean)) {
@@ -249,10 +263,18 @@ async function execute(state, cleanupOnly = false) {
       values.set(record.key, record.value);
     }
   } catch (error) { if (error.code !== "ENOENT") throw error; }
+  for (const arm of ["A", "B"]) {
+    try {
+      for (const line of (await readFile(path.join(state.directory, `captured-${arm}.jsonl`), "utf8")).trim().split("\n").filter(Boolean)) {
+        const record = JSON.parse(line);
+        captured[arm].set(record.key, record.value);
+      }
+    } catch (error) { if (error.code !== "ENOENT") throw error; }
+  }
   const campaignStart = Date.parse(state.campaignStartedAt ?? state.startedAt ?? new Date().toISOString());
   if (!Number.isFinite(campaignStart)) throw new Error("Invalid campaign start time");
   const controller = new Budget({
-    ...state.controllerQuota, deadline: campaignStart + (cleanupOnly ? 240 : 210) * 60_000,
+    ...state.controllerQuota, deadline: campaignStart + 240 * 60_000,
   });
   const cleanupBudget = new Budget({ ...state.cleanupQuota, deadline: campaignStart + 240 * 60_000 });
   if (state.controllerUsed) Object.assign(controller.used, state.controllerUsed);
@@ -260,8 +282,8 @@ async function execute(state, cleanupOnly = false) {
 
   async function event(phase, detail) {
     state.events.push({ at: new Date().toISOString(), phase, ...detail });
-    state.controllerUsed = { ...controller.used };
-    state.cleanupUsed = { ...cleanupBudget.used };
+    state.controllerUsed = controller.accounted();
+    state.cleanupUsed = cleanupBudget.accounted();
     await saveState(state);
     console.log(JSON.stringify({ phase, ...detail }));
   }
@@ -272,15 +294,15 @@ async function execute(state, cleanupOnly = false) {
     const maximumBytes = options.putBytes ?? (options.cleanup ? 0 : 4 * 1024 * 1024);
     const release = budget.reserve(maximumCalls, maximumBytes);
     const checkpoint = options.cleanup ? "cleanupUsed" : "controllerUsed";
-    state[checkpoint] = {
-      ...budget.used,
-      requests: budget.used.requests + 1,
-      calls: budget.used.calls + maximumCalls,
-      putBytes: budget.used.putBytes + maximumBytes,
-    };
-    await saveState(state);
+    state[checkpoint] = budget.accounted();
     let metrics;
     try {
+      await saveState(state);
+      if (/^\/p7\/(asset|command|results|shakedown)(?:\?|$)/.test(route)) {
+        const name = `${value === undefined ? "GET" : "POST"} ${route.split("?")[0]}`;
+        state.controlTraffic ??= { A: {}, B: {} };
+        state.controlTraffic[arm.arm][name] = (state.controlTraffic[arm.arm][name] ?? 0) + 1;
+      }
       const response = await fetch(new URL(route, arm.url), {
         method: value === undefined ? "GET" : "POST",
         headers: {
@@ -309,35 +331,97 @@ async function execute(state, cleanupOnly = false) {
       if (response.status !== (options.status ?? 200)) {
         const error = new Error(`Worker ${arm.arm} ${route.split("?")[0]} failed (${failureDetail})`);
         error.status = response.status;
+        error.classification = result?.classification;
+        await event("worker-request-failed", {
+          arm: arm.arm, route: route.split("?")[0], method: value === undefined ? "GET" : "POST",
+          status: response.status, classification: result?.classification ?? "unclassified",
+          ...(result?.storageFailure ? { storageFailure: result.storageFailure } : {}),
+          metrics: metrics ?? null, maximumCalls,
+        });
         throw error;
       }
       return result;
     } finally {
       try { release(metrics ?? undefined); }
       finally {
-        state[checkpoint] = { ...budget.used };
+        state[checkpoint] = budget.accounted();
         await saveState(state);
       }
     }
   }
 
-  async function collect() {
-    const arm = state.resources.arms[0];
-    if (!state.created.workers.includes(arm.worker) || !state.dataUploadStarted || state.cleanup?.complete) return;
-    let cursor;
-    do {
-      const page = await worker(arm, `/p7/results${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`);
-      const keys = page.objects.map((object) => object.key).filter((key) =>
-        /^p7-control\/(frames|done|fatal|claims|intents)\//.test(key) && !values.has(key));
-      for (let offset = 0; offset < keys.length; offset += 32) {
-        const batch = await worker(arm, "/p7/results", { keys: keys.slice(offset, offset + 32) });
-        for (const record of batch.values) {
-          await appendFile(evidenceFile, `${JSON.stringify(record)}\n`);
-          values.set(record.key, record.value);
-        }
-      }
-      cursor = page.truncated ? page.cursor : undefined;
-    } while (cursor);
+  async function collect(options = {}) {
+    if (!state.resources.arms.every((arm) => state.created.workers.includes(arm.worker)) ||
+        !state.dataUploadStarted || state.cleanup?.complete) return;
+    state.lastCollection = await collectMirrored(
+      (arm, route, value) => worker(state.resources.arms.find((candidate) => candidate.arm === arm),
+        route, value, { ...options, putBytes: 0 }),
+      captured,
+      async (arm, records) => {
+        if (!records.length) return;
+        await appendFile(path.join(state.directory, `captured-${arm}.jsonl`),
+          records.map((record) => JSON.stringify(record)).join("\n") + "\n");
+        const added = records.filter((record) => !values.has(record.key));
+        if (added.length) await appendFile(evidenceFile, added.map((record) => JSON.stringify(record)).join("\n") + "\n");
+        for (const record of added) values.set(record.key, record.value);
+      }, "p7-control/", (operation) => pairedRead(operation, (attempt, failures) => event("collection-read-retry", {
+        route: "/p7/results", attempt,
+        failures: failures.map((failure) => ({
+          status: failure.status ?? null, name: failure.name ?? "unknown",
+          classification: failure.classification ?? "transport",
+        })),
+      }), delay),
+    );
+  }
+
+  async function readBoth(route, value, options = {}) {
+    return pairedRead((name) => worker(state.resources.arms.find((arm) => arm.arm === name), route, value, {
+      ...options, putBytes: 0,
+    }), (attempt, failures) => event("collection-read-retry", {
+      route: route.split("?")[0], attempt,
+      failures: failures.map((failure) => ({
+        status: failure.status ?? null, name: failure.name ?? "unknown",
+        classification: failure.classification ?? "transport",
+      })),
+    }), delay);
+  }
+
+  async function command(value, options = {}) {
+    await paired((name) => worker(state.resources.arms.find((arm) => arm.arm === name),
+      "/p7/command", value, { ...options, putBytes: 512 }));
+  }
+
+  async function collectionShakedown() {
+    const maps = { A: new Map(), B: new Map() };
+    const records = Array.from({ length: 5201 }, (_, index) => ({
+      key: `p7-shakedown/frames/record-${String(index).padStart(4, "0")}.json`,
+      value: { kind: "shakedown", index, payload: "x".repeat(6144) },
+    }));
+    await event("collection-shakedown-started", { recordsPerArm: records.length, performanceMutations: 0 });
+    for (let offset = 0; offset < records.length; offset += 32) {
+      await paired((name) => worker(state.resources.arms.find((arm) => arm.arm === name),
+        "/p7/shakedown", { records: records.slice(offset, offset + 32) }));
+    }
+    await collectMirrored(
+      (arm, route, value) => worker(state.resources.arms.find((candidate) => candidate.arm === arm), route, value, { putBytes: 0 }),
+      maps, async () => {}, "p7-shakedown/",
+    );
+    if (maps.A.size !== records.length || maps.B.size !== records.length ||
+        records.some((record) => JSON.stringify(maps.A.get(record.key)) !== JSON.stringify(record.value))) {
+      throw new Error("Cloud collection shakedown did not retain the complete identical journal");
+    }
+    for (;;) {
+      const removed = await paired((name) => worker(state.resources.arms.find((arm) => arm.arm === name),
+        "/p7/shakedown", { cleanup: true }, { putBytes: 0 }));
+      if (removed.every((result) => result.deleted === 0)) break;
+    }
+    const after = await readBoth("/p7/results?scope=shakedown");
+    if (after.some((page) => page.objects.length || page.truncated)) throw new Error("Shakedown prefix cleanup is incomplete");
+    await event("collection-shakedown-completed", {
+      recordsPerArm: records.length, valuePayloadBytes: 6144, realPagination: true,
+      journalSha256: sha(records.map((record) => JSON.stringify(record)).join("\n") + "\n"),
+      matchingCopies: true, prefixVerifiedEmpty: true, performanceMutations: 0,
+    });
   }
 
   async function captureLogs() {
@@ -377,8 +461,20 @@ async function execute(state, cleanupOnly = false) {
     const compressed = gzipSync(outcomeText, { level: 9 });
     const outcomePath = path.join(here, "results", `live-${state.runId}-outcomes.jsonl.gz`);
     await writeFile(outcomePath, compressed);
+    const copies = {};
+    for (const arm of ["A", "B"]) {
+      const text = [...captured[arm].entries()].sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, value]) => JSON.stringify({ key, value })).join("\n") + "\n";
+      const gzip = gzipSync(text, { level: 9 });
+      const file = `live-${state.runId}-outcomes-${arm}.jsonl.gz`;
+      await writeFile(path.join(here, "results", file), gzip);
+      copies[arm] = {
+        file, records: captured[arm].size, uncompressedBytes: Buffer.byteLength(text),
+        uncompressedSha256: sha(text), gzipBytes: gzip.byteLength, gzipSha256: sha(gzip),
+      };
+    }
     const capture = {
-      schemaVersion: 1, kind: "r2-local-uploads-live-raw",
+      schemaVersion: 2, campaignVersion: 2, kind: "r2-local-uploads-live-raw",
       runId: state.runId, executionManifestSha256: state.manifestSha256,
       productionBaseline: baseline, sourceCommit: state.sourceCommit,
       startedAt: state.startedAt ?? null, capturedAt: new Date().toISOString(),
@@ -387,6 +483,9 @@ async function execute(state, cleanupOnly = false) {
       bundles: state.bundles, fixtureManifest: state.fixtureManifest,
       events: state.events, controllerBudget: controller.used, cleanupBudget: cleanupBudget.used,
       callerLogs: state.callerLogs ?? [],
+      controllerPending: controller.pending, cleanupPending: cleanupBudget.pending,
+      controlTraffic: state.controlTraffic ?? null, shutdown: state.shutdown ?? null,
+      mirroredOutcomes: copies, lastCollection: state.lastCollection ?? null,
       outcomesArtifact: {
         file: path.basename(outcomePath), records: values.size,
         uncompressedBytes: Buffer.byteLength(outcomeText), uncompressedSha256: sha(outcomeText),
@@ -411,6 +510,7 @@ async function execute(state, cleanupOnly = false) {
     state.startedAt = new Date().toISOString();
     state.campaignStartedAt ??= state.startedAt;
     state.trialDeadline = Date.parse(state.campaignStartedAt) + 210 * 60_000;
+    state.cleanupDeadline = Date.parse(state.campaignStartedAt) + 240 * 60_000;
     await saveState(state);
     for (const arm of state.resources.arms) {
       if (!await absent(() => cloud.cf("GET", `/r2/buckets/${arm.bucket}`)) ||
@@ -494,6 +594,7 @@ async function execute(state, cleanupOnly = false) {
     }
     state.dataUploadStarted = true;
     await saveState(state);
+    await collectionShakedown();
     const smokeKey = await importPKCS8(state.signingKey, "RS256");
     const smokeJwt = await new SignJWT({
       tid: state.runId, roles: ["thimble.tenant.writer"], scp: "thimble.access",
@@ -509,17 +610,21 @@ async function execute(state, cleanupOnly = false) {
       await event("production-oidc-preflight-passed", { arm: arm.arm });
     }
     const objects = JSON.parse(await readFile(path.join(state.directory, "fixture-upload.json"), "utf8"));
-    for (const arm of state.resources.arms) {
-      for (let offset = 0; offset < objects.length; offset += 32) {
-        const batch = objects.slice(offset, offset + 32).map(({ key, bytes }) => ({ key, bytes }));
-        const response = await worker(arm, "/p7/fixtures", { objects: batch });
+    for (let offset = 0; offset < objects.length; offset += 32) {
+      const batch = objects.slice(offset, offset + 32).map(({ key, bytes }) => ({ key, bytes }));
+      const responses = await paired((name) =>
+        worker(state.resources.arms.find((arm) => arm.arm === name), "/p7/fixtures", { objects: batch }));
+      for (const response of responses) {
         if (response.objects.some((object) => !object.created)) throw new Error("Fixture upload was not an uncontended conditional create");
       }
+    }
+    for (const arm of state.resources.arms) {
       await event("fixtures-uploaded", { arm: arm.arm, objects: objects.length, encodedBytes: state.fixtureManifest.encodedBytesPerArm });
     }
     const asset = await readFile(path.join(state.directory, "build", "caller.mjs"), "utf8");
-    const uploaded = await worker(state.resources.arms[0], "/p7/asset", { source: asset });
-    if (uploaded.sha256 !== state.bundles.caller.sha256) throw new Error("Runner asset checksum mismatch");
+    const uploaded = await paired((name) =>
+      worker(state.resources.arms.find((arm) => arm.arm === name), "/p7/asset", { source: asset }));
+    if (uploaded.some((result) => result.sha256 !== state.bundles.caller.sha256)) throw new Error("Runner asset checksum mismatch");
     const dnsLabel = `${state.runId}-near`;
     const nearHostname = `${dnsLabel}.eastus.azurecontainer.io`;
     state.nearUrl = `https://${nearHostname}:8443`;
@@ -547,10 +652,17 @@ async function execute(state, cleanupOnly = false) {
       const {tmpdir}=await import('node:os');
       const {pathToFileURL}=await import('node:url');
       const settings=JSON.parse(process.env.P7_CONFIG);
-      const response=await fetch(settings.arms.A+'/p7/runner.mjs',{headers:{'x-p7-token':settings.token},signal:AbortSignal.timeout(60000)});
-      const source=await response.text();
-      if(!response.ok||createHash('sha256').update(source).digest('hex')!==process.env.P7_RUNNER_SHA)throw Error('Runner integrity check failed');
-      process.env.P7_BOOTSTRAP_METRICS=response.headers.get('x-p7-metrics');
+      const downloads=await Promise.allSettled(['A','B'].map(async arm=>{
+        const response=await fetch(settings.arms[arm]+'/p7/runner.mjs',{headers:{'x-p7-token':settings.token},signal:AbortSignal.timeout(60000)});
+        const source=await response.text();
+        if(!response.ok||createHash('sha256').update(source).digest('hex')!==process.env.P7_RUNNER_SHA)throw Error('Runner integrity check failed');
+        return {source,metrics:JSON.parse(response.headers.get('x-p7-metrics'))};
+      }));
+      const failure=downloads.find(result=>result.status==='rejected');
+      if(failure)throw failure.reason;
+      const source=downloads[0].value.source;
+      if(source!==downloads[1].value.source)throw Error('Mirrored runner assets differ');
+      process.env.P7_BOOTSTRAP_METRICS=JSON.stringify(downloads.map(result=>result.value.metrics));
       const file=join(tmpdir(),'p7-runner.mjs');
       await writeFile(file,source,{flag:'wx',mode:0o600});
       const {main}=await import(pathToFileURL(file).href);
@@ -569,7 +681,7 @@ async function execute(state, cleanupOnly = false) {
         arms: Object.fromEntries(state.resources.arms.map((arm) => [arm.arm, arm.url])),
         nearUrl: state.nearUrl, tlsCertificate,
         ...(caller.region === "eastus" ? { tlsKey } : {}),
-        deadline: state.trialDeadline, quotas: state.regionalQuotas,
+        deadline: state.trialDeadline, cleanupDeadline: state.cleanupDeadline, quotas: state.regionalQuotas,
       };
       state.created.callers.push(caller.name);
       await saveState(state);
@@ -630,11 +742,16 @@ async function execute(state, cleanupOnly = false) {
           claim.runtime.platform !== "linux" || claim.runnerSha256 !== state.bundles.caller.sha256) {
         throw new Error("Regional claim does not match the pinned runtime and runner");
       }
+      const qualification = values.get(`p7-control/qualification/${region}.json`);
+      if (qualification?.kind !== "caller-qualification" || qualification.mutationsBeforeReady !== 0 ||
+          qualification.checks?.length !== 16 || qualification.checks.some((check) => !check.uploader.ok || !check.near.ok)) {
+        throw new Error("A regional caller did not qualify every initial encrypted fixture and relay read");
+      }
     }
+    await event("cloud-callers-qualified", { regions, fixtureArmChecks: 48, readChecks: 96, performanceMutations: 0 });
   }
 
   async function trial() {
-    const armA = state.resources.arms[0];
     for (const replicate of [1, 2, 3]) {
       const assignment = replicate === 2 ? { A: true, B: false } : { A: false, B: true };
       for (const arm of state.resources.arms) {
@@ -643,10 +760,10 @@ async function execute(state, cleanupOnly = false) {
         if (before.enabled !== assignment[arm.arm]) throw new Error("Bucket assignment verification failed");
         await event("local-uploads-before", { replicate, arm: arm.arm, result: before });
       }
-      await worker(armA, "/p7/command", { kind: "run", runId: state.runId, replicate, assignment });
+      await command({ kind: "run", runId: state.runId, replicate, assignment });
       await event("replicate-started", { replicate });
       for (;;) {
-        await delay(15_000);
+        await delay(30_000);
         await collect();
         if ([...values.keys()].some((key) => key.startsWith("p7-control/fatal/"))) throw new Error("A regional caller reported a fatal error");
         if (regions.every((region) => values.has(`p7-control/done/${region}/r${replicate}.json`))) break;
@@ -666,29 +783,48 @@ async function execute(state, cleanupOnly = false) {
       await persist();
       await event("replicate-completed", { replicate });
     }
-    await worker(armA, "/p7/command", { kind: "stop", runId: state.runId });
-    await delay(35_000);
-    await collect();
-    await captureLogs();
+    await stopCallers();
+    await collect({ cleanup: true });
+  }
+
+  async function stopCallers() {
+    if (!state.created.callers.length || !state.token ||
+        !state.resources.arms.every((arm) => state.created.workers.includes(arm.worker))) return;
+    if (state.shutdown?.complete) return;
+    state.shutdown ??= {
+      startedAt: new Date().toISOString(),
+      graceDeadline: Math.min(Date.now() + 12 * 60_000, campaignStart + 228 * 60_000),
+      relayReleased: false, complete: false,
+    };
+    try { await command({ kind: "stop", runId: state.runId }, { cleanup: true }); }
+    catch (error) { await event("stop-command-warning", { error: error.message }); }
+    do {
+      const logs = await captureLogs();
+      const drained = callersDrained(logs, state.resources.callers
+        .filter((caller) => state.created.callers.includes(caller.name)).map((caller) => caller.region));
+      if (drained && !state.shutdown.relayReleased) {
+        await event("all-callers-drained", { regions: logs.map((caller) => caller.region) });
+        await command({ kind: "release-relay", runId: state.runId }, { cleanup: true });
+        state.shutdown.relayReleased = true;
+        await event("relay-released", { allCallersDrained: true });
+      }
+      if (logs.length === state.created.callers.length && logs.every((caller) => caller.state?.state === "Terminated")) {
+        state.shutdown.complete = true;
+        await event("callers-terminated", {
+          callers: logs.map((caller) => ({ region: caller.region, exitCode: caller.state.exitCode })),
+          relayReleasedAfterDrain: state.shutdown.relayReleased,
+        });
+        return;
+      }
+      await delay(5_000);
+    } while (Date.now() < state.shutdown.graceDeadline);
+    await event("caller-drain-timeout", { forcedTerminationRequired: true });
   }
 
   async function cleanup() {
     await event("cleanup-started", {});
-    if (state.created.callers.length && state.token && state.created.workers.includes(state.resources.arms[0].worker)) {
-      try {
-        await worker(state.resources.arms[0], "/p7/command", { kind: "stop", runId: state.runId }, {
-          cleanup: true, putBytes: 512,
-        });
-        const until = Date.now() + 3 * 60_000;
-        do {
-          await delay(10_000);
-          const logs = await captureLogs();
-          if (logs.length === state.created.callers.length &&
-              logs.every((caller) => caller.records?.some((record) => record.kind === "caller-stopped") ||
-                caller.state?.state === "Terminated")) break;
-        } while (Date.now() < until);
-      } catch (error) { await event("stop-command-warning", { error: error.message }); }
-    }
+    try { await stopCallers(); }
+    catch (error) { await event("stop-command-warning", { error: error.message }); }
     await captureLogs();
     await persist();
     const group = `/resourceGroups/${state.resources.resourceGroup}`;
@@ -710,7 +846,7 @@ async function execute(state, cleanupOnly = false) {
       } catch (error) { errors.push({ resource: `caller-${caller.region}`, error: error.message }); }
     }
     if (removal.callers.length === state.created.callers.length && state.created.callers.length) await delay(60_000);
-    try { await collect(); } catch (error) { errors.push({ phase: "final-evidence-capture", error: error.message }); }
+    try { await collect({ cleanup: true }); } catch (error) { errors.push({ phase: "final-evidence-capture", error: error.message }); }
     await persist();
     for (const arm of state.resources.arms) {
       if (!state.created.buckets.includes(arm.bucket)) continue;

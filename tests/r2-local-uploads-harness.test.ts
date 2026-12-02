@@ -9,6 +9,7 @@ import { snapshotHeadKey, snapshotIndexKey } from "../src/snapshot-protocol.js";
 import { trieHeadKey, trieIndexKey } from "../src/trie-protocol.js";
 import { createHarness, meteredBucket } from "../benchmarks/r2-local-uploads/worker.js";
 import { measureMutation } from "../benchmarks/r2-local-uploads/caller.js";
+import { collectMirrored, paired, settleAll } from "../benchmarks/r2-local-uploads/control.js";
 import {
   AUDIENCE, Budget, cells, configuration, DATA_PREFIX, documentAt, emptyMetrics,
   ISSUER, ORIGIN, scopeMaterial, type Cell,
@@ -273,6 +274,114 @@ describe("R2 Local Uploads benchmark safety", () => {
     expect(() => budget.reserve(1, 0)).toThrow("budget");
     expect(budget.used.calls).toBe(4);
     expect(() => second()).toThrow("already settled");
+  });
+
+  it("drains concurrent native reads before returning a classified collection failure", async () => {
+    const test = await fixture();
+    const nativeGet = test.bucket.get.bind(test.bucket);
+    let unblock!: () => void;
+    let entered!: () => void;
+    const blocked = new Promise<void>((resolve) => { unblock = resolve; });
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    let calls = 0;
+    test.bucket.get = async (key) => {
+      calls += 1;
+      if (key.endsWith("0.json")) throw new Error("synthetic-secret-provider-detail");
+      if (key.endsWith("1.json")) { entered(); await blocked; }
+      return nativeGet(key);
+    };
+    let completed = false;
+    const pending = test.call("/p7/results", {
+      keys: Array.from({ length: 8 }, (_, index) => `p7-control/frames/${index}.json`),
+    }).then((response) => { completed = true; return response; });
+    await started;
+    await Promise.resolve();
+    expect(completed).toBe(false);
+    expect(calls).toBe(4);
+    unblock();
+    const response = await pending;
+    expect(response.status).toBe(500);
+    const text = await response.text();
+    expect(text).not.toContain("synthetic-secret");
+    expect(JSON.parse(text)).toMatchObject({
+      classification: "storage", storageFailure: { operation: "get", name: "Error" }, calls: 8,
+    });
+    expect(JSON.parse(response.headers.get("x-p7-metrics")!)).toMatchObject({ calls: 8, gets: 8, errors: 1 });
+  });
+
+  it("collects and removes a mirrored multi-page journal with realistic value sizes", async () => {
+    const tests = { A: await fixture(), B: await fixture() };
+    const records = Array.from({ length: 1201 }, (_, index) => ({
+      key: `p7-shakedown/frames/record-${String(index).padStart(4, "0")}.json`,
+      value: { index, payload: "x".repeat(6144) },
+    }));
+    for (let offset = 0; offset < records.length; offset += 32) {
+      await paired(async (arm) => {
+        expect((await tests[arm].call("/p7/shakedown", { records: records.slice(offset, offset + 32) })).status).toBe(200);
+      });
+    }
+    const maps = { A: new Map<string, unknown>(), B: new Map<string, unknown>() };
+    const result = await collectMirrored(async (arm, route, value) => {
+      const response = await tests[arm].call(route, value);
+      expect(response.status).toBe(200);
+      return response.json();
+    }, maps, async () => {}, "p7-shakedown/");
+    expect(result).toEqual({ observed: 1201, unmatched: [] });
+    expect([...maps.A]).toEqual([...maps.B]);
+    expect(maps.A.size).toBe(1201);
+    expect(tests.A.calls.get).toBe(1201);
+    expect(tests.A.calls.list).toBe(2);
+    expect(tests.A.calls).toEqual(tests.B.calls);
+    for (const test of Object.values(tests)) {
+      while ((await (await test.call("/p7/shakedown", { cleanup: true })).json() as { deleted: number }).deleted) { /* Drain only the dedicated shakedown prefix. */ }
+      expect(test.objects.size).toBe(0);
+    }
+  });
+
+  it("does not publish a stopped budget while a failed cell has an active sibling", async () => {
+    const budget = new Budget({ requests: 2, mutations: 0, calls: 4, putBytes: 0, deadline: Date.now() + 10_000 });
+    const markers: Array<{ kind: string; pending?: unknown }> = [];
+    let unblock!: () => void;
+    const blocked = new Promise<void>((resolve) => { unblock = resolve; });
+    const work = (async () => {
+      try {
+        await settleAll([
+          (async () => {
+            const release = budget.reserve(2, 0);
+            release({ ...emptyMetrics(), calls: 1 });
+            throw new Error("synthetic cell failure");
+          })(),
+          (async () => {
+            const release = budget.reserve(2, 0);
+            await blocked;
+            markers.push({ kind: "mutation-outcome" });
+            release({ ...emptyMetrics(), calls: 2 });
+          })(),
+        ]);
+      } finally { markers.push({ kind: "caller-stopped", pending: budget.pending }); }
+    })();
+    const rejected = expect(work).rejects.toThrow("synthetic cell failure");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(markers).toEqual([]);
+    expect(budget.accounted().calls).toBe(3);
+    unblock();
+    await rejected;
+    expect(markers).toEqual([
+      { kind: "mutation-outcome" },
+      { kind: "caller-stopped", pending: { requests: 0, calls: 0, putBytes: 0 } },
+    ]);
+  });
+
+  it("stops mutation admission at the trial deadline while preserving drain-time verification", async () => {
+    const test = await fixture(cells(1, "eastus")[0]!);
+    Object.assign(test.env, {
+      P7_DEADLINE: String(Date.now() - 1), P7_CLEANUP_DEADLINE: String(Date.now() + 60_000),
+    });
+    const collection = cells(1, "eastus")[0]!.collection;
+    expect((await test.call(`/api/collections/${collection}/documents/note-000000`, {})).status).toBe(500);
+    expect(await (await test.call("/p7/verify", { collection, step: -1, revision: 1 })).json()).toMatchObject({ ok: true });
+    expect(await (await test.call("/p7/begin-pair", { collection, region: "eastus", step: 0 })).json()).toEqual({ allowed: false });
   });
 
   it.each(["snapshot", "trie"] as const)("checks live conditional and concurrent-engine contracts for %s", async (layout) => {

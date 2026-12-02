@@ -5,14 +5,82 @@ Local Uploads is an R2 bucket setting, not a new ThimbleDB
 option. This preparation checks the existing evidence and local contracts,
 and defines a controlled live comparison.
 
-The approved live campaign captured 1080 of 4320 planned measured mutations
+The first approved live campaign captured 1080 of 4320 planned measured mutations
 before result collection failed. The comparison is not qualified: coverage
 is incomplete, the first assignment exceeded the immediate-read latency
 ceiling in four cells, and shutdown exposed an incomplete final-budget proof.
 Do not enable Local Uploads from this evidence. Production source, defaults,
 dependency manifests, deployment templates and CI workflows are unchanged.
 
-## Live outcome, 2 December 2026
+## Repaired campaign protocol, 2 December 2026
+
+The separate [v2 protocol](protocol-v2.json) retains the original matrix,
+correctness requirements and latency gates. Its fresh USD 10 planning ceiling
+does not extend or resume the rejected campaign. The resource topology is
+unchanged: two disposable Cloudflare Workers, two ENAM R2 buckets and Azure
+Container Instances in East US, North Europe and Australia East. The East US
+caller hosts the certificate-pinned near-read relay. The local process
+orchestrates provisioning and collection; measured traffic already originates
+in the cloud. No cloud controller or production infrastructure is added.
+
+Claims, runner downloads, commands, polling, pair intents, outcomes and
+collection now use both arms with identical control payloads. Both journal
+copies are retained, and qualification requires matching hashes and equal
+control request counts by route. This removes the intentional one-sided
+control load. Both compared buckets still carry synthetic control traffic;
+the experiment does not qualify an independent-control-plane workload.
+
+The [focused regression capture](results/repaired-local-tests-2026-12-02.json)
+records 92 passing tests across eight files, with no failed or pending tests.
+
+Collection consumes at most four native GETs concurrently, drains every
+requested GET before returning an error, and distinguishes storage failures
+from harness and budget failures without returning raw exception messages.
+Read-only recovery retries both arms together at most three times for
+predeclared transient categories. Every failed attempt remains recorded.
+Mutation requests are never retried by the harness.
+
+Concurrent fixture tasks now settle before a caller reports a drained or
+stopped state. The East US relay remains available until the controller has
+zero-reservation drained markers from every caller. Verification and evidence
+capture may continue during the reserved cleanup window; new mutations may
+not. Promotion also requires terminated, zero-exit callers, stopped records
+at the end of their logs, zero pending reservations and exact mutation identity
+reconciliation. Synthetic OIDC sessions renew between two-fixture batches,
+outside timed writes; production session expiry is unchanged.
+
+Before any performance mutation, the campaign must store, paginate, read back
+and remove 5201 control records per arm with payloads of at least 6144 bytes.
+All cloud callers must then authenticate and verify all eight first-replicate
+encrypted fixture cases from both the uploader and East US without mutations.
+The [local workerd qualification](results/repaired-final-workerd-2026-12-02.json)
+replays the exact old Worker bundle and all 1296 captured records three times.
+The old collector passed those local replays, so its original live HTTP 500
+remains undiagnosed. The repaired collector passed a 5201-record, two-arm
+workerd check with a recorded injected storage error and paired recovery.
+Local results do not establish live R2 performance or provider reliability.
+
+The revised maximum allocations are 50000 Worker requests, 6000 measured and
+warm-up mutation requests, 600000 native ObjectStore calls, 3 GiB offered put
+bytes and four hours through cleanup. Shakedown work consumes these same
+allocations. The prospective cost calculation uses an increased Worker CPU
+reserve and must remain below USD 10; this is not a provider-enforced spending
+limit. Source and execution manifests must be frozen before provisioning.
+No v2 performance result is asserted by this protocol or its local checks.
+
+Reproduce the local workerd checks with a new output filename:
+
+```powershell
+node benchmarks\r2-local-uploads\qualify.mjs --output benchmarks\r2-local-uploads\results\local-workerd-qualification.json
+```
+
+Analyse a completed v2 capture without modifying the v1 analyser:
+
+```powershell
+npx tsx benchmarks\r2-local-uploads\analyse-v2.ts --raw RAW_JSON --output benchmarks\r2-local-uploads\results\NEW_ANALYSIS.json
+```
+
+## First live outcome, 2 December 2026
 
 The [frozen manifest](results/live-p7-cc7bf2fe2b-manifest.json) identifies the
 deployed source and unchanged prospective protocol. The
@@ -110,13 +178,15 @@ neither amount is a provider-enforced spending limit.
 The [independent post-live safety check](results/post-live-safety-audit-2026-12-02.json)
 verifies both Workers, both buckets, all caller resources and their resource
 group absent, with synthetic credentials scrubbed. The continuation guard
-rejects this measured run. No further cloud trial was started.
+rejects this measured run. No further cloud trial was admitted under that
+campaign's protocol or budget.
 
-Future qualification requires a diagnosed collector failure, drained
-concurrent work before final-budget logging, a relay lifetime covering
-outstanding remote reads, balanced control traffic, and a separately approved
-new campaign. This run supports no production setting change or general
-performance recommendation.
+The repaired protocol above adds classified collection diagnostics, bounded
+read-only recovery, drained concurrent work, a relay lifetime covering
+outstanding remote reads and balanced control traffic for a separately
+approved new campaign. It does not claim to have diagnosed the original
+generic HTTP 500. This first run supports no production setting change or
+general performance recommendation.
 
 ## Evidence and provider behaviour
 

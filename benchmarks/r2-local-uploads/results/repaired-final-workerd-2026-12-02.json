@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "kind": "r2-local-uploads-local-workerd-qualification",
+  "checkedAt": "2026-12-02T17:43:41.738Z",
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32",
+    "sharedHost": true
+  },
+  "sourceHashes": [
+    {
+      "file": "worker.ts",
+      "sha256": "90b767de8f691d95fcb91598f9e0ab4a233a7d33321f2e1efd2b65283a878b7b"
+    },
+    {
+      "file": "caller.ts",
+      "sha256": "329ff515f270c7a85e97d720750c0b38d20b67173420fb404aa37e93ee7a2c25"
+    },
+    {
+      "file": "control.ts",
+      "sha256": "8fae57850720b5a7b9366b026073c4ffb026e8f562aa586142127e4af882b5de"
+    },
+    {
+      "file": "scenario.ts",
+      "sha256": "720cbb3b559a7a20767edb99557279c0620fd442a86b34cb7b8b6c7974d490b5"
+    },
+    {
+      "file": "cloud.mjs",
+      "sha256": "4f39eab1f7224518158dcc2e04989c963e31dd9cb065e2fc0bafabbd5cf9bd50"
+    },
+    {
+      "file": "live.mjs",
+      "sha256": "7cb05e513cf266d82f63f67b7ee4b36ccc707a87da8312540737314a53de8c2c"
+    },
+    {
+      "file": "analyse.ts",
+      "sha256": "e6f09e7d819ec2ff900361e4fcca6502bd54b933105289b01e1837bf2840dbc4"
+    },
+    {
+      "file": "analyse-v2.ts",
+      "sha256": "d38c29b351438bbc1c241de2cdc1194ba488ec9792343024d58f31722637a2ee"
+    },
+    {
+      "file": "post-run-audit.mjs",
+      "sha256": "7579b9c775df3272cd2b1ef907a072d23243368cd2fec988fb2e5655e2ef5991"
+    },
+    {
+      "file": "post-run-audit.d.mts",
+      "sha256": "9115b2ea5c8f38046d48ad84e6d8c29ea1874753590d63c5b0d4a388fa13ff50"
+    },
+    {
+      "file": "analysis-plan.json",
+      "sha256": "c42a8fd94d167d0ffc73275c14de9197dac790e45c7067799a42277f018e2d13"
+    },
+    {
+      "file": "protocol.json",
+      "sha256": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9"
+    },
+    {
+      "file": "protocol-v2.json",
+      "sha256": "48663084c80640102d7efbc8ad2bdbfed67748ee01de2545c048f09baa80fdba"
+    },
+    {
+      "file": "qualify.mjs",
+      "sha256": "f770e98ea304301c8da9e26c6379afc42ea43673e8c429091c8b8faf8b464a51"
+    }
+  ],
+  "historicalReplay": {
+    "sourceCommit": "fe524f83641428626c22f2e83380c968318966a1",
+    "exactFrozenWorkerBundleSha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+    "outcomeSha256": "d43999e1de86f83d6ec643f073188eb0c279b70b298988052e842cbd9623ffff",
+    "records": 1296,
+    "replays": 3,
+    "requests": 132,
+    "capturedValuesMatch": true,
+    "originalHttp500Reproduced": false,
+    "limitation": "Local workerd/R2 storage does not reproduce live provider faults; the historical HTTP 500 remains undiagnosed."
+  },
+  "repairedCollector": {
+    "recordsPerArm": 5201,
+    "valuePayloadBytes": 6144,
+    "realPagination": true,
+    "injectedReadFailures": [
+      {
+        "arm": "A",
+        "status": 500,
+        "body": {
+          "error": "benchmark-request-failed",
+          "category": "Error",
+          "classification": "storage",
+          "storageFailure": {
+            "operation": "get",
+            "name": "Error",
+            "code": 10001
+          },
+          "calls": 32,
+          "maximumCalls": 32
+        },
+        "metrics": {
+          "calls": 32,
+          "gets": 32,
+          "puts": 0,
+          "deletes": 0,
+          "lists": 0,
+          "readBytes": 191819,
+          "offeredPutBytes": 0,
+          "conditionalRejections": 0,
+          "errors": 1
+        }
+      }
+    ],
+    "pairedRetries": 1,
+    "readRequestsPerArm": 170,
+    "matchingCopies": true,
+    "allRequestedGetsDrained": true,
+    "prefixVerifiedEmpty": true
+  },
+  "noCloudResourcesCreated": true,
+  "providerPerformanceEmulated": false,
+  "passed": true
+}

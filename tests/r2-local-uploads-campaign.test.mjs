@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cloud, awaitReadiness, continuationUsage } from "../benchmarks/r2-local-uploads/cloud.mjs";
+import { mkdtemp, readFile, rmdir, unlink } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { Cloud, awaitReadiness, continuationUsage, saveState } from "../benchmarks/r2-local-uploads/cloud.mjs";
+import { callersDrained, collectMirrored, pairedRead } from "../benchmarks/r2-local-uploads/control.js";
 import { auditRun } from "../benchmarks/r2-local-uploads/post-run-audit.mjs";
 
 const budget = (requests = 1) => ({ requests, mutations: 0, calls: 2, putBytes: 3 });
@@ -21,6 +25,112 @@ const ready = () => [
   { key: "p7-control/claims/eastus.json", value: { region: "eastus", runId: "p7-synthetic" } },
   { key: "p7-control/frames/eastus/ready.json", value: { region: "eastus", kind: "caller-ready" } },
 ];
+
+describe("Repaired R2 campaign control", () => {
+  it("serialises concurrent atomic checkpoints without losing the last pessimistic ledger", async () => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-p7-ledger-"));
+    const state = { statePath: path.join(directory, "state.json"), outstanding: 0 };
+    try {
+      const writes = [];
+      for (let index = 0; index < 24; index += 1) {
+        state.outstanding = index;
+        writes.push(saveState(state));
+      }
+      await Promise.all(writes);
+      expect(JSON.parse(await readFile(state.statePath, "utf8")).outstanding).toBe(23);
+    } finally {
+      await unlink(state.statePath).catch((error) => { if (error.code !== "ENOENT") throw error; });
+      await unlink(`${state.statePath}.next`).catch((error) => { if (error.code !== "ENOENT") throw error; });
+      await rmdir(directory);
+    }
+  });
+
+  it("retries both read-only arms after a storage failure without concealing the failed attempt", async () => {
+    const attempts = { A: 0, B: 0 };
+    const pending = vi.fn();
+    const pause = vi.fn();
+    const result = await pairedRead(async (arm) => {
+      attempts[arm] += 1;
+      if (arm === "A" && attempts.A === 1) throw { status: 500, classification: "storage" };
+      return arm;
+    }, pending, pause);
+    expect(result).toEqual(["A", "B"]);
+    expect(attempts).toEqual({ A: 2, B: 2 });
+    expect(pending).toHaveBeenCalledWith(1, [{ status: 500, classification: "storage" }]);
+    expect(pause).toHaveBeenCalledWith(500);
+  });
+
+  it("does not retry harness, authorisation or budget errors and bounds transient recovery", async () => {
+    for (const failure of [
+      { status: 500, classification: "harness" }, { status: 401 }, new Error("Execution budget exhausted"),
+    ]) {
+      const operation = vi.fn().mockRejectedValue(failure);
+      const pending = vi.fn();
+      await expect(pairedRead(operation, pending, vi.fn())).rejects.toBe(failure);
+      expect(operation).toHaveBeenCalledTimes(2);
+      expect(pending).not.toHaveBeenCalled();
+    }
+    const transient = vi.fn().mockRejectedValue({ status: 503 });
+    await expect(pairedRead(transient, vi.fn(), vi.fn())).rejects.toEqual({ status: 503 });
+    expect(transient).toHaveBeenCalledTimes(6);
+  });
+
+  it("retains one-sided records and uses each arm's own cursor while control writes drain", async () => {
+    const journal = {
+      A: new Map(Array.from({ length: 1005 }, (_, index) => [`p7-control/frames/${String(index).padStart(4, "0")}.json`, { index }])),
+      B: new Map(Array.from({ length: 1002 }, (_, index) => [`p7-control/frames/${String(index).padStart(4, "0")}.json`, { index }])),
+    };
+    const calls = { A: 0, B: 0 };
+    const captured = { A: new Map(), B: new Map() };
+    const read = async (arm, route, input) => {
+      calls[arm] += 1;
+      if (input) return { values: input.keys.map((key) => ({ key, value: journal[arm].get(key) ?? null })) };
+      const cursor = new URL(route, "https://example.test").searchParams.get("cursor");
+      if (cursor) expect(cursor.startsWith(`${arm}:`)).toBe(true);
+      const offset = cursor ? Number(cursor.split(":")[1]) : 0;
+      const keys = [...journal[arm].keys()].sort();
+      return {
+        objects: keys.slice(offset, offset + 1000).map((key) => ({ key })),
+        truncated: keys.length > offset + 1000,
+        ...(keys.length > offset + 1000 ? { cursor: `${arm}:${offset + 1000}` } : {}),
+      };
+    };
+    const first = await collectMirrored(read, captured, async () => {});
+    expect(first.unmatched).toHaveLength(3);
+    expect(captured.A.size).toBe(1005);
+    expect(captured.B.size).toBe(1002);
+    expect(calls.A).toBe(calls.B);
+    for (const [key, value] of journal.A) journal.B.set(key, value);
+    expect((await collectMirrored(read, captured, async () => {})).unmatched).toEqual([]);
+    expect([...captured.A]).toEqual([...captured.B]);
+    expect(calls.A).toBe(calls.B);
+  });
+
+  it("retains both conflicting copies before rejecting a mirrored journal", async () => {
+    const captured = { A: new Map(), B: new Map() };
+    const appended = [];
+    await expect(collectMirrored(async (arm, route, input) => input
+      ? { values: [{ key: "p7-control/frames/one.json", value: { source: arm } }] }
+      : { objects: [{ key: "p7-control/frames/one.json" }], truncated: false },
+    captured, async (arm, records) => { appended.push({ arm, records }); })).rejects.toThrow("Mirrored control records differ");
+    expect(appended).toHaveLength(2);
+    expect(captured.A.get("p7-control/frames/one.json")).toEqual({ source: "A" });
+    expect(captured.B.get("p7-control/frames/one.json")).toEqual({ source: "B" });
+  });
+
+  it("does not release the near relay until every regional caller has a drained zero-reservation marker", () => {
+    const regions = ["eastus", "northeurope", "australiaeast"];
+    const logs = regions.map((region) => ({
+      region, records: [{ kind: "caller-drained", pending: { requests: 0, calls: 0, putBytes: 0 } }],
+    }));
+    expect(callersDrained(logs, regions)).toBe(true);
+    expect(callersDrained(logs.slice(0, 2), regions)).toBe(false);
+    logs[2].records[0].pending.calls = 1;
+    expect(callersDrained(logs, regions)).toBe(false);
+    logs[2].records[0].pending = {};
+    expect(callersDrained(logs, regions)).toBe(false);
+  });
+});
 
 describe("R2 Local Uploads campaign continuation", () => {
   it("carries every prior allocation forward without modifying the previous ledger", () => {

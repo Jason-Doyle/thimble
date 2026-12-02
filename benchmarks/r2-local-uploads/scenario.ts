@@ -19,6 +19,7 @@ export type Cell = {
 };
 export const DATA_PREFIX = "p7-fixtures";
 export const CONTROL_PREFIX = "p7-control/";
+export const SHAKEDOWN_PREFIX = "p7-shakedown/";
 export const ORIGIN = "https://p7.example.test";
 export const ISSUER = "https://p7-identity.example.test";
 export const AUDIENCE = "thimbledb-p7";
@@ -159,6 +160,19 @@ export class Budget {
     putBytes: number;
     deadline: number;
   }) {}
+
+  get pending() {
+    return { requests: this.reservedRequests, calls: this.reservedCalls, putBytes: this.reservedBytes };
+  }
+
+  accounted() {
+    return {
+      requests: this.used.requests + this.reservedRequests,
+      mutations: this.used.mutations,
+      calls: this.used.calls + this.reservedCalls,
+      putBytes: this.used.putBytes + this.reservedBytes,
+    };
+  }
 
   reserve(calls: number, putBytes: number, mutation = false): (metrics?: NativeMetrics) => void {
     if (

@@ -121,14 +121,20 @@ export async function existingWorkersPlan(cloud) {
   return { paidWorkersSubscriptionVerified: true, accountUpgradePerformed: false };
 }
 
-export async function saveState(state) {
-  const next = `${state.statePath}.next`;
-  const file = await open(next, "w", 0o600);
-  try {
-    await file.writeFile(`${JSON.stringify(state, null, 2)}\n`);
-    await file.sync();
-  } finally { await file.close(); }
-  await rename(next, state.statePath);
+const saves = new WeakMap();
+export function saveState(state) {
+  const contents = `${JSON.stringify(state, null, 2)}\n`;
+  const pending = (saves.get(state) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    const next = `${state.statePath}.next`;
+    const file = await open(next, "w", 0o600);
+    try {
+      await file.writeFile(contents);
+      await file.sync();
+    } finally { await file.close(); }
+    await rename(next, state.statePath);
+  });
+  saves.set(state, pending);
+  return pending;
 }
 
 export function continuationUsage(previous, records) {
@@ -218,7 +224,7 @@ export async function prepare(directory) {
   const cost = {
     currency: "USD", ceiling: 10,
     r2RoundedClassA: 4.5, r2RoundedClassB: 0.36, r2ConservativeStorage: 0.06,
-    workersRoundedRequests: 0.30, workersMaximumCpu: 0.60,
+    workersRoundedRequests: 0.30, workersMaximumCpu: 1.00,
     callersFourHours: rates.reduce((total, rate) => total + 4 * (rate.cpuUsdHour + rate.memoryUsdGiBHour), 0),
     networkAndAddressReserve: 1,
   };
@@ -229,14 +235,14 @@ export async function prepare(directory) {
   const suffix = randomBytes(5).toString("hex");
   const runId = `p7-${suffix}`;
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const protocolBytes = (await readFile(path.join(root, "benchmarks", "r2-local-uploads", "protocol.json"), "utf8")).replace(/\r\n/g, "\n");
+  const protocolBytes = (await readFile(path.join(root, "benchmarks", "r2-local-uploads", "protocol-v2.json"), "utf8")).replace(/\r\n/g, "\n");
   const state = {
-    schemaVersion: 1, runId,
+    schemaVersion: 2, campaignVersion: 2, runId,
     statePath: path.join(resolved, "private-state.json"), directory: resolved,
     createdAt: new Date().toISOString(),
     approval: {
       granted: true, disposableResourcesOnly: true,
-      estimatedCostCeilingUsd: 10, source: "explicit-operator-approval",
+      estimatedCostCeilingUsd: 10, source: "operator-approved-fresh-campaign-after-harness-repair",
       recordedAt: new Date().toISOString(),
     },
     protocolSha256: sha(protocolBytes),
@@ -259,10 +265,10 @@ export async function prepare(directory) {
     signingKey: privateKey.export({ type: "pkcs8", format: "pem" }),
     publicJwk: { ...publicKey.export({ format: "jwk" }), kid: runId, use: "sig", alg: "RS256" },
     regionalQuotas: {
-      requests: 9000, mutations: 1680, calls: 100000, putBytes: 536870912,
+      requests: 13500, mutations: 1680, calls: 120000, putBytes: 536870912,
     },
-    controllerQuota: { requests: 2500, mutations: 0, calls: 60000, putBytes: 536870912 },
-    cleanupQuota: { requests: 500, mutations: 0, calls: 40000, putBytes: 1048576 },
+    controllerQuota: { requests: 8000, mutations: 0, calls: 120000, putBytes: 536870912 },
+    cleanupQuota: { requests: 1500, mutations: 0, calls: 120000, putBytes: 1048576 },
     created: { buckets: [], workers: [], resourceGroup: false, callers: [] },
     events: [],
   };
