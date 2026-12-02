@@ -44,7 +44,7 @@ $env:THIMBLE_READ_BUNDLES = "true"
 
 With bundles enabled, overlapping cold reads of one document within the same
 client lifecycle share pending bundle work. Different documents and clients
-remain independent. See the [local request-count qualification](../benchmarks/read-bundle-coalescing/README.md)
+remain independent. See the [local request-count qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/read-bundle-coalescing/README.md)
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 

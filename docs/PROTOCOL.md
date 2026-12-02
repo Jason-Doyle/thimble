@@ -229,7 +229,7 @@ collections and documents are not combined. An existing cached HEAD still takes
 precedence, including a newer locally applied write.
 
 Bundle request and successful response-byte metrics count transport work, not
-the number of waiting callers. The [local qualification report](../benchmarks/read-bundle-coalescing/README.md)
+the number of waiting callers. The [local qualification report](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/read-bundle-coalescing/README.md)
 records request/byte reductions and the limits of that evidence.
 
 Clients automatically use the individual encrypted-object broker when the
