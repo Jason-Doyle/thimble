@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-12-02",
+  "baselineCommit": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "purpose": "Design investigation, not a receipt feature implementation or performance qualification",
+  "productionFeatureImplemented": false,
+  "layouts": ["snapshot", "trie"],
+  "httpScenarios": [
+    "lost-write-and-exact-retry",
+    "intervening-write-and-stale-retry",
+    "changed-payload-same-key",
+    "concurrent-duplicate-writes",
+    "lost-batch-and-stale-retry",
+    "lost-delete-then-restore-and-retry",
+    "lost-restore-and-exact-retry",
+    "authority-restart-and-retry",
+    "unsupported-receipt-route",
+    "unauthorised-scope",
+    "revoked-access-replay"
+  ],
+  "concurrentDuplicateRequests": 4,
+  "legacyHeadOperations": ["put", "putMany", "delete", "restore"],
+  "nonAtomicSidecars": ["receipt-before-head", "receipt-after-head"],
+  "atomicPublicationScenarios": [
+    "commit",
+    "failure-before-head",
+    "failure-after-head",
+    "stale-head"
+  ],
+  "costModel": {
+    "businessDocuments": 32,
+    "businessTextBytes": 128,
+    "journalEntries": [0, 1, 16, 64, 256, 1024],
+    "digestEncoding": "Two independent deterministic HMAC-SHA-256 hex digests per entry",
+    "receiptFields": ["keyDigest", "fingerprint", "revision", "committedAt", "expiresAt", "result"],
+    "fixtureCommittedAt": "2026-12-02T00:00:00.000Z",
+    "fixtureExpiresAt": "2026-12-03T00:00:00.000Z",
+    "envelope": "Actual TDB1 gzip and AES-256-GCM encoder and decoder",
+    "scope": "Measure bytes, not latency, throughput, provider billing or an approved format",
+    "capacityEntries": [64, 256, 1024],
+    "retentionSeconds": [600, 86400],
+    "receiptWritesPerSecond": [0.01, 0.1, 1]
+  },
+  "productionAcceptanceGates": [
+    "Receipts and mutations publish atomically through the same collection HEAD; lookup and duplicate detection participate in every CAS retry.",
+    "Lost replies, concurrent duplicates, changed payloads, restarts and stale commits are qualified through supported production authorities, not only a storage primitive.",
+    "Principal, scope, collection and layout-generation boundaries are enforced; current authorisation precedes every replay or status response.",
+    "Retention, expiry and capacity are explicit; no unexpired receipt is silently evicted to admit another operation.",
+    "Every writer and maintenance path preserves the receipt protocol; mixed-version rollout fails closed instead of silently dropping guarantees.",
+    "A concrete workload and acceptable storage/read/write budgets justify the added protocol cost.",
+    "The feature is opt-in; disabled behaviour is unchanged, and automatic POST retries are not introduced before the guarantees exist.",
+    "No new coordination service is required for basic correctness; failure semantics and migration design receive separate approval before implementation."
+  ],
+  "exclusions": [
+    "No production receipt routes, journal fields, API options, automatic retries or storage-format changes",
+    "No claim of global exactly-once execution, RFC compliance or prevention of independent conflicting edits",
+    "No live cloud, external identity provider, deployed Worker, container or cross-process LocalObjectStore qualification",
+    "No latency or throughput inference from byte measurements or deterministic fault scenarios",
+    "No production incident frequency or application demand inferred from synthetic counterexamples"
+  ],
+  "primaryReference": {
+    "url": "https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.html",
+    "statusUrl": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/",
+    "checkedOn": "2026-12-02",
+    "status": "Internet-Draft, work in progress, published 2026-11-21, expires 2027-05-25"
+  }
+}

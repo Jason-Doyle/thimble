@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="570" viewBox="0 0 1060 570" role="img" aria-labelledby="title description">
+<title id="title">Proposed receipt metadata: encrypted collection HEAD bytes</title>
+<desc id="description">Actual TDB1 gzip and AES-GCM byte measurements, not latency. Each panel compares inline receipt metadata with a journal reference. The vertical axis is logarithmic and entry counts are fixed categories.</desc>
+<metadata>Source SHA-256: fd539946283c3b106961a489312ce1babb92dfb463d023471dfbf4b566c2c0b6</metadata>
+<rect width="1060" height="570" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" font-size="12" fill="#17243a">
+<text x="35" y="30" font-size="19">Proposed receipt metadata: encrypted collection HEAD bytes</text>
+<text x="35" y="53" fill="#44546b">Actual encoded bytes; logarithmic vertical scale; no performance claim</text>
+<text x="80" y="83" font-size="16">snapshot</text>
+<path d="M80 420h400" stroke="#dce2e9"/>
+<text x="71" y="424" text-anchor="end">10</text>
+<path d="M80 357h400" stroke="#dce2e9"/>
+<text x="71" y="361" text-anchor="end">100</text>
+<path d="M80 294h400" stroke="#dce2e9"/>
+<text x="71" y="298" text-anchor="end">1,000</text>
+<path d="M80 231h400" stroke="#dce2e9"/>
+<text x="71" y="235" text-anchor="end">10,000</text>
+<path d="M80 168h400" stroke="#dce2e9"/>
+<text x="71" y="172" text-anchor="end">100,000</text>
+<path d="M80 105h400" stroke="#dce2e9"/>
+<text x="71" y="109" text-anchor="end">1,000,000</text>
+<text x="80" y="444" text-anchor="middle">0</text>
+<text x="160" y="444" text-anchor="middle">1</text>
+<text x="240" y="444" text-anchor="middle">16</text>
+<text x="320" y="444" text-anchor="middle">64</text>
+<text x="400" y="444" text-anchor="middle">256</text>
+<text x="480" y="444" text-anchor="middle">1024</text>
+<polyline points="80,339.0098895325103 160,320.98234359605266 240,282.36443985849127 320,248.83922343212996 400,211.55103207174275 480,173.96206366768578" fill="none" stroke="#b14711" stroke-width="2.5"/>
+<circle cx="80" cy="339.0098895325103" r="4" fill="#b14711"><title>snapshot, 0 entries: 193 bytes</title></circle>
+<circle cx="160" cy="320.98234359605266" r="4" fill="#b14711"><title>snapshot, 1 entries: 373 bytes</title></circle>
+<circle cx="240" cy="282.36443985849127" r="4" fill="#b14711"><title>snapshot, 16 entries: 1530 bytes</title></circle>
+<circle cx="320" cy="248.83922343212996" r="4" fill="#b14711"><title>snapshot, 64 entries: 5210 bytes</title></circle>
+<circle cx="400" cy="211.55103207174275" r="4" fill="#b14711"><title>snapshot, 256 entries: 20357 bytes</title></circle>
+<circle cx="480" cy="173.96206366768578" r="4" fill="#b14711"><title>snapshot, 1024 entries: 80420 bytes</title></circle>
+<polyline points="80,339.0098895325103 160,330.9621148628811 240,331.0679585243165 320,330.9621148628811 400,330.9621148628811 480,330.9621148628811" fill="none" stroke="#235ba8" stroke-width="2.5"/>
+<circle cx="80" cy="339.0098895325103" r="4" fill="#235ba8"><title>snapshot, 0 entries: 193 bytes</title></circle>
+<circle cx="160" cy="330.9621148628811" r="4" fill="#235ba8"><title>snapshot, 1 entries: 259 bytes</title></circle>
+<circle cx="240" cy="331.0679585243165" r="4" fill="#235ba8"><title>snapshot, 16 entries: 258 bytes</title></circle>
+<circle cx="320" cy="330.9621148628811" r="4" fill="#235ba8"><title>snapshot, 64 entries: 259 bytes</title></circle>
+<circle cx="400" cy="330.9621148628811" r="4" fill="#235ba8"><title>snapshot, 256 entries: 259 bytes</title></circle>
+<circle cx="480" cy="330.9621148628811" r="4" fill="#235ba8"><title>snapshot, 1024 entries: 259 bytes</title></circle>
+<text x="280" y="474" text-anchor="middle">Journal entries (fixed categories)</text>
+<text x="600" y="83" font-size="16">trie</text>
+<path d="M600 420h400" stroke="#dce2e9"/>
+<text x="591" y="424" text-anchor="end">10</text>
+<path d="M600 357h400" stroke="#dce2e9"/>
+<text x="591" y="361" text-anchor="end">100</text>
+<path d="M600 294h400" stroke="#dce2e9"/>
+<text x="591" y="298" text-anchor="end">1,000</text>
+<path d="M600 231h400" stroke="#dce2e9"/>
+<text x="591" y="235" text-anchor="end">10,000</text>
+<path d="M600 168h400" stroke="#dce2e9"/>
+<text x="591" y="172" text-anchor="end">100,000</text>
+<path d="M600 105h400" stroke="#dce2e9"/>
+<text x="591" y="109" text-anchor="end">1,000,000</text>
+<text x="600" y="444" text-anchor="middle">0</text>
+<text x="680" y="444" text-anchor="middle">1</text>
+<text x="760" y="444" text-anchor="middle">16</text>
+<text x="840" y="444" text-anchor="middle">64</text>
+<text x="920" y="444" text-anchor="middle">256</text>
+<text x="1000" y="444" text-anchor="middle">1024</text>
+<polyline points="600,347.5991959027111 680,323.6782478825078 760,283.14440898311693 840,249.09246598690544 920,211.61696925184825 1000,173.97873956505734" fill="none" stroke="#b14711" stroke-width="2.5"/>
+<circle cx="600" cy="347.5991959027111" r="4" fill="#b14711"><title>trie, 0 entries: 141 bytes</title></circle>
+<circle cx="680" cy="323.6782478825078" r="4" fill="#b14711"><title>trie, 1 entries: 338 bytes</title></circle>
+<circle cx="760" cy="283.14440898311693" r="4" fill="#b14711"><title>trie, 16 entries: 1487 bytes</title></circle>
+<circle cx="840" cy="249.09246598690544" r="4" fill="#b14711"><title>trie, 64 entries: 5162 bytes</title></circle>
+<circle cx="920" cy="211.61696925184825" r="4" fill="#b14711"><title>trie, 256 entries: 20308 bytes</title></circle>
+<circle cx="1000" cy="173.97873956505734" r="4" fill="#b14711"><title>trie, 1024 entries: 80371 bytes</title></circle>
+<polyline points="600,347.5991959027111 680,335.0567936279659 760,335.0567936279659 840,335.1797626096097 920,335.0567936279659 1000,335.0567936279659" fill="none" stroke="#235ba8" stroke-width="2.5"/>
+<circle cx="600" cy="347.5991959027111" r="4" fill="#235ba8"><title>trie, 0 entries: 141 bytes</title></circle>
+<circle cx="680" cy="335.0567936279659" r="4" fill="#235ba8"><title>trie, 1 entries: 223 bytes</title></circle>
+<circle cx="760" cy="335.0567936279659" r="4" fill="#235ba8"><title>trie, 16 entries: 223 bytes</title></circle>
+<circle cx="840" cy="335.1797626096097" r="4" fill="#235ba8"><title>trie, 64 entries: 222 bytes</title></circle>
+<circle cx="920" cy="335.0567936279659" r="4" fill="#235ba8"><title>trie, 256 entries: 223 bytes</title></circle>
+<circle cx="1000" cy="335.0567936279659" r="4" fill="#235ba8"><title>trie, 1024 entries: 223 bytes</title></circle>
+<text x="800" y="474" text-anchor="middle">Journal entries (fixed categories)</text>
+<path d="M80 505h30" stroke="#b14711" stroke-width="3"/><text x="120" y="509">Inline journal in HEAD</text>
+<path d="M365 505h30" stroke="#235ba8" stroke-width="3"/><text x="405" y="509">Journal reference in HEAD</text>
+<text x="35" y="545" fill="#44546b">Reference design adds a separate journal object. Its bytes and operations are reported in the raw tables.</text>
+</g></svg>

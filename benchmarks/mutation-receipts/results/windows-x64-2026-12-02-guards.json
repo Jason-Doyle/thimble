@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T03:33:53.831Z",
+  "node": "v22.22.2",
+  "rawSha256": "fd539946283c3b106961a489312ce1babb92dfb463d023471dfbf4b566c2c0b6",
+  "chartSha256": "e30df0afb31a3a9d29371e30d720bfea755f2be842c521b11fa77844581faa4d",
+  "sourceFilesVerified": 72,
+  "sourceSha256": "3d62045fe76071bb9d4eb6e6b8b4b10d850f0225b0a2e4824381e7fe0720e4ed",
+  "productionSourceAndDependenciesUnchanged": true,
+  "separateAuthorityProcessesExitedCleanly": true,
+  "checks": [
+    {
+      "name": "raw-output-preservation",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "unchangedSha256": "fd539946283c3b106961a489312ce1babb92dfb463d023471dfbf4b566c2c0b6",
+      "args": [
+        "--import",
+        "tsx",
+        "<checkout>\\benchmarks\\mutation-receipts\\run.mjs",
+        "--output",
+        "<checkout>\\benchmarks\\mutation-receipts\\results\\windows-x64-2026-12-02.json"
+      ],
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Refusing to overwrite an existing output\r\n\r\ntrue !== false\r\n\r\n    at file:///<checkout>/benchmarks/mutation-receipts/run.mjs:768:10 {\r\n  generatedMessage: false,\r\n  code: 'ERR_ASSERTION',\r\n  actual: true,\r\n  expected: false,\r\n  operator: 'strictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v22.22.2\r\n"
+    },
+    {
+      "name": "chart-output-preservation",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "unchangedSha256": "e30df0afb31a3a9d29371e30d720bfea755f2be842c521b11fa77844581faa4d",
+      "args": [
+        "<checkout>\\benchmarks\\mutation-receipts\\render.mjs",
+        "--input",
+        "<checkout>\\benchmarks\\mutation-receipts\\results\\windows-x64-2026-12-02.json",
+        "--output",
+        "<checkout>\\benchmarks\\mutation-receipts\\head-bytes.svg"
+      ],
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Refusing to overwrite an existing chart\r\n    at file:///<checkout>/benchmarks/mutation-receipts/render.mjs:14:10 {\r\n  generatedMessage: false,\r\n  code: 'ERR_ASSERTION',\r\n  actual: undefined,\r\n  expected: undefined,\r\n  operator: 'fail',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v22.22.2\r\n"
+    }
+  ]
+}
