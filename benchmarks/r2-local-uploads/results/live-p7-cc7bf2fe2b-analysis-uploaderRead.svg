@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="800" viewBox="0 0 1160 800">
+<rect width="1160" height="800" fill="white"/>
+<text x="20" y="28" font-size="20" font-family="sans-serif">Uploader-side read p95: Local Uploads on / off</text>
+<text x="20" y="50" font-size="13" font-family="sans-serif">Point: median of three replicate ratios. Line: replicate range, not a confidence interval. Tick: median gate.</text>
+<line x1="340" x2="340" y1="70" y2="735" stroke="#ddd"/>
+<text x="340" y="757" text-anchor="middle" font-size="12" font-family="sans-serif">0.00</text>
+<line x1="478" x2="478" y1="70" y2="735" stroke="#ddd"/>
+<text x="478" y="757" text-anchor="middle" font-size="12" font-family="sans-serif">0.26</text>
+<line x1="616" x2="616" y1="70" y2="735" stroke="#ddd"/>
+<text x="616" y="757" text-anchor="middle" font-size="12" font-family="sans-serif">0.52</text>
+<line x1="754" x2="754" y1="70" y2="735" stroke="#ddd"/>
+<text x="754" y="757" text-anchor="middle" font-size="12" font-family="sans-serif">0.78</text>
+<line x1="892" x2="892" y1="70" y2="735" stroke="#ddd"/>
+<text x="892" y="757" text-anchor="middle" font-size="12" font-family="sans-serif">1.04</text>
+<line x1="1030" x2="1030" y1="70" y2="735" stroke="#ddd"/>
+<text x="1030" y="757" text-anchor="middle" font-size="12" font-family="sans-serif">1.30</text>
+<line x1="872.4074074074074" x2="872.4074074074074" y1="70" y2="735" stroke="#333" stroke-dasharray="5 4"/>
+<text x="20" y="92" font-size="13" font-family="sans-serif">eastus / snapshot / 128 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="81" y2="95" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="92" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="119" font-size="13" font-family="sans-serif">eastus / snapshot / 128 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="108" y2="122" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="119" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="146" font-size="13" font-family="sans-serif">eastus / snapshot / 5000 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="135" y2="149" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="146" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="173" font-size="13" font-family="sans-serif">eastus / snapshot / 5000 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="162" y2="176" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="173" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="200" font-size="13" font-family="sans-serif">eastus / trie / 128 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="189" y2="203" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="200" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="227" font-size="13" font-family="sans-serif">eastus / trie / 128 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="216" y2="230" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="227" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="254" font-size="13" font-family="sans-serif">eastus / trie / 5000 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="243" y2="257" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="254" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="281" font-size="13" font-family="sans-serif">eastus / trie / 5000 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="270" y2="284" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="281" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="308" font-size="13" font-family="sans-serif">northeurope / snapshot / 128 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="297" y2="311" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="308" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="335" font-size="13" font-family="sans-serif">northeurope / snapshot / 128 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="324" y2="338" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="335" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="362" font-size="13" font-family="sans-serif">northeurope / snapshot / 5000 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="351" y2="365" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="362" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="389" font-size="13" font-family="sans-serif">northeurope / snapshot / 5000 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="378" y2="392" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="389" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="416" font-size="13" font-family="sans-serif">northeurope / trie / 128 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="405" y2="419" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="416" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="443" font-size="13" font-family="sans-serif">northeurope / trie / 128 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="432" y2="446" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="443" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="470" font-size="13" font-family="sans-serif">northeurope / trie / 5000 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="459" y2="473" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="470" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="497" font-size="13" font-family="sans-serif">northeurope / trie / 5000 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="486" y2="500" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="497" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="524" font-size="13" font-family="sans-serif">australiaeast / snapshot / 128 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="513" y2="527" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="524" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="551" font-size="13" font-family="sans-serif">australiaeast / snapshot / 128 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="540" y2="554" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="551" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="578" font-size="13" font-family="sans-serif">australiaeast / snapshot / 5000 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="567" y2="581" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="578" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="605" font-size="13" font-family="sans-serif">australiaeast / snapshot / 5000 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="594" y2="608" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="605" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="632" font-size="13" font-family="sans-serif">australiaeast / trie / 128 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="621" y2="635" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="632" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="659" font-size="13" font-family="sans-serif">australiaeast / trie / 128 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="648" y2="662" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="659" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="686" font-size="13" font-family="sans-serif">australiaeast / trie / 5000 / 0 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="675" y2="689" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="686" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="20" y="713" font-size="13" font-family="sans-serif">australiaeast / trie / 5000 / 2 indexes</text>
+<line x1="899.0277777777778" x2="899.0277777777778" y1="702" y2="716" stroke="#2556a5" stroke-width="2"/>
+<text x="1050" y="713" font-size="12" font-family="sans-serif">unqualified</text>
+<text x="340" y="785" font-size="13" font-family="sans-serif">Lower ratios are better. Separate per-replicate gates also apply.</text>
+</svg>

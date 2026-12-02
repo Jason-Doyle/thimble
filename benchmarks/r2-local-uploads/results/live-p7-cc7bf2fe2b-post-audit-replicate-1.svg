@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+<rect width="1280" height="800" fill="white"/>
+<g font-family="sans-serif" fill="#222">
+<text x="20" y="27" font-size="20">Partial replicate 1: observed B-on / A-off p95 ratios</text>
+<text x="20" y="49" font-size="13">No crossed assignment completed. Control traffic used A only. These are not qualified causal feature effects.</text>
+<text x="20" y="69" font-size="13">Blue: write. Orange: East US read. Orange dashed line: per-replicate read ceiling 1.10. Only complete 30/arm cells are plotted.</text>
+<line x1="360" x2="360" y1="83" y2="735" stroke="#ddd"/>
+<text x="360" y="755" text-anchor="middle" font-size="12">0.00</text>
+<line x1="515" x2="515" y1="83" y2="735" stroke="#ddd"/>
+<text x="515" y="755" text-anchor="middle" font-size="12">0.53</text>
+<line x1="670" x2="670" y1="83" y2="735" stroke="#ddd"/>
+<text x="670" y="755" text-anchor="middle" font-size="12">1.05</text>
+<line x1="825" x2="825" y1="83" y2="735" stroke="#ddd"/>
+<text x="825" y="755" text-anchor="middle" font-size="12">1.58</text>
+<line x1="980" x2="980" y1="83" y2="735" stroke="#ddd"/>
+<text x="980" y="755" text-anchor="middle" font-size="12">2.10</text>
+<line x1="655.2380952380952" x2="655.2380952380952" y1="83" y2="735" stroke="#333" stroke-dasharray="4 4"/>
+<line x1="684.7619047619048" x2="684.7619047619048" y1="83" y2="735" stroke="#b45309" stroke-dasharray="4 4"/>
+<text x="20" y="104" font-size="13">eastus / snapshot / 128 / 0 indexes</text>
+<circle cx="440.99296795090373" cy="97" r="4" fill="#2556a5"/>
+<circle cx="440.65322749628336" cy="103" r="4" fill="#b45309"/>
+<text x="1015" y="104" font-size="12" font-family="monospace">write 0.274 / read 0.273</text>
+<text x="20" y="130" font-size="13">eastus / snapshot / 128 / 2 indexes</text>
+<circle cx="445.0037527447553" cy="123" r="4" fill="#2556a5"/>
+<circle cx="454.3962284138302" cy="129" r="4" fill="#b45309"/>
+<text x="1015" y="130" font-size="12" font-family="monospace">write 0.288 / read 0.320</text>
+<text x="20" y="156" font-size="13">eastus / snapshot / 5000 / 0 indexes</text>
+<circle cx="463.9546831662591" cy="149" r="4" fill="#2556a5"/>
+<circle cx="477.8153478487537" cy="155" r="4" fill="#b45309"/>
+<text x="1015" y="156" font-size="12" font-family="monospace">write 0.352 / read 0.399</text>
+<text x="20" y="182" font-size="13">eastus / snapshot / 5000 / 2 indexes</text>
+<circle cx="476.93253975754794" cy="175" r="4" fill="#2556a5"/>
+<circle cx="524.7607640591993" cy="181" r="4" fill="#b45309"/>
+<text x="1015" y="182" font-size="12" font-family="monospace">write 0.396 / read 0.558</text>
+<text x="20" y="208" font-size="13">eastus / trie / 128 / 0 indexes</text>
+<circle cx="430.01522923799126" cy="201" r="4" fill="#2556a5"/>
+<circle cx="457.18853921466416" cy="207" r="4" fill="#b45309"/>
+<text x="1015" y="208" font-size="12" font-family="monospace">write 0.237 / read 0.329</text>
+<text x="20" y="234" font-size="13">eastus / trie / 128 / 2 indexes</text>
+<circle cx="436.02694563335365" cy="227" r="4" fill="#2556a5"/>
+<circle cx="448.19870709733084" cy="233" r="4" fill="#b45309"/>
+<text x="1015" y="234" font-size="12" font-family="monospace">write 0.258 / read 0.299</text>
+<text x="20" y="260" font-size="13">eastus / trie / 5000 / 0 indexes</text>
+<circle cx="448.53848914221624" cy="253" r="4" fill="#2556a5"/>
+<circle cx="476.54655995469744" cy="259" r="4" fill="#b45309"/>
+<text x="1015" y="260" font-size="12" font-family="monospace">write 0.300 / read 0.395</text>
+<text x="20" y="286" font-size="13">eastus / trie / 5000 / 2 indexes</text>
+<circle cx="445.2903729149082" cy="279" r="4" fill="#2556a5"/>
+<circle cx="486.91601226032606" cy="285" r="4" fill="#b45309"/>
+<text x="1015" y="286" font-size="12" font-family="monospace">write 0.289 / read 0.430</text>
+<text x="20" y="312" font-size="13">northeurope / snapshot / 128 / 0 indexes</text>
+<circle cx="501.8413287153842" cy="305" r="4" fill="#2556a5"/>
+<circle cx="607.7042732943704" cy="311" r="4" fill="#b45309"/>
+<text x="1015" y="312" font-size="12" font-family="monospace">write 0.480 / read 0.839</text>
+<text x="20" y="338" font-size="13">northeurope / snapshot / 128 / 2 indexes</text>
+<circle cx="508.58700686075906" cy="331" r="4" fill="#2556a5"/>
+<circle cx="635.8006546380636" cy="337" r="4" fill="#b45309"/>
+<text x="1015" y="338" font-size="12" font-family="monospace">write 0.503 / read 0.934</text>
+<text x="20" y="364" font-size="13">northeurope / snapshot / 5000 / 0 indexes</text>
+<circle cx="499.340084279793" cy="357" r="4" fill="#2556a5"/>
+<circle cx="617.6577168520341" cy="363" r="4" fill="#b45309"/>
+<text x="1015" y="364" font-size="12" font-family="monospace">write 0.472 / read 0.873</text>
+<text x="20" y="390" font-size="13">northeurope / snapshot / 5000 / 2 indexes</text>
+<circle cx="526.5997206106895" cy="383" r="4" fill="#2556a5"/>
+<circle cx="645.3081169844103" cy="389" r="4" fill="#b45309"/>
+<text x="1015" y="390" font-size="12" font-family="monospace">write 0.564 / read 0.966</text>
+<text x="20" y="416" font-size="13">northeurope / trie / 128 / 0 indexes</text>
+<circle cx="482.3299262961122" cy="409" r="4" fill="#2556a5"/>
+<circle cx="603.2641457827897" cy="415" r="4" fill="#b45309"/>
+<text x="1015" y="416" font-size="12" font-family="monospace">write 0.414 / read 0.824</text>
+<text x="20" y="442" font-size="13">northeurope / trie / 128 / 2 indexes</text>
+<circle cx="485.48526587590334" cy="435" r="4" fill="#2556a5"/>
+<circle cx="594.32689020925" cy="441" r="4" fill="#b45309"/>
+<text x="1015" y="442" font-size="12" font-family="monospace">write 0.425 / read 0.794</text>
+<text x="20" y="468" font-size="13">northeurope / trie / 5000 / 0 indexes</text>
+<text x="1015" y="468" font-size="12">no complete measured cell</text>
+<text x="20" y="494" font-size="13">northeurope / trie / 5000 / 2 indexes</text>
+<text x="1015" y="494" font-size="12">no complete measured cell</text>
+<text x="20" y="520" font-size="13">australiaeast / snapshot / 128 / 0 indexes</text>
+<circle cx="526.5223812394185" cy="513" r="4" fill="#2556a5"/>
+<circle cx="903.4254991198499" cy="519" r="4" fill="#b45309"/>
+<text x="1015" y="520" font-size="12" font-family="monospace">write 0.564 / read 1.841</text>
+<text x="20" y="546" font-size="13">australiaeast / snapshot / 128 / 2 indexes</text>
+<circle cx="538.5846466754222" cy="539" r="4" fill="#2556a5"/>
+<circle cx="773.2755621280061" cy="545" r="4" fill="#b45309"/>
+<text x="1015" y="546" font-size="12" font-family="monospace">write 0.605 / read 1.400</text>
+<text x="20" y="572" font-size="13">australiaeast / snapshot / 5000 / 0 indexes</text>
+<circle cx="529.1840726015504" cy="565" r="4" fill="#2556a5"/>
+<circle cx="770.2776440460498" cy="571" r="4" fill="#b45309"/>
+<text x="1015" y="572" font-size="12" font-family="monospace">write 0.573 / read 1.390</text>
+<text x="20" y="598" font-size="13">australiaeast / snapshot / 5000 / 2 indexes</text>
+<circle cx="533.5293417216003" cy="591" r="4" fill="#2556a5"/>
+<circle cx="853.8895630762993" cy="597" r="4" fill="#b45309"/>
+<text x="1015" y="598" font-size="12" font-family="monospace">write 0.588 / read 1.673</text>
+<text x="20" y="624" font-size="13">australiaeast / trie / 128 / 0 indexes</text>
+<text x="1015" y="624" font-size="12">no complete measured cell</text>
+<text x="20" y="650" font-size="13">australiaeast / trie / 128 / 2 indexes</text>
+<text x="1015" y="650" font-size="12">no complete measured cell</text>
+<text x="20" y="676" font-size="13">australiaeast / trie / 5000 / 0 indexes</text>
+<text x="1015" y="676" font-size="12">no complete measured cell</text>
+<text x="20" y="702" font-size="13">australiaeast / trie / 5000 / 2 indexes</text>
+<text x="1015" y="702" font-size="12">no complete measured cell</text>
+<text x="360" y="784" font-size="13">Ratio below 1 is lower latency in this assignment. Missing replicates and failed hard gates prohibit promotion.</text>
+</g></svg>

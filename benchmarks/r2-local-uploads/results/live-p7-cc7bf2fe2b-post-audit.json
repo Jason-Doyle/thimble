@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "kind": "post-capture-integrity-audit",
+  "runId": "p7-cc7bf2fe2b",
+  "checkedAt": "2026-12-02T08:29:54.583Z",
+  "rawSha256": "fb4076040331c9c61461e48144431d0187e5a2291b79b1f4726e04668a9e2d6d",
+  "frozenAnalysisSha256": "a78779c8112e2b05bfe026d104d40f22b3358fe2bddc6733d15f7cac4331c3a8",
+  "auditSourceSha256": "7579b9c775df3272cd2b1ef907a072d23243368cd2fec988fb2e5655e2ef5991",
+  "timing": "Additional integrity checks written after capture; original frozen analysis and gates remain unchanged",
+  "callers": [
+    {
+      "region": "eastus",
+      "state": "Terminated",
+      "exitCode": 0,
+      "stoppedRecords": 1,
+      "recordsAfterStopped": [],
+      "finalBudgetProven": true
+    },
+    {
+      "region": "northeurope",
+      "state": "Terminated",
+      "exitCode": 1,
+      "stoppedRecords": 1,
+      "recordsAfterStopped": [],
+      "finalBudgetProven": false
+    },
+    {
+      "region": "australiaeast",
+      "state": "Running",
+      "exitCode": null,
+      "stoppedRecords": 1,
+      "recordsAfterStopped": [
+        "mutation-outcome"
+      ],
+      "finalBudgetProven": false
+    }
+  ],
+  "finalBudgetsProven": false,
+  "mutationLedger": {
+    "admissions": 1268,
+    "outcomes": 1268,
+    "capturedSamples": 1268,
+    "exactIdentitySetsMatch": true,
+    "sortedIdentitySha256": "9f8fe4f3a84fb42765efae331662a7852e930459e91166aa526bd28b6a7927a1"
+  },
+  "finalChecks": 38,
+  "readFailures": [
+    {
+      "collection": "r1-australiaeast-trie-128-i2",
+      "region": "australiaeast",
+      "step": 1,
+      "arm": "A",
+      "mode": "off",
+      "warmup": true,
+      "side": "nearRead",
+      "acknowledgementAt": "2026-12-02T08:11:32.821Z",
+      "cleanupStartedAt": "2026-12-02T08:11:13.909Z",
+      "acknowledgementAfterCleanupStarted": true,
+      "workerReceiptCaptured": false,
+      "bodyCaptured": false,
+      "error": "Error"
+    }
+  ],
+  "completedReplicateOneRows": 18,
+  "readCeilingViolations": [
+    {
+      "region": "australiaeast",
+      "layout": "snapshot",
+      "count": 128,
+      "indexCount": 0,
+      "replicate": 1,
+      "ratio": 1.8406347550833626,
+      "offP95Ms": 522.4708690000116,
+      "onP95Ms": 961.678040000028
+    },
+    {
+      "region": "australiaeast",
+      "layout": "snapshot",
+      "count": 128,
+      "indexCount": 2,
+      "replicate": 1,
+      "ratio": 1.399804323336795,
+      "offP95Ms": 922.1753729999764,
+      "onP95Ms": 1290.8650740000885
+    },
+    {
+      "region": "australiaeast",
+      "layout": "snapshot",
+      "count": 5000,
+      "indexCount": 0,
+      "replicate": 1,
+      "ratio": 1.389650084672104,
+      "offP95Ms": 578.2763249999844,
+      "onP95Ms": 803.6017440001015
+    },
+    {
+      "region": "australiaeast",
+      "layout": "snapshot",
+      "count": 5000,
+      "indexCount": 2,
+      "replicate": 1,
+      "ratio": 1.672851745903594,
+      "offP95Ms": 1115.8570600000676,
+      "onP95Ms": 1866.6634309999645
+    }
+  ],
+  "conservativeConsumptionUpperBound": {
+    "requests": 28366,
+    "mutations": 5040,
+    "calls": 364769,
+    "putBytes": 1658105726
+  },
+  "upperBoundMethod": "Final controller/cleanup plus prior consumption plus every regional caller's entire allocation; not an actual usage total",
+  "conservativeCapsSatisfied": true,
+  "reportedSnapshotConsumption": {
+    "requests": 7821,
+    "mutations": 1268,
+    "calls": 101400,
+    "putBytes": 134563250
+  },
+  "reportedSnapshotConsumptionIsFullyFinal": false,
+  "qualified": false
+}

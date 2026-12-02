@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Cloud, awaitReadiness, continuationUsage } from "../benchmarks/r2-local-uploads/cloud.mjs";
+import { auditRun } from "../benchmarks/r2-local-uploads/post-run-audit.mjs";
 
 const budget = (requests = 1) => ({ requests, mutations: 0, calls: 2, putBytes: 3 });
 function previous(callers = false) {
@@ -27,6 +28,59 @@ describe("R2 Local Uploads campaign continuation", () => {
     const original = JSON.stringify(state);
     expect(continuationUsage(state)).toEqual({ requests: 6, mutations: 0, calls: 6, putBytes: 9 });
     expect(JSON.stringify(state)).toBe(original);
+  });
+
+  describe("R2 post-capture budget and shutdown integrity", () => {
+    const budget = { requests: 1, mutations: 1, calls: 1, putBytes: 1 };
+    const caps = { workerRequests: 100, measuredAndWarmupMutationRequests: 100, objectStoreCallsIncludingSetupAndCleanup: 100, storedBytes: 100, wallClockMinutes: 100 };
+    function fixture() {
+      const mutation = { region: "eastus", collection: "fixture", arm: "A", step: 0 };
+      const raw = { events: [{ phase: "cleanup-started", at: "2026-12-02T00:00:00Z" }],
+        callerLogs: [{ region: "eastus", state: { state: "Terminated", exitCode: 0 }, records: [
+          { kind: "mutation-started", ...mutation }, { kind: "mutation-outcome", ...mutation },
+          { kind: "caller-stopped", budget },
+        ] }], controllerBudget: budget, cleanupBudget: budget };
+      for (const region of ["northeurope", "australiaeast"]) raw.callerLogs.push({
+        region, state: { state: "Terminated", exitCode: 0 },
+        records: [{ kind: "caller-stopped", budget: { ...budget, mutations: 0 } }],
+      });
+      const manifest = { resources: { callers: raw.callerLogs.map(({ region }) => ({ region })) }, quotas: { eachRegionalCaller: budget } };
+      const records = [{ value: { kind: "pair", cell: mutation, samples: [{
+        ...mutation, acknowledged: true, warmup: true, acknowledgementAt: "2026-12-02T00:00:01Z",
+        uploaderRead: { ok: true }, nearRead: { ok: true },
+      }] } }];
+      return { raw, manifest, records, analysis: { rows: [], qualified: false, elapsedMinutes: 1, consumption: budget } };
+    }
+
+    it("rejects a stopped marker followed by a late outcome and retains a conservative allocation bound", () => {
+      const f = fixture();
+      const logs = f.raw.callerLogs[0].records;
+      logs.push(logs.splice(1, 1)[0]);
+      const audit = auditRun(f.raw, f.manifest, f.records, f.analysis, caps);
+      expect(audit.callers[0].recordsAfterStopped).toEqual(["mutation-outcome"]);
+      expect(audit.finalBudgetsProven).toBe(false);
+      expect(audit.conservativeConsumptionUpperBound.calls).toBe(5);
+      expect(audit.reportedSnapshotConsumptionIsFullyFinal).toBe(false);
+      expect(audit.qualified).toBe(false);
+    });
+
+    it("matches exact mutation identities rather than accepting equal aggregate counts", () => {
+      const f = fixture();
+      f.raw.callerLogs[0].records[1].step = 1;
+      const audit = auditRun(f.raw, f.manifest, f.records, f.analysis, caps);
+      expect(audit.mutationLedger.admissions).toBe(audit.mutationLedger.capturedSamples);
+      expect(audit.mutationLedger.exactIdentitySetsMatch).toBe(false);
+    });
+
+    it("retains a failed warm-up read after cleanup without labelling it stale or missing data", () => {
+      const f = fixture();
+      f.records[0].value.samples[0].nearRead = { ok: false, error: "Error", body: null, receipt: null };
+      const audit = auditRun(f.raw, f.manifest, f.records, f.analysis, caps);
+      expect(audit.readFailures).toMatchObject([{
+        warmup: true, mode: undefined, acknowledgementAfterCleanupStarted: true,
+        workerReceiptCaptured: false, bodyCaptured: false,
+      }]);
+    });
   });
 
   it("includes clean stopped-caller consumption after a verified pre-trial registry failure", () => {

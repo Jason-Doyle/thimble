@@ -1,15 +1,122 @@
-# R2 Local Uploads experiment preparation
+# R2 Local Uploads experiment
 
 Local Uploads is an R2 bucket setting, not a new ThimbleDB
 [storage adapter](../../src/cloudflare/r2-object-store.ts) or per-request
 option. This preparation checks the existing evidence and local contracts,
 and defines a controlled live comparison.
 
-No live on/off measurements have been captured. A subsequent cloud setup
-failed before measurements and its disposable resources were removed, as
-described below. Production source, defaults, dependency manifests, deployment
-templates and CI workflows are unchanged. There is no measured ThimbleDB
-benefit and no recommendation to enable the feature from this evidence.
+The approved live campaign captured 1080 of 4320 planned measured mutations
+before result collection failed. The comparison is not qualified: coverage
+is incomplete, the first assignment exceeded the immediate-read latency
+ceiling in four cells, and shutdown exposed an incomplete final-budget proof.
+Do not enable Local Uploads from this evidence. Production source, defaults,
+dependency manifests, deployment templates and CI workflows are unchanged.
+
+## Live outcome, 2 December 2026
+
+The [frozen manifest](results/live-p7-cc7bf2fe2b-manifest.json) identifies the
+deployed source and unchanged prospective protocol. The
+[raw capture](results/live-p7-cc7bf2fe2b-raw.json), compressed outcome records
+linked from it, [frozen-gate analysis](results/live-p7-cc7bf2fe2b-analysis.json)
+and [72-row CSV](results/live-p7-cc7bf2fe2b-analysis-cells.csv) retain failures
+and missing coverage. Raw capture SHA-256:
+`fb4076040331c9c61461e48144431d0187e5a2291b79b1f4726e04668a9e2d6d`.
+Five earlier setups admitted no performance samples. None of the live
+measurements was resampled.
+
+Only replicate 1 started: A disabled, B enabled. Replicates 2 and 3 never
+started. Each planned case/region/replicate contains 30 measured mutations
+and five warm-ups per arm.
+
+| Caller | Measured mutations | Warm-up mutations | Complete measured cells in replicate 1 |
+| --- | ---: | ---: | ---: |
+| East US | 480 | 80 | 8/8 |
+| North Europe | 360 | 60 | 6/8 |
+| Australia East | 240 | 48 | 4/8 |
+| Captured / full plan | 1080/4320 | 188/720 | 18/72 case/replicate cells |
+
+All 1268 captured mutation responses acknowledged the expected document and
+revision. Exact identities match all 1268 admission logs and outcome logs;
+there are no unresolved captured mutation outcomes. There were 2160 measured
+read checks and 376 warm-up read checks. One baseline-arm warm-up relayed read
+failed after cleanup had started, without a Worker receipt or verification
+body. It remains a failed acknowledged read; it is not evidence of a returned
+stale document and is not excluded. All 38 captured final document/index
+checks and four captured conditional/concurrent probes passed. These are
+partial denominators, not full-matrix correctness qualification.
+
+### Observed latency and rejection
+
+The following East US read latencies followed writes from Australia East.
+Each row has 30 measured observations per arm in replicate 1. Ratios are
+enabled/disabled; the mandatory each-replicate ceiling was 1.10.
+
+| Snapshot documents | Indexes | Disabled p95, ms | Enabled p95, ms | Ratio |
+| --- | ---: | ---: | ---: | ---: |
+| 128 | 0 | 522.470869 | 961.678040 | 1.840635 |
+| 128 | 2 | 922.175373 | 1290.865074 | 1.399804 |
+| 5000 | 0 | 578.276325 | 803.601744 | 1.389650 |
+| 5000 | 2 | 1115.857060 | 1866.663431 | 1.672852 |
+
+These four observations fail the frozen per-replicate read gate. Missing
+replicates cannot erase that failure. Write p95 was lower for B-on than
+A-off in all 18 complete first-assignment cells, but this is not a qualified
+causal Local Uploads benefit. No crossed assignment completed, and only A
+hosted the benchmark control journal and result-collection traffic. Bucket,
+Worker and asymmetric control-load effects remain confounded.
+
+![Partial first-assignment write and East US read p95 ratios](results/live-p7-cc7bf2fe2b-post-audit-replicate-1.svg)
+
+The graph includes all 24 predeclared cells; six lack complete measured
+samples. It shows first-assignment observations only, not the required
+three-replicate median. The frozen full-matrix plots remain
+[unqualified for writes](results/live-p7-cc7bf2fe2b-analysis-write.svg),
+[uploader reads](results/live-p7-cc7bf2fe2b-analysis-uploaderRead.svg) and
+[East US reads](results/live-p7-cc7bf2fe2b-analysis-nearRead.svg).
+
+### Collection, shutdown and accounting limitations
+
+At `08:11:13.904Z`, A's `/p7/results` endpoint returned HTTP 500. Its retained
+response identifies `benchmark-request-failed`, category `Error`; the
+underlying provider/runtime cause is unresolved. The controller stopped the
+trial and began cleanup. A later warm-up read failure occurred during that
+shutdown, not before the collection failure.
+
+The [post-capture integrity audit](results/live-p7-cc7bf2fe2b-post-audit.json)
+also finds an Australian mutation outcome after `caller-stopped`. A rejected
+`Promise.all` does not drain its still-running sibling, so a stopped marker
+alone is insufficient proof of a final budget. The frozen analyser records
+all three budget snapshots as captured, but they must not be presented as
+fully final usage. Its original output is preserved unchanged; this additional
+audit was written after capture and does not relax any gate.
+
+Recorded snapshots total 7821 requests, 1268 mutations, 101400 native calls
+and 134563250 offered put bytes, including prior setups. Conservative upper
+bounds instead charge every regional caller its entire allocation, plus
+final controller/cleanup and prior consumption:
+
+| Quantity | Conservative upper bound | Approved cap |
+| --- | ---: | ---: |
+| Worker requests | 28366 | 30000 |
+| Measured/warm-up mutations | 5040 | 6000 |
+| Native ObjectStore calls | 364769 | 400000 |
+| Offered put bytes, including overwrites | 1658105726 | 3221225472 |
+| Campaign through verified cleanup, minutes | 144.5152 | 240 |
+
+These are allocation-based bounds, not actual usage or an invoice. The
+prospective USD 7.39528 estimate remained below the USD 10 planning ceiling;
+neither amount is a provider-enforced spending limit.
+
+The [independent post-live safety check](results/post-live-safety-audit-2026-12-02.json)
+verifies both Workers, both buckets, all caller resources and their resource
+group absent, with synthetic credentials scrubbed. The continuation guard
+rejects this measured run. No further cloud trial was started.
+
+Future qualification requires a diagnosed collector failure, drained
+concurrent work before final-budget logging, a relay lifetime covering
+outstanding remote reads, balanced control traffic, and a separately approved
+new campaign. This run supports no production setting change or general
+performance recommendation.
 
 ## Evidence and provider behaviour
 
@@ -48,7 +155,8 @@ documents conditional writes and global read-after-write visibility.
 Both properties need live qualification with the setting enabled.
 
 The installed Wrangler exposes `local-uploads get`, `enable` and `disable`.
-Only `--help` and `get --help` were invoked. No account or bucket was selected.
+The initial local audit invoked only `--help` and `get --help`, without
+selecting an account or bucket.
 The capture records the installed version, rather than assuming the
 dependency manifest's minimum version is the installed version.
 
@@ -289,12 +397,12 @@ Only HTTP 404/503 route failures are retried, within two minutes. Identity,
 authorisation and budget failures stop immediately. This bounded setup
 readiness check does not retry mutations or replace performance samples.
 The [batch-readiness qualification](results/readiness-batch-qa-2026-12-02.json)
-retains its focused regression cases and the complete 77-assertion run.
+retains its focused regression cases and the complete 77-test run.
 The [source-inventory audit](results/source-inventory-audit-2026-12-02.json)
 independently matches all 490 frozen inputs across six manifests to committed
 Git blobs. The [historical cleanup audit](results/historical-cleanup-audit-2026-12-02.json)
 separately confirms absence and credential scrubbing for the first five
-completed setups; it excludes the continuing trial.
+completed setups; it excludes the sixth run covered by the post-live check.
 
 ## Frozen-gate analysis
 
@@ -324,3 +432,18 @@ focused regression cases and the complete 66-assertion local run. The separate
 uses the frozen encrypted fixtures to verify final scans of all eight
 layout/size/index combinations within their admitted operation limits.
 Neither capture emulates Local Uploads performance.
+
+The [post-capture qualification](results/post-capture-qa-2026-12-02.json)
+records 80 passing focused tests, including three added for late
+outcomes, exact mutation-ledger identity and shutdown read classification.
+These later local checks do not retroactively qualify the interrupted live
+run.
+
+To reproduce the retained calculations without provisioning:
+
+```powershell
+node --import tsx .\benchmarks\r2-local-uploads\analyse.ts --raw .\benchmarks\r2-local-uploads\results\live-p7-cc7bf2fe2b-raw.json --output .\benchmarks\r2-local-uploads\results\recomputed-analysis.json
+node .\benchmarks\r2-local-uploads\post-run-audit.mjs --raw .\benchmarks\r2-local-uploads\results\live-p7-cc7bf2fe2b-raw.json --analysis .\benchmarks\r2-local-uploads\results\recomputed-analysis.json --output .\benchmarks\r2-local-uploads\results\recomputed-post-audit.json
+```
+
+Outputs must be new paths. The original frozen analyser remains unchanged.

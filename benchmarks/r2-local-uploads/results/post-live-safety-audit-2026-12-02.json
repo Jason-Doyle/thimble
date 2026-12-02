@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-post-live-safety-audit",
+  "checkedAt": "2026-12-02T08:30:02.553Z",
+  "runId": "p7-cc7bf2fe2b",
+  "rawSha256": "fb4076040331c9c61461e48144431d0187e5a2291b79b1f4726e04668a9e2d6d",
+  "arms": [
+    {
+      "arm": "A",
+      "bucketAbsent": true,
+      "workerAbsent": true
+    },
+    {
+      "arm": "B",
+      "bucketAbsent": true,
+      "workerAbsent": true
+    }
+  ],
+  "callerResourceGroupAbsent": true,
+  "callerAbsenceRecorded": [
+    {
+      "region": "eastus",
+      "absent": true
+    },
+    {
+      "region": "northeurope",
+      "absent": true
+    },
+    {
+      "region": "australiaeast",
+      "absent": true
+    }
+  ],
+  "credentialsScrubbed": true,
+  "credentialFilesAbsent": {
+    "near-key.pem": true,
+    "fixture-upload.json": true,
+    "worker-secrets.json": true,
+    "private-state.json.next": true
+  },
+  "performanceContinuationRejected": true,
+  "productionResourcesModified": false
+}
