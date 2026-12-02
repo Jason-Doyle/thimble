@@ -1,0 +1,208 @@
+import { spawnSync } from "node:child_process";
+import {
+  createHash, generateKeyPairSync, randomBytes,
+} from "node:crypto";
+import { readFile, mkdir, open, rename, access } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const wranglerPath = path.join(root, "node_modules", "wrangler", "bin", "wrangler.js");
+const azurePython = "C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\python.exe";
+export const sha = (value) => createHash("sha256").update(value).digest("hex");
+export const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+export function run(command, args, input) {
+  const result = spawnSync(command, args, {
+    cwd: root, encoding: "utf8", windowsHide: true,
+    env: { ...process.env, WRANGLER_SEND_METRICS: "false", FORCE_COLOR: "0" },
+    ...(input === undefined ? {} : { input }),
+    maxBuffer: 8 * 1024 * 1024,
+    timeout: 240_000,
+  });
+  if (result.status !== 0) {
+    throw new Error(`Local command failed (${path.basename(command)}, exit ${result.status}; stderr SHA-256 ${sha(result.stderr ?? "")})`);
+  }
+  return result.stdout;
+}
+
+export const wrangler = (args, input) => run(process.execPath, [wranglerPath, ...args], input);
+const az = (args) => JSON.parse(run(azurePython, ["-IBm", "azure.cli", ...args, "--only-show-errors", "--output", "json"]));
+
+export class Cloud {
+  constructor(state) { this.state = state; }
+
+  async credentials() {
+    const identity = JSON.parse(wrangler(["whoami", "--json"]));
+    const credential = JSON.parse(wrangler(["auth", "token", "--json"]));
+    if (identity.accounts?.length !== 1 || !/^[a-f0-9]{32}$/.test(identity.accounts[0].id)) {
+      throw new Error("An unambiguous authenticated Cloudflare account is required");
+    }
+    const account = az(["account", "show", ...(this.state ? ["--subscription", this.state.subscriptionId] : [])]);
+    if (account.state !== "Enabled" || !/^[a-f0-9-]{36}$/i.test(account.id)) {
+      throw new Error("An enabled default Azure subscription is required");
+    }
+    if (this.state && (
+      identity.accounts[0].id !== this.state.accountId ||
+      account.id !== this.state.subscriptionId
+    )) throw new Error("Authenticated resource account changed");
+    this.accountId = identity.accounts[0].id;
+    this.subscriptionId = account.id;
+    this.cfToken = credential.token;
+    if (typeof this.cfToken !== "string") throw new Error("Unsupported Cloudflare authentication");
+    const token = az(["account", "get-access-token", "--subscription", account.id, "--resource", "https://management.azure.com/"]);
+    this.azureToken = token.accessToken;
+    this.refreshedAt = Date.now();
+  }
+
+  async refresh() {
+    if (!this.refreshedAt || Date.now() - this.refreshedAt > 20 * 60_000) await this.credentials();
+  }
+
+  async cf(method, suffix, body) {
+    await this.refresh();
+    if (method !== "GET") {
+      const allowed = this.state?.resources.arms.some((arm) =>
+        (method === "POST" && suffix === "/r2/buckets" && body?.name === arm.bucket) ||
+        suffix === `/r2/buckets/${arm.bucket}` ||
+        suffix === `/r2/buckets/${arm.bucket}/local-uploads` ||
+        suffix === `/workers/scripts/${arm.worker}`);
+      if (!allowed) throw new Error("Cloudflare mutation is outside the resource allowlist");
+    }
+    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${this.accountId}${suffix}`, {
+      method,
+      headers: { authorization: `Bearer ${this.cfToken}`, "content-type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      const error = new Error(`Cloudflare ${method} failed (HTTP ${response.status}, codes ${(result.errors ?? []).map((entry) => entry.code).join(",")})`);
+      error.status = response.status;
+      throw error;
+    }
+    return result.result;
+  }
+
+  async arm(method, suffix, body) {
+    await this.refresh();
+    const group = `/resourceGroups/${this.state.resources.resourceGroup}`;
+    const resource = suffix.split("?")[0];
+    if (resource !== group && !resource.startsWith(`${group}/`)) throw new Error("Azure request is outside the resource allowlist");
+    const response = await fetch(`https://management.azure.com/subscriptions/${this.subscriptionId}${suffix}`, {
+      method, headers: { authorization: `Bearer ${this.azureToken}`, "content-type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const text = await response.text();
+    const result = text ? JSON.parse(text) : null;
+    if (!response.ok) {
+      const error = new Error(`Azure ${method} failed (HTTP ${response.status}, code ${result?.error?.code ?? "unknown"})`);
+      error.status = response.status;
+      throw error;
+    }
+    return { status: response.status, result };
+  }
+}
+
+export async function existingWorkersPlan(cloud) {
+  const subscriptions = await cloud.cf("GET", "/subscriptions");
+  const paid = subscriptions.some((subscription) =>
+    /workers paid/i.test(subscription.rate_plan?.public_name ?? "") &&
+    /^paid$/i.test(subscription.state ?? ""));
+  if (!paid) throw new Error("An existing paid Workers subscription is required; account upgrades are not permitted");
+  return { paidWorkersSubscriptionVerified: true, accountUpgradePerformed: false };
+}
+
+export async function saveState(state) {
+  const next = `${state.statePath}.next`;
+  const file = await open(next, "w", 0o600);
+  try {
+    await file.writeFile(`${JSON.stringify(state, null, 2)}\n`);
+    await file.sync();
+  } finally { await file.close(); }
+  await rename(next, state.statePath);
+}
+
+export async function prepare(directory) {
+  if (process.env.P7_LIVE_APPROVAL !== "disposable-resources-usd10") {
+    throw new Error("Explicit disposable-resource approval and the USD 10 planning ceiling are required");
+  }
+  const resolved = path.resolve(directory);
+  try { await access(resolved); throw new Error("Private execution directory already exists"); }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  const cloud = new Cloud();
+  await cloud.credentials();
+  const settings = await cloud.cf("GET", "/workers/account-settings");
+  if (settings.default_usage_model !== "standard") throw new Error("Existing Workers Standard access is required; no account upgrade is permitted");
+  const existingPlan = await existingWorkersPlan(cloud);
+  const subdomain = await cloud.cf("GET", "/workers/subdomain");
+  if (!/^[a-z0-9-]+$/.test(subdomain.subdomain)) throw new Error("An existing workers.dev subdomain is required");
+  const rates = [];
+  for (const region of ["eastus", "northeurope", "australiaeast"]) {
+    const filter = `serviceName eq 'Container Instances' and armRegionName eq '${region}' and priceType eq 'Consumption'`;
+    const response = await fetch(`https://prices.azure.com/api/retail/prices?$filter=${encodeURIComponent(filter)}`);
+    if (!response.ok) throw new Error("Azure retail price lookup failed");
+    const prices = (await response.json()).Items.filter((item) =>
+      item.productName === "Container Instances" && item.skuName === "Standard");
+    const cpu = prices.find((item) => item.meterName === "Standard vCPU Duration");
+    const memory = prices.find((item) => item.meterName === "Standard Memory Duration");
+    if (!cpu || !memory || cpu.currencyCode !== "USD" || cpu.unitOfMeasure !== "1 Hour" ||
+        memory.unitOfMeasure !== "1 GB Hour") throw new Error("Unexpected Azure retail price units");
+    rates.push({ region, cpuUsdHour: cpu.retailPrice, memoryUsdGiBHour: memory.retailPrice });
+  }
+  const cost = {
+    currency: "USD", ceiling: 10,
+    r2RoundedClassA: 4.5, r2RoundedClassB: 0.36, r2ConservativeStorage: 0.06,
+    workersRoundedRequests: 0.30, workersMaximumCpu: 0.60,
+    callersFourHours: rates.reduce((total, rate) => total + 4 * (rate.cpuUsdHour + rate.memoryUsdGiBHour), 0),
+    networkAndAddressReserve: 1,
+  };
+  cost.estimatedUpperPlan = Object.entries(cost)
+    .filter(([key]) => !["currency", "ceiling"].includes(key))
+    .reduce((total, [, value]) => total + value, 0);
+  if (cost.estimatedUpperPlan > cost.ceiling) throw new Error("Estimated plan exceeds the approved execution ceiling");
+  const suffix = randomBytes(5).toString("hex");
+  const runId = `p7-${suffix}`;
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const protocolBytes = (await readFile(path.join(root, "benchmarks", "r2-local-uploads", "protocol.json"), "utf8")).replace(/\r\n/g, "\n");
+  const state = {
+    schemaVersion: 1, runId,
+    statePath: path.join(resolved, "private-state.json"), directory: resolved,
+    createdAt: new Date().toISOString(),
+    approval: {
+      granted: true, disposableResourcesOnly: true,
+      estimatedCostCeilingUsd: 10, source: "explicit-operator-approval",
+      recordedAt: new Date().toISOString(),
+    },
+    protocolSha256: sha(protocolBytes),
+    accountId: cloud.accountId, subscriptionId: cloud.subscriptionId,
+    resources: {
+      resourceGroup: `thimble-${runId}`,
+      arms: ["A", "B"].map((arm) => ({
+        arm, bucket: `thimble-${runId}-${arm.toLowerCase()}`,
+        worker: `thimble-${runId}-${arm.toLowerCase()}`,
+        url: `https://thimble-${runId}-${arm.toLowerCase()}.${subdomain.subdomain}.workers.dev`,
+      })),
+      callers: ["eastus", "northeurope", "australiaeast"].map((region) => ({
+        region, name: `${runId}-${region}`,
+      })),
+    },
+    image: "docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+    cpuMs: 1000, existingPlan, pricing: { checkedAt: new Date().toISOString(), rates, cost },
+    token: randomBytes(32).toString("hex"), masterKey: randomBytes(32).toString("base64"),
+    scopeId: `tenant:${runId}`,
+    signingKey: privateKey.export({ type: "pkcs8", format: "pem" }),
+    publicJwk: { ...publicKey.export({ format: "jwk" }), kid: runId, use: "sig", alg: "RS256" },
+    regionalQuotas: {
+      requests: 9000, mutations: 1680, calls: 100000, putBytes: 536870912,
+    },
+    controllerQuota: { requests: 2500, mutations: 0, calls: 60000, putBytes: 536870912 },
+    cleanupQuota: { requests: 500, mutations: 0, calls: 40000, putBytes: 1048576 },
+    created: { buckets: [], workers: [], resourceGroup: false, callers: [] },
+    events: [],
+  };
+  await mkdir(resolved, { recursive: false, mode: 0o700 });
+  await saveState(state);
+  return state;
+}

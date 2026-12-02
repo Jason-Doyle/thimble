@@ -174,3 +174,48 @@ to LF so they identify committed content across checkouts.
 Local R2 bindings and tests are mocks. They check adapter condition mapping,
 publication order and diagnostic/authority behaviour, not Local Uploads
 replication, cloud consistency, regional latency or billing.
+
+## Live execution harness
+
+The separate [live controller](live.mjs) uses the current authority and
+`ThimbleClient.write`, including the configuration check, response decoding,
+bundle application and acknowledgement validation. It does not change
+production source or defaults. The [regional caller](caller.ts) starts both
+fresh read checks after acknowledgement; remote bucket-side checks execute
+in the East US caller through an authenticated, certificate-pinned TLS relay.
+Relay elapsed time and the near-side read-start timestamp are retained
+separately from near-side read latency.
+
+The two-bucket plan binds application data and authentication data to the same
+bucket within each arm. It therefore does not qualify separate-authentication-
+bucket performance. Fixture objects are encrypted using the production scope
+derivation and copied byte-for-byte to both arms with Local Uploads disabled
+during setup.
+
+Execution requires an existing paid Workers subscription, existing Azure CLI
+access and a private state directory outside the checkout. No account upgrade
+is permitted. `--prepare` requires `P7_LIVE_APPROVAL` set to
+`disposable-resources-usd10`; this acknowledges disposable-resource use and
+the USD 10 estimated-cost planning ceiling. The estimate includes R2 billing
+unit rounding and reserves caller/network capacity. It is not a spending
+limit imposed by either provider.
+
+Run the controller stages explicitly: `--prepare`, `--build`, `--dry-run`,
+`--freeze`, then `--run`. Preparation takes a new private directory; later
+stages take its `private-state.json`. Freeze requires committed, unchanged
+inputs and writes the separate approved execution manifest before provisioning.
+The historical readiness capture and original prospective protocol are
+preserved unchanged.
+
+Each caller has a non-restartable job and a conditional single-use claim.
+Immutable pair intents precede measurements, outcomes are retained without
+transport retries, and independent caller/controller/cleanup allocations sum
+to the protocol limits. Native-operation and byte caps are checked before
+issuing work. A cap failure invalidates qualification rather than changing the
+production retry policy or silently omitting samples.
+
+`--run` preserves evidence outside the disposable resources and performs
+allowlisted cleanup in `finally`. `--cleanup` resumes removal using the private
+resource ledger. Keep that ledger until absence is verified. Public captures
+omit provider credentials, account identifiers, signing keys, application
+sessions and scope encryption keys.

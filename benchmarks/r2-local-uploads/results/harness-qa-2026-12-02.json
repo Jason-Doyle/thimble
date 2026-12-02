@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-harness-qualification",
+  "capturedAt": "2026-12-02T05:49:49.631Z",
+  "providerPerformanceEmulated": false,
+  "hostNode": "v22.22.2",
+  "checks": {
+    "rootTypecheck": "passed",
+    "harnessTypecheck": "passed",
+    "controllerSyntax": "passed",
+    "workerDeploymentDryRun": "passed",
+    "documentationLinks": "passed"
+  },
+  "testFiles": 6,
+  "passed": 57,
+  "failed": 0,
+  "runner": {
+    "maximumWorkers": 2,
+    "fileParallelism": false
+  },
+  "originalPrivateReporterSha256": "861cda9c30035bb5d1aeee26a8665cbf8eaee5aecbdd9dc6c1f7ecb91c7b5674",
+  "suites": [
+    {
+      "file": "tests/authority-diagnostics.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Node request diagnostics reports bounded, private read and commit diagnostics for both layouts",
+          "status": "passed",
+          "durationMs": 143.7451
+        },
+        {
+          "name": "Node request diagnostics does not await or propagate a throw diagnostic sink",
+          "status": "passed",
+          "durationMs": 59.391899999999964
+        },
+        {
+          "name": "Node request diagnostics does not await or propagate a reject diagnostic sink",
+          "status": "passed",
+          "durationMs": 54.422799999999995
+        },
+        {
+          "name": "Node request diagnostics does not await or propagate a pending diagnostic sink",
+          "status": "passed",
+          "durationMs": 53.24830000000003
+        },
+        {
+          "name": "Node request diagnostics isolates overlapping reads and writes, including HEAD conflicts and retries",
+          "status": "passed",
+          "durationMs": 130.99649999999997
+        },
+        {
+          "name": "Node request diagnostics records bounded authentication and storage errors without error messages",
+          "status": "passed",
+          "durationMs": 37.43209999999999
+        },
+        {
+          "name": "Node request diagnostics preserves concurrent writers and attributes their real HEAD race separately",
+          "status": "passed",
+          "durationMs": 92.05589999999995
+        },
+        {
+          "name": "Node request diagnostics rejects a non-function callback before constructing the authority",
+          "status": "passed",
+          "durationMs": 0.8199000000000751
+        },
+        {
+          "name": "Worker request diagnostics reports bounded, private read and commit diagnostics for both layouts",
+          "status": "passed",
+          "durationMs": 15.973900000000071
+        },
+        {
+          "name": "Worker request diagnostics does not await or propagate a throw diagnostic sink",
+          "status": "passed",
+          "durationMs": 6.954600000000028
+        },
+        {
+          "name": "Worker request diagnostics does not await or propagate a reject diagnostic sink",
+          "status": "passed",
+          "durationMs": 6.983499999999935
+        },
+        {
+          "name": "Worker request diagnostics does not await or propagate a pending diagnostic sink",
+          "status": "passed",
+          "durationMs": 6.489100000000008
+        },
+        {
+          "name": "Worker request diagnostics isolates overlapping reads and writes, including HEAD conflicts and retries",
+          "status": "passed",
+          "durationMs": 13.022400000000061
+        },
+        {
+          "name": "Worker request diagnostics records bounded authentication and storage errors without error messages",
+          "status": "passed",
+          "durationMs": 4.509500000000003
+        },
+        {
+          "name": "Worker request diagnostics preserves concurrent writers and attributes their real HEAD race separately",
+          "status": "passed",
+          "durationMs": 12.59310000000005
+        },
+        {
+          "name": "Worker request diagnostics rejects a non-function callback before constructing the authority",
+          "status": "passed",
+          "durationMs": 0.16980000000000928
+        }
+      ]
+    },
+    {
+      "file": "tests/cloudflare-worker.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Cloudflare Worker request parsing serves unauthenticated liveness and readiness probes",
+          "status": "passed",
+          "durationMs": 17.73600000000002
+        },
+        {
+          "name": "Cloudflare Worker request parsing parses bounded JSON request bodies",
+          "status": "passed",
+          "durationMs": 0.4884000000000128
+        },
+        {
+          "name": "Cloudflare Worker request parsing reports malformed JSON as a client error",
+          "status": "passed",
+          "durationMs": 0.7925999999999931
+        },
+        {
+          "name": "Cloudflare Worker request parsing rejects declared bodies above the authority limit",
+          "status": "passed",
+          "durationMs": 0.33850000000001046
+        },
+        {
+          "name": "Cloudflare Worker request parsing ships lifecycle rules in Wrangler's R2 schema",
+          "status": "passed",
+          "durationMs": 1.7143000000000086
+        },
+        {
+          "name": "Cloudflare Worker request parsing advertises only configured external identity providers",
+          "status": "passed",
+          "durationMs": 1.6283999999999992
+        },
+        {
+          "name": "Cloudflare Worker request parsing keeps Studio opt-in and session protected",
+          "status": "passed",
+          "durationMs": 4.11869999999999
+        },
+        {
+          "name": "Cloudflare Worker request parsing does not apply Studio catalog limits when Studio is disabled",
+          "status": "passed",
+          "durationMs": 4.188500000000005
+        }
+      ]
+    },
+    {
+      "file": "tests/parallel-write-pipeline.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "bounded parallel write pipeline limits an async operation group to three in flight",
+          "status": "passed",
+          "durationMs": 44.183700000000016
+        },
+        {
+          "name": "bounded parallel write pipeline preserves snapshot protocol objects while overlapping immutable writes",
+          "status": "passed",
+          "durationMs": 438.84310000000005
+        },
+        {
+          "name": "bounded parallel write pipeline preserves trie protocol objects while overlapping immutable writes",
+          "status": "passed",
+          "durationMs": 1751.4207000000001
+        }
+      ]
+    },
+    {
+      "file": "tests/r2-local-uploads-harness.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "R2 Local Uploads benchmark safety authenticates every fixture, application, verification, control and cleanup route before storage access",
+          "status": "passed",
+          "durationMs": 71.30749999999995
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety makes regional execution claims single use and refuses foreign fixture keys atomically",
+          "status": "passed",
+          "durationMs": 12.445300000000032
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety refuses cleanup when an unexpected prefix is present",
+          "status": "passed",
+          "durationMs": 8.681600000000003
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety enforces native operation caps before issuing additional binding calls",
+          "status": "passed",
+          "durationMs": 0.9860999999999649
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety persists one-shot pair intents and admits no further pairs after a stop command",
+          "status": "passed",
+          "durationMs": 52.541499999999985
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety does not replay a transport-ambiguous committed mutation",
+          "status": "passed",
+          "durationMs": 57.65260000000001
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety reserves concurrent work and charges unknown outcomes conservatively",
+          "status": "passed",
+          "durationMs": 0.3876000000000204
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety checks live conditional and concurrent-engine contracts for snapshot",
+          "status": "passed",
+          "durationMs": 17.500200000000063
+        },
+        {
+          "name": "R2 Local Uploads benchmark safety checks live conditional and concurrent-engine contracts for trie",
+          "status": "passed",
+          "durationMs": 21.8836
+        },
+        {
+          "name": "R2 Local Uploads real authority/client path: snapshot qualifies fixture encryption, full-body timing, fresh reads and final indexes with 0 indexes",
+          "status": "passed",
+          "durationMs": 90.90190000000007
+        },
+        {
+          "name": "R2 Local Uploads real authority/client path: snapshot qualifies fixture encryption, full-body timing, fresh reads and final indexes with 2 indexes",
+          "status": "passed",
+          "durationMs": 136.55200000000002
+        },
+        {
+          "name": "R2 Local Uploads real authority/client path: trie qualifies fixture encryption, full-body timing, fresh reads and final indexes with 0 indexes",
+          "status": "passed",
+          "durationMs": 118.76229999999998
+        },
+        {
+          "name": "R2 Local Uploads real authority/client path: trie qualifies fixture encryption, full-body timing, fresh reads and final indexes with 2 indexes",
+          "status": "passed",
+          "durationMs": 164.13029999999992
+        }
+      ]
+    },
+    {
+      "file": "tests/r2-object-store.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "R2ObjectStore maps object-store conditional writes to R2 onlyIf conditions",
+          "status": "passed",
+          "durationMs": 2.0782000000000096
+        }
+      ]
+    },
+    {
+      "file": "tests/request-diagnostics.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "request diagnostic accounting counts attempted bytes, returned bytes and conditional failures without changing store calls",
+          "status": "passed",
+          "durationMs": 4.648899999999998
+        },
+        {
+          "name": "request diagnostic accounting separates parallel operation sums from elapsed phase and request time",
+          "status": "passed",
+          "durationMs": 0.5320999999999998
+        },
+        {
+          "name": "request diagnostic accounting freezes an in-flight error snapshot without later mutation or duplicate delivery",
+          "status": "passed",
+          "durationMs": 0.5520999999999958
+        },
+        {
+          "name": "request diagnostic accounting uses elapsed unions for nested preparation spans and always ends response preparation",
+          "status": "passed",
+          "durationMs": 0.3048999999999893
+        },
+        {
+          "name": "request diagnostic accounting supports frozen Worker clocks and keeps authentication out of data phases and CAS counts",
+          "status": "passed",
+          "durationMs": 0.2990000000000066
+        },
+        {
+          "name": "request diagnostic accounting never exposes unknown methods, raw paths, queries or error messages",
+          "status": "passed",
+          "durationMs": 0.7179000000000002
+        },
+        {
+          "name": "request diagnostic accounting delivers without a recorder this-binding and registers a handled promise with waitUntil",
+          "status": "passed",
+          "durationMs": 0.6210000000000093
+        },
+        {
+          "name": "request diagnostic accounting ignores synchronous delivery and waitUntil failures",
+          "status": "passed",
+          "durationMs": 0.3534999999999968
+        },
+        {
+          "name": "request diagnostic accounting bounds Worker keepalive for a never-resolving sink and clears completed timers",
+          "status": "passed",
+          "durationMs": 2.3325999999999993
+        },
+        {
+          "name": "request diagnostic accounting ignores Worker keepalive allocation failures without dropping sink error handling",
+          "status": "passed",
+          "durationMs": 0.7349999999999994
+        },
+        {
+          "name": "request diagnostic accounting counts restarted trie attempts, not the terminal conflict",
+          "status": "passed",
+          "durationMs": 11.444900000000004
+        },
+        {
+          "name": "request diagnostic accounting counts restarted snapshot attempts, not the terminal conflict",
+          "status": "passed",
+          "durationMs": 1.2350999999999885
+        },
+        {
+          "name": "request diagnostic accounting ends trie preparation when content addressing fails",
+          "status": "passed",
+          "durationMs": 0.47169999999999845
+        },
+        {
+          "name": "request diagnostic accounting ends snapshot preparation when content addressing fails",
+          "status": "passed",
+          "durationMs": 0.22339999999999804
+        },
+        {
+          "name": "request diagnostic accounting includes trie Studio rewriter retries and preparation",
+          "status": "passed",
+          "durationMs": 1.081799999999987
+        },
+        {
+          "name": "request diagnostic accounting includes snapshot Studio rewriter retries and preparation",
+          "status": "passed",
+          "durationMs": 0.6476000000000113
+        }
+      ]
+    }
+  ]
+}
