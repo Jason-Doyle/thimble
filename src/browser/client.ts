@@ -243,7 +243,7 @@ export class ThimbleClient {
     }
     const pointId = pointReadId(query);
     if (pointId) {
-      const document = await this.get(collection, pointId);
+      const document = await this.readDocument(collection, pointId);
       return projectQueryResult({
         documents: document ? [document as unknown as T] : [],
         plan: "point",
@@ -332,7 +332,7 @@ export class ThimbleClient {
           ? (coveredDocuments as unknown as T[])
           : ((
               await Promise.all(
-                ids.map((id) => this.get(collection, id)),
+                ids.map((id) => this.readDocument(collection, id)),
               )
             ).filter(
               (document): document is JsonDocument =>
@@ -395,6 +395,15 @@ export class ThimbleClient {
     collection: string,
     id: string,
   ): Promise<JsonDocument | null> {
+    const document = await this.readDocument(collection, id);
+    this.requireActive();
+    return document === null ? null : structuredClone(document);
+  }
+
+  private async readDocument(
+    collection: string,
+    id: string,
+  ): Promise<JsonDocument | null> {
     await this.ensureLayoutCurrent(false);
     const generation = this.currentGeneration();
     const bundled = await this.readPointBundleIfCold(
@@ -447,6 +456,14 @@ export class ThimbleClient {
   }
 
   async scan(collection: string): Promise<JsonDocument[]> {
+    const documents = await this.scanDocuments(collection);
+    this.requireActive();
+    return documents.map((document) =>
+      structuredClone(document),
+    );
+  }
+
+  private async scanDocuments(collection: string): Promise<JsonDocument[]> {
     await this.ensureLayoutCurrent(false);
     const generation = this.currentGeneration();
     if (this.layoutFor(collection) === "snapshot") {
@@ -1388,12 +1405,7 @@ export class ThimbleClient {
     }
     const result = await pending;
     this.assertGeneration(generation);
-    return {
-      used: result.used,
-      document: result.document === null
-        ? null
-        : structuredClone(result.document),
-    };
+    return result;
   }
 
   private async readPointBundle(
@@ -1699,7 +1711,12 @@ function projectQueryResult<T extends { id: string }>(
   projectionFields?: string[],
 ): ThimbleQueryResult<T> {
   if (!projectionFields) {
-    return result;
+    return {
+      ...result,
+      documents: result.documents.map((document) =>
+        structuredClone(document),
+      ),
+    };
   }
   return {
     ...result,
