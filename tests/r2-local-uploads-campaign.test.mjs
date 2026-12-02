@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mkdtemp, readFile, rmdir, unlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { Cloud, awaitReadiness, continuationUsage, saveState } from "../benchmarks/r2-local-uploads/cloud.mjs";
+import { Cloud, awaitReadiness, captureCallerLog, continuationUsage, saveState } from "../benchmarks/r2-local-uploads/cloud.mjs";
 import { callersDrained, collectMirrored, pairedRead } from "../benchmarks/r2-local-uploads/control.js";
 import { auditRun } from "../benchmarks/r2-local-uploads/post-run-audit.mjs";
 
@@ -129,6 +129,41 @@ describe("Repaired R2 campaign control", () => {
     expect(callersDrained(logs, regions)).toBe(false);
     logs[2].records[0].pending = {};
     expect(callersDrained(logs, regions)).toBe(false);
+  });
+
+  it("distinguishes an absent setup caller from a running, drained peer without qualifying the full campaign", async () => {
+    const drained = { kind: "caller-drained", pending: { requests: 0, calls: 0, putBytes: 0 } };
+    const cloud = { state: { resources: { resourceGroup: "owned" } }, arm: vi.fn(async (_method, route) => {
+      if (route.includes("owned-northeurope")) throw Object.assign(new Error("resource absent"), { status: 404 });
+      if (route.includes("/logs?")) return { result: { content: JSON.stringify(drained) } };
+      return { result: { properties: { containers: [{ properties: {
+        instanceView: { currentState: { state: "Running" } },
+      } }] } } };
+    }) };
+    const logs = await Promise.all(["eastus", "northeurope"].map((region) =>
+      captureCallerLog(cloud, { region, name: `owned-${region}` }, new Set(["caller-drained"]))));
+    expect(logs[1]).toMatchObject({ region: "northeurope", resourceAbsent: true, records: [] });
+    const present = logs.filter((caller) => caller.resourceAbsent !== true);
+    expect(callersDrained(present, ["eastus"])).toBe(true);
+    expect(callersDrained(logs, ["eastus", "northeurope"])).toBe(false);
+    expect(cloud.arm.mock.calls.filter(([, route]) => route.includes("owned-northeurope"))).toHaveLength(1);
+  });
+
+  it("does not treat missing logs or unsuccessful provider reads as proof of resource absence", async () => {
+    for (const resourceFailure of [false, true]) {
+      const cloud = { state: { resources: { resourceGroup: "owned" } }, arm: vi.fn(async (_method, route) => {
+        if (resourceFailure) throw Object.assign(new Error("provider unavailable"), { status: 503 });
+        if (route.includes("/logs?")) throw Object.assign(new Error("logs unavailable"), { status: 404 });
+        return { result: { properties: { containers: [{ properties: {
+          instanceView: { currentState: { state: "Running" } },
+        } }] } } };
+      }) };
+      const log = await captureCallerLog(cloud, { region: "eastus", name: "owned-eastus" }, new Set());
+      expect(log.resourceAbsent).not.toBe(true);
+      expect(log.error).toBe(resourceFailure ? "provider unavailable" : "logs unavailable");
+      if (!resourceFailure) expect(log.state.state).toBe("Running");
+      expect(callersDrained([log], ["eastus"])).toBe(false);
+    }
   });
 });
 

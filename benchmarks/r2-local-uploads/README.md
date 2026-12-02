@@ -113,7 +113,89 @@ changes. All consumption above is deducted from the controller allocation;
 the original campaign clock starts at `17:51:46.333Z`. The USD 10 planning
 ceiling and four-hour total limit are unchanged. This is a new disposable
 setup within the same bounded campaign, not a resampling of performance
-measurements. It has no performance result yet.
+measurements. Its recorded outcome follows.
+
+### Continuation outcome: collection passed, comparison blocked
+
+The continuation passed the complete live collection shakedown at
+`19:12:45.812Z`: 5201 records per arm, 6144-byte value payloads, real
+pagination, matching journal copies and verified empty shakedown prefixes.
+Its collection journal SHA-256 was
+`0f9487785ebc4dbd0d23b5e858de99a47d9d85a3e9bc6d3d567829a3d435c895`.
+Both production OIDC preflights passed, and 7218 encrypted fixture objects
+were uploaded to each arm.
+
+East US started. Azure rejected North Europe's container creation at
+`19:29:46.508Z` with HTTP 409, `RegistryErrorResponse`. The detailed registry
+cause remains unknown. The retained journal includes East US's initial
+qualification, but three-region caller qualification never completed.
+Australia East was not provisioned. Neither Local Uploads assignment nor
+performance mutation was admitted; both bucket settings remained disabled.
+
+| Repaired campaign performance coverage | Captured / planned |
+| --- | ---: |
+| Measured mutations | 0/4320 |
+| Warm-up mutations | 0/720 |
+| Immediate measured read checks | 0/8640 |
+| Complete measured case/replicate cells | 0/72 |
+
+The [raw capture](results/live-p7-c34f6b7733-raw.json),
+[unchanged-gate analysis](results/live-p7-c34f6b7733-analysis.json) and
+[72-row CSV](results/live-p7-c34f6b7733-analysis-cells.csv) retain this
+outcome. Raw capture SHA-256:
+`6b6b55715b4bc0b43f20035273ea0bad267b50aa78baeab133a6a86044b5e34c`.
+The four canonical control records match both retained arm copies. The
+derived latency plots have no observations; they are not performance evidence.
+Neither this campaign nor the local checks establish a Local Uploads benefit,
+regression or full-matrix correctness result. Do not recommend enabling or
+merging the feature from these results.
+
+### Shutdown, bounds and post-capture correction
+
+East US logged a zero-pending drained marker, but the controller waited for
+the other attempted caller and did not release its relay. The 12-minute
+drain grace expired; cleanup then deleted the callers. No final
+`caller-stopped` budget was captured. A resource GET and a log GET returning
+404 were indistinguishable in the frozen capture path, so the exact missing
+resource/log condition cannot be reconstructed. This shutdown remains a
+failed qualification gate.
+
+The following conservative bounds charge every regional caller its entire
+allocation, plus final controller/cleanup snapshots and the preceding
+unmeasured setup. The snapshots alone are not complete actual usage.
+
+| Quantity | Known snapshots | Conservative upper bound | Approved cap |
+| --- | ---: | ---: | ---: |
+| Worker requests | 1709 | 42209 | 50000 |
+| Measured/warm-up mutations | 0 | 5040 | 6000 |
+| Native ObjectStore calls | 70269 | 430269 | 600000 |
+| Offered put bytes, including overwrites | 112038574 | 1722651310 | 3221225472 |
+
+Controller-verified cleanup completed after 112.478417 campaign minutes,
+within the 240-minute total limit. The USD 7.79528 prospective calculation
+is a planning estimate, not an actual bill or spending cap. The
+[continuation safety audit](results/repaired-live-continuation-safety-2026-12-02.json)
+and [final independent audit](results/repaired-live-final-safety-2026-12-02.json)
+verify all planned resource names absent and synthetic credentials scrubbed.
+The frozen three-caller cleanup metadata gate remains false because the
+full trial never provisioned three callers; it does not mean resources remain.
+
+The separately labelled
+[post-capture regression check](results/repaired-post-capture-tests-2026-12-02.json)
+records 50 passing tests across the three benchmark suites. The controller
+now distinguishes a confirmed resource GET 404 from unavailable logs or
+provider errors, preserves their provenance, and can release a drained
+relay when every other attempted container is confirmed absent. Missing logs
+never establish resource absence, and full three-caller qualification remains
+mandatory. This correction was not deployed in the captured campaign and
+has no new live qualification claim.
+
+The unchanged continuation guard rejects the actual retained capture. No
+further cloud attempt was made, and no performance measurements were
+resampled. A future campaign requires separate approval, a regional image
+availability plan and complete live caller/shutdown qualification before
+any performance comparison. Production source, defaults, deployment
+templates, dependencies and CI remain unchanged.
 
 ## First live outcome, 2 December 2026
 

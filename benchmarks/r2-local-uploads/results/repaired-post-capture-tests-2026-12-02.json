@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "kind": "post-capture-controller-regression-check",
+  "checkedAt": "2026-12-02T19:55:13.199Z",
+  "runId": "p7-c34f6b7733",
+  "liveCaptureChanged": false,
+  "deployedInCapturedCampaign": false,
+  "sourceHashPolicy": "UTF-8 CRLF normalised to LF",
+  "node": "v22.22.2",
+  "command": "npx vitest run tests\\r2-local-uploads-harness.test.ts tests\\r2-local-uploads-campaign.test.mjs tests\\r2-local-uploads-analysis.test.ts",
+  "tests": {
+    "files": 3,
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "pending": 0
+  },
+  "regressions": [
+    {
+      "name": "Repaired R2 campaign control distinguishes an absent setup caller from a running, drained peer without qualifying the full campaign",
+      "status": "passed"
+    },
+    {
+      "name": "Repaired R2 campaign control does not treat missing logs or unsuccessful provider reads as proof of resource absence",
+      "status": "passed"
+    }
+  ],
+  "frozenAnalysisInputsUnchanged": true,
+  "furtherContinuationRejected": true,
+  "continuationRejection": "Performance, orphaned or unexpected evidence forbids a setup continuation",
+  "rawSha256": "6b6b55715b4bc0b43f20035273ea0bad267b50aa78baeab133a6a86044b5e34c",
+  "source": [
+    {
+      "path": "benchmarks/r2-local-uploads/cloud.mjs",
+      "sha256": "eefb4cd815d5cefaa328688106b8331362370c3114878e6fe65bbc296a2fb2ea"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/live.mjs",
+      "sha256": "436ff3002afa6658f35c68273b94fd8a7778f33530156eae4407b0897e5d3870"
+    },
+    {
+      "path": "tests/r2-local-uploads-harness.test.ts",
+      "sha256": "a14a49446ff1fad849dc7669d4b2797c070fe3f40851f1e142bf67a6bdc16544"
+    },
+    {
+      "path": "tests/r2-local-uploads-campaign.test.mjs",
+      "sha256": "9f2901eaddc7dceb265c08bc19b735a40a3d99a9adb387a2e8d823c8bab63d23"
+    },
+    {
+      "path": "tests/r2-local-uploads-analysis.test.ts",
+      "sha256": "6f74c669f83d0bb0a4d2bf1719414bf53ad77653cbc71492541b0cd14e013ac7"
+    }
+  ]
+}

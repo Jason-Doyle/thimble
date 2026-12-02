@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { importPKCS8, SignJWT } from "jose";
-import { Cloud, awaitReadiness, delay, existingWorkersPlan, prepare, root, run, saveState, sha, wrangler } from "./cloud.mjs";
+import { Cloud, awaitReadiness, captureCallerLog, delay, existingWorkersPlan, prepare, root, run, saveState, sha, wrangler } from "./cloud.mjs";
 
 const here = path.join(root, "benchmarks", "r2-local-uploads");
 const regions = ["eastus", "northeurope", "australiaeast"];
@@ -428,27 +428,7 @@ async function execute(state, cleanupOnly = false) {
     const output = [];
     for (const caller of state.resources.callers) {
       if (!state.created.callers.includes(caller.name)) continue;
-      const suffix = `/resourceGroups/${state.resources.resourceGroup}/providers/Microsoft.ContainerInstance/containerGroups/${caller.name}`;
-      try {
-        const group = await cloud.arm("GET", `${suffix}?api-version=2023-05-01`);
-        const logs = await cloud.arm("GET", `${suffix}/containers/runner/logs?api-version=2023-05-01&tail=4000&timestamps=false`);
-        const records = (logs.result.content ?? "").split(/\r?\n/).flatMap((line) => {
-          try {
-            const record = JSON.parse(line);
-            return allowedKinds.has(record.kind) ? [record] : [];
-          } catch { return []; }
-        });
-        const current = group.result.properties.containers[0]?.properties.instanceView?.currentState;
-        output.push({
-          region: caller.region, records,
-          state: current ? {
-            state: current.state, exitCode: current.exitCode ?? null,
-            startTime: current.startTime ?? null, finishTime: current.finishTime ?? null,
-          } : null,
-        });
-      } catch (error) {
-        if (error.status !== 404) output.push({ region: caller.region, error: error.message });
-      }
+      output.push(await captureCallerLog(cloud, caller, allowedKinds));
     }
     state.callerLogs = output;
     await saveState(state);
@@ -800,18 +780,23 @@ async function execute(state, cleanupOnly = false) {
     catch (error) { await event("stop-command-warning", { error: error.message }); }
     do {
       const logs = await captureLogs();
-      const drained = callersDrained(logs, state.resources.callers
-        .filter((caller) => state.created.callers.includes(caller.name)).map((caller) => caller.region));
+      const absentRegions = logs.filter((caller) => caller.resourceAbsent === true).map((caller) => caller.region);
+      const present = logs.filter((caller) => caller.resourceAbsent !== true);
+      const drained = callersDrained(present, state.resources.callers
+        .filter((caller) => state.created.callers.includes(caller.name) && !absentRegions.includes(caller.region))
+        .map((caller) => caller.region));
       if (drained && !state.shutdown.relayReleased) {
-        await event("all-callers-drained", { regions: logs.map((caller) => caller.region) });
+        await event("all-callers-drained", { regions: present.map((caller) => caller.region), absentRegions });
         await command({ kind: "release-relay", runId: state.runId }, { cleanup: true });
         state.shutdown.relayReleased = true;
-        await event("relay-released", { allCallersDrained: true });
+        await event("relay-released", { allCallersDrained: true, absentRegions });
       }
-      if (logs.length === state.created.callers.length && logs.every((caller) => caller.state?.state === "Terminated")) {
+      if (logs.length === state.created.callers.length &&
+          logs.every((caller) => caller.resourceAbsent === true || caller.state?.state === "Terminated")) {
         state.shutdown.complete = true;
         await event("callers-terminated", {
-          callers: logs.map((caller) => ({ region: caller.region, exitCode: caller.state.exitCode })),
+          callers: present.map((caller) => ({ region: caller.region, exitCode: caller.state.exitCode })),
+          absentRegions,
           relayReleasedAfterDrain: state.shutdown.relayReleased,
         });
         return;

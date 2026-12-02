@@ -112,6 +112,35 @@ export class Cloud {
   }
 }
 
+export async function captureCallerLog(cloud, caller, allowedKinds) {
+  const suffix = `/resourceGroups/${cloud.state.resources.resourceGroup}/providers/Microsoft.ContainerInstance/containerGroups/${caller.name}`;
+  let group;
+  try { group = await cloud.arm("GET", `${suffix}?api-version=2023-05-01`); }
+  catch (error) {
+    return error.status === 404
+      ? { region: caller.region, records: [], resourceAbsent: true, checkedAt: new Date().toISOString() }
+      : { region: caller.region, records: [], error: error.message };
+  }
+  const current = group.result?.properties?.containers?.[0]?.properties?.instanceView?.currentState;
+  const result = {
+    region: caller.region, records: [],
+    state: current ? {
+      state: current.state, exitCode: current.exitCode ?? null,
+      startTime: current.startTime ?? null, finishTime: current.finishTime ?? null,
+    } : null,
+  };
+  try {
+    const logs = await cloud.arm("GET", `${suffix}/containers/runner/logs?api-version=2023-05-01&tail=4000&timestamps=false`);
+    result.records = (logs.result.content ?? "").split(/\r?\n/).flatMap((line) => {
+      try {
+        const record = JSON.parse(line);
+        return allowedKinds.has(record.kind) ? [record] : [];
+      } catch { return []; }
+    });
+  } catch (error) { result.error = error.message; }
+  return result;
+}
+
 export async function existingWorkersPlan(cloud) {
   const subscriptions = await cloud.cf("GET", "/subscriptions");
   const paid = subscriptions.some((subscription) =>
