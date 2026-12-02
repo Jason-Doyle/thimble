@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 2,
+  "campaignVersion": 2,
+  "kind": "r2-local-uploads-live-raw",
+  "runId": "p7-0327f92395",
+  "executionManifestSha256": "9554f90000c7b255739cffb352423e041aeddae51eda885d390b149baab12475",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "sourceCommit": "dd3c9f9886c8da5b6e1f5c92fd29caf40da0519b",
+  "startedAt": "2026-12-02T17:51:46.333Z",
+  "capturedAt": "2026-12-02T18:11:40.007Z",
+  "campaignStartedAt": "2026-12-02T17:51:46.333Z",
+  "carryoverUsed": null,
+  "priorAttempts": [],
+  "bundles": {
+    "worker": {
+      "sha256": "8070a3dea00c3b37f4ed938e1e5e4084be8595424610bd66aa93ab2f4d41d128",
+      "bytes": 323608
+    },
+    "caller": {
+      "sha256": "9920df53c32ca591fe292363c22b2c8e202c89a640e6db8a9497fbbb920bd8bc",
+      "bytes": 118948
+    },
+    "generate": {
+      "sha256": "8e988748207f692267a0feabab097bd050fdc23a3830fe3379ec6bb18862bedf",
+      "bytes": 99904
+    },
+    "budget": {
+      "sha256": "24739e7a2f73a6bd6848909d08efd84d5a572c3a77c6ea8dfb267460d4c4cf87",
+      "bytes": 6994
+    },
+    "control": {
+      "sha256": "e23ba954300b8c47c92f353ce811be43ab1c1b3ba03dd3ffb3eb1b8ab96f8790",
+      "bytes": 5046
+    }
+  },
+  "fixtureManifest": {
+    "sha256": "c79004144d9114c22c909ce6fdab5032c79832fb49bab5bf32858dde02436bfd",
+    "objectCountPerArm": 7218,
+    "encodedBytesPerArm": 8668323
+  },
+  "events": [
+    {
+      "at": "2026-12-02T17:51:47.676Z",
+      "phase": "resource-absence-verified",
+      "buckets": 2,
+      "workers": 2,
+      "resourceGroups": 1
+    },
+    {
+      "at": "2026-12-02T17:51:49.215Z",
+      "phase": "bucket-created",
+      "arm": "A",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T17:51:50.318Z",
+      "phase": "fixture-upload-mode",
+      "arm": "A",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T17:51:52.066Z",
+      "phase": "bucket-created",
+      "arm": "B",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T17:51:52.763Z",
+      "phase": "fixture-upload-mode",
+      "arm": "B",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T17:51:57.763Z",
+      "phase": "worker-deployed",
+      "arm": "A",
+      "compatibilityDate": "2026-09-01",
+      "compatibilityFlags": [
+        "global_fetch_strictly_public"
+      ],
+      "normalisedConfigSha256": "eaa3fbebc84c87b5b48877f4ff0f42e5b3e5f2991f3d04c3f6bdccafe5840eb4",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "ee559ffd-4735-4dfa-bbde-9c0e2a153068",
+          "createdAt": "2026-12-02T17:51:56.512121Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "64f2ad4e-b372-4734-8b09-91a54fb0f93b",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "0c69f2b61a933a2f032f1f3e390f321aeb3f514591994d9e0d3b3cac6ff54fc2",
+      "secretsUploadedAtomicallyWithVersion": true
+    },
+    {
+      "at": "2026-12-02T17:51:57.908Z",
+      "phase": "worker-readiness-pending",
+      "arm": "A",
+      "attempt": 1,
+      "error": "Worker A returned a non-JSON response (HTTP 404)"
+    },
+    {
+      "at": "2026-12-02T17:52:01.387Z",
+      "phase": "worker-responsive",
+      "arm": "A",
+      "attempts": 2,
+      "unauthorisedControlsVerified": 4
+    },
+    {
+      "at": "2026-12-02T17:52:06.957Z",
+      "phase": "worker-deployed",
+      "arm": "B",
+      "compatibilityDate": "2026-09-01",
+      "compatibilityFlags": [
+        "global_fetch_strictly_public"
+      ],
+      "normalisedConfigSha256": "eaa3fbebc84c87b5b48877f4ff0f42e5b3e5f2991f3d04c3f6bdccafe5840eb4",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "419ff703-18e5-401b-9413-ce38d8babf53",
+          "createdAt": "2026-12-02T17:52:05.267432Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "d77b72da-cdfe-46c0-abfd-5644e7308bcd",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "c31f0f53a298742e68978987a6d9d723a288ae8d63ace6f65e2235c1dab30bfe",
+      "secretsUploadedAtomicallyWithVersion": true
+    },
+    {
+      "at": "2026-12-02T17:52:07.306Z",
+      "phase": "worker-responsive",
+      "arm": "B",
+      "attempts": 1,
+      "unauthorisedControlsVerified": 4
+    },
+    {
+      "at": "2026-12-02T17:52:07.327Z",
+      "phase": "collection-shakedown-started",
+      "recordsPerArm": 5201,
+      "performanceMutations": 0
+    },
+    {
+      "at": "2026-12-02T18:11:13.641Z",
+      "phase": "worker-request-failed",
+      "arm": "B",
+      "route": "/p7/shakedown",
+      "method": "POST",
+      "status": 500,
+      "classification": "storage",
+      "storageFailure": {
+        "operation": "put",
+        "name": "Error",
+        "code": 10001
+      },
+      "metrics": {
+        "calls": 27,
+        "gets": 0,
+        "puts": 27,
+        "deletes": 0,
+        "lists": 0,
+        "readBytes": 0,
+        "offeredPutBytes": 167130,
+        "conditionalRejections": 0,
+        "errors": 1
+      },
+      "maximumCalls": 32
+    },
+    {
+      "at": "2026-12-02T18:11:15.430Z",
+      "phase": "execution-failed",
+      "name": "Error",
+      "message": "Worker B /p7/shakedown failed (HTTP 500)"
+    },
+    {
+      "at": "2026-12-02T18:11:15.434Z",
+      "phase": "cleanup-started"
+    },
+    {
+      "at": "2026-12-02T18:11:24.597Z",
+      "phase": "bucket-emptied",
+      "arm": "A"
+    },
+    {
+      "at": "2026-12-02T18:11:35.651Z",
+      "phase": "bucket-emptied",
+      "arm": "B"
+    },
+    {
+      "at": "2026-12-02T18:11:39.958Z",
+      "phase": "cleanup-completed",
+      "complete": true,
+      "errors": []
+    }
+  ],
+  "controllerBudget": {
+    "requests": 163,
+    "mutations": 0,
+    "calls": 4859,
+    "putBytes": 30074990
+  },
+  "cleanupBudget": {
+    "requests": 14,
+    "mutations": 0,
+    "calls": 4872,
+    "putBytes": 0
+  },
+  "callerLogs": [],
+  "controllerPending": {
+    "requests": 0,
+    "calls": 0,
+    "putBytes": 0
+  },
+  "cleanupPending": {
+    "requests": 0,
+    "calls": 0,
+    "putBytes": 0
+  },
+  "controlTraffic": {
+    "A": {
+      "POST /p7/shakedown": 76,
+      "GET /p7/results": 1
+    },
+    "B": {
+      "POST /p7/shakedown": 76,
+      "GET /p7/results": 1
+    }
+  },
+  "shutdown": null,
+  "mirroredOutcomes": {
+    "A": {
+      "file": "live-p7-0327f92395-outcomes-A.jsonl.gz",
+      "records": 0,
+      "uncompressedBytes": 1,
+      "uncompressedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "gzipBytes": 21,
+      "gzipSha256": "79b5adffe03ca5fa42190139e50336910f67c5316bc38db69473e728b3b4696f"
+    },
+    "B": {
+      "file": "live-p7-0327f92395-outcomes-B.jsonl.gz",
+      "records": 0,
+      "uncompressedBytes": 1,
+      "uncompressedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "gzipBytes": 21,
+      "gzipSha256": "79b5adffe03ca5fa42190139e50336910f67c5316bc38db69473e728b3b4696f"
+    }
+  },
+  "lastCollection": {
+    "observed": 0,
+    "unmatched": []
+  },
+  "outcomesArtifact": {
+    "file": "live-p7-0327f92395-outcomes.jsonl.gz",
+    "records": 0,
+    "uncompressedBytes": 1,
+    "uncompressedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "gzipBytes": 21,
+    "gzipSha256": "79b5adffe03ca5fa42190139e50336910f67c5316bc38db69473e728b3b4696f"
+  },
+  "error": {
+    "name": "Error",
+    "message": "Worker B /p7/shakedown failed (HTTP 500)"
+  },
+  "cleanup": {
+    "completedAt": "2026-12-02T18:11:39.958Z",
+    "complete": true,
+    "removal": {
+      "callers": [],
+      "workers": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "buckets": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "resourceGroup": null,
+      "credentialsRemoved": true
+    },
+    "errors": []
+  }
+}

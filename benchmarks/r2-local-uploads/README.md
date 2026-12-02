@@ -80,6 +80,41 @@ Analyse a completed v2 capture without modifying the v1 analyser:
 npx tsx benchmarks\r2-local-uploads\analyse-v2.ts --raw RAW_JSON --output benchmarks\r2-local-uploads\results\NEW_ANALYSIS.json
 ```
 
+## Repaired cloud setup evidence, 2 December 2026
+
+The first repaired setup, `p7-0327f92395`, stopped during shakedown seeding,
+before any cloud caller or performance mutation. Both buckets still had
+Local Uploads disabled. Worker B returned a classified native R2 `put` error,
+code `10001`, at `18:11:13.641Z`. Cloudflare's
+[error reference](https://developers.cloudflare.com/r2/api/error-codes/)
+identifies this as `InternalError` and recommends retrying the request.
+The underlying provider cause remains unknown. The feature's effect was
+not tested.
+
+The [frozen manifest](results/live-p7-0327f92395-manifest.json),
+[raw capture](results/live-p7-0327f92395-raw.json) and
+[unchanged-gate analysis](results/live-p7-0327f92395-analysis.json) preserve
+the failed setup. The
+[independent safety audit](results/repaired-live-safety-2026-12-02.json)
+verified all planned resource names absent and synthetic credentials scrubbed.
+No Azure caller or resource group was created.
+
+| Retained setup consumption, including cleanup | Recorded total |
+| --- | ---: |
+| Worker requests | 177 |
+| Performance and warm-up mutations | 0 |
+| Native ObjectStore calls | 9731 |
+| Offered put bytes | 30074990 |
+
+The [prospective continuation manifest](results/live-p7-c34f6b7733-manifest.json)
+uses the same protocol and the same five executable bundle hashes. The
+existing zero-mutation setup-continuation guard admitted it without source
+changes. All consumption above is deducted from the controller allocation;
+the original campaign clock starts at `17:51:46.333Z`. The USD 10 planning
+ceiling and four-hour total limit are unchanged. This is a new disposable
+setup within the same bounded campaign, not a resampling of performance
+measurements. It has no performance result yet.
+
 ## First live outcome, 2 December 2026
 
 The [frozen manifest](results/live-p7-cc7bf2fe2b-manifest.json) identifies the

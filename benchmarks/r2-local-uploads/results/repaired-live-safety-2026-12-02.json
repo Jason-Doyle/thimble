@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "kind": "independent-post-live-safety-audit",
+  "checkedAt": "2026-12-02T18:13:17.654Z",
+  "runId": "p7-0327f92395",
+  "exactOwnedResourceAllowlistOnly": true,
+  "readOnlyProviderVerification": true,
+  "resources": [
+    {
+      "kind": "bucket",
+      "arm": "A",
+      "absent": true
+    },
+    {
+      "kind": "worker",
+      "arm": "A",
+      "absent": true
+    },
+    {
+      "kind": "bucket",
+      "arm": "B",
+      "absent": true
+    },
+    {
+      "kind": "worker",
+      "arm": "B",
+      "absent": true
+    },
+    {
+      "kind": "caller",
+      "region": "eastus",
+      "absent": true
+    },
+    {
+      "kind": "caller",
+      "region": "northeurope",
+      "absent": true
+    },
+    {
+      "kind": "caller",
+      "region": "australiaeast",
+      "absent": true
+    },
+    {
+      "kind": "resource-group",
+      "absent": true
+    }
+  ],
+  "syntheticCredentialsScrubbed": true,
+  "privateSecretUploadFilesAbsent": true,
+  "publicEvidenceScan": {
+    "files": 82,
+    "compressedFiles": 16,
+    "secretFingerprintMatches": 0,
+    "providerIdentifierMatches": 0,
+    "jwtLikeValues": 0,
+    "privateKeyBlocks": 0
+  },
+  "noAccountUpgradeOrProductionChangePerformed": true,
+  "passed": true
+}
