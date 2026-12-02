@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { importPKCS8, SignJWT } from "jose";
-import { Cloud, delay, existingWorkersPlan, prepare, root, run, saveState, sha, wrangler } from "./cloud.mjs";
+import { Cloud, awaitReadiness, delay, existingWorkersPlan, prepare, root, run, saveState, sha, wrangler } from "./cloud.mjs";
 
 const here = path.join(root, "benchmarks", "r2-local-uploads");
 const regions = ["eastus", "northeurope", "australiaeast"];
@@ -300,9 +300,17 @@ async function execute(state, cleanupOnly = false) {
       }
       let result;
       try { result = text ? JSON.parse(text) : null; }
-      catch { throw new Error(`Worker ${arm.arm} returned a non-JSON response (${failureDetail})`); }
+      catch {
+        const error = new Error(`Worker ${arm.arm} returned a non-JSON response (${failureDetail})`);
+        error.status = response.status;
+        throw error;
+      }
       if (options.unauthorised && response.status === 401) metrics = emptyMetrics();
-      if (response.status !== (options.status ?? 200)) throw new Error(`Worker ${arm.arm} ${route.split("?")[0]} failed (${failureDetail})`);
+      if (response.status !== (options.status ?? 200)) {
+        const error = new Error(`Worker ${arm.arm} ${route.split("?")[0]} failed (${failureDetail})`);
+        error.status = response.status;
+        throw error;
+      }
       return result;
     } finally {
       try { release(metrics ?? undefined); }
@@ -475,23 +483,14 @@ async function execute(state, cleanupOnly = false) {
         })),
         deployOutputSha256: sha(deployOutput), secretsUploadedAtomicallyWithVersion: true,
       });
-      const readyBy = Date.now() + 2 * 60_000;
-      let health;
-      for (let attempt = 1; ; attempt += 1) {
-        try {
-          health = await worker(arm, "/p7/health", undefined, { maximumCalls: 0, putBytes: 0 });
-          await event("worker-responsive", { arm: arm.arm, attempts: attempt });
-          break;
-        } catch (error) {
-          await event("worker-readiness-pending", { arm: arm.arm, attempt, error: error.message });
-          if (Date.now() >= readyBy) throw error;
-          await delay(3_000);
+      const attempts = await awaitReadiness(async () => {
+        const health = await worker(arm, "/p7/health", undefined, { maximumCalls: 0, putBytes: 0 });
+        if (health.runId !== state.runId) throw new Error("Unexpected deployed Worker identity");
+        for (const route of ["/p7/fixtures", "/p7/verify", "/p7/result", "/p7/cleanup"]) {
+          await worker(arm, route, {}, { unauthorised: true, status: 401, maximumCalls: 0, putBytes: 0 });
         }
-      }
-      if (health.runId !== state.runId) throw new Error("Unexpected deployed Worker identity");
-      for (const route of ["/p7/fixtures", "/p7/verify", "/p7/result", "/p7/cleanup"]) {
-        await worker(arm, route, {}, { unauthorised: true, status: 401 });
-      }
+      }, (attempt, error) => event("worker-readiness-pending", { arm: arm.arm, attempt, error: error.message }));
+      await event("worker-responsive", { arm: arm.arm, attempts, unauthorisedControlsVerified: 4 });
     }
     state.dataUploadStarted = true;
     await saveState(state);

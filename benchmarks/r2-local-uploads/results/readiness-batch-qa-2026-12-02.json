@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "kind": "non-mutating-readiness-batch-qualification",
+  "recordedAt": "2026-12-02T07:09:16.972Z",
+  "protocolSha256": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9",
+  "qualification": {
+    "passed": 77,
+    "failed": 0,
+    "pending": 0,
+    "suites": [
+      {
+        "file": "authority-diagnostics.test.ts",
+        "status": "passed",
+        "assertions": 16
+      },
+      {
+        "file": "cloudflare-worker.test.ts",
+        "status": "passed",
+        "assertions": 8
+      },
+      {
+        "file": "parallel-write-pipeline.test.ts",
+        "status": "passed",
+        "assertions": 3
+      },
+      {
+        "file": "r2-local-uploads-analysis.test.ts",
+        "status": "passed",
+        "assertions": 7
+      },
+      {
+        "file": "r2-local-uploads-campaign.test.mjs",
+        "status": "passed",
+        "assertions": 11
+      },
+      {
+        "file": "r2-local-uploads-harness.test.ts",
+        "status": "passed",
+        "assertions": 15
+      },
+      {
+        "file": "r2-object-store.test.ts",
+        "status": "passed",
+        "assertions": 1
+      },
+      {
+        "file": "request-diagnostics.test.ts",
+        "status": "passed",
+        "assertions": 16
+      }
+    ],
+    "rawLocalReporterSha256": "4257d782a926dafedf87fe531244aebcd944d2a3c933536321695fbe89661672"
+  },
+  "sourceHashPolicy": "UTF-8 CRLF normalised to LF",
+  "sourceFiles": [
+    {
+      "file": "benchmarks/r2-local-uploads/cloud.mjs",
+      "sha256": "68b93674908b3dd820ce5f038b579f74f9f588a3452392896aad4dac89202148"
+    },
+    {
+      "file": "benchmarks/r2-local-uploads/live.mjs",
+      "sha256": "7a34792b4e25c88d9378a742223f6b0e6a183625654305a9c1a4bc4c0511ff20"
+    },
+    {
+      "file": "tests/r2-local-uploads-campaign.test.mjs",
+      "sha256": "6700c9c15f1c4915e6799a3b2d47fecbc7b0d38e0fbe7a4b3339d1f6aef519e1"
+    }
+  ],
+  "checks": [
+    "entire health and four unauthorised controls required before responsive admission",
+    "retry only HTTP 404/503 within two minutes",
+    "do not retry identity, authorisation or budget errors",
+    "zero native-operation and byte reservations for non-mutating readiness checks",
+    "real zero-sample capture produces an unqualified analysis without latency plots"
+  ],
+  "priorSetup": {
+    "runId": "p7-6bdc0087d1",
+    "rawFile": "live-p7-6bdc0087d1-raw.json",
+    "rawSha256": "c5c775c71d8e0990bed6cc881f7892cda78598ee4db9be28f0c3cbf2774e1f9f",
+    "cleanupComplete": true,
+    "error": {
+      "name": "Error",
+      "message": "Worker A returned a non-JSON response (HTTP 404)"
+    },
+    "samples": 0,
+    "analysisQualified": false
+  },
+  "continuation": {
+    "runId": "p7-cc7bf2fe2b",
+    "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+    "cumulativeConsumed": {
+      "requests": 543,
+      "mutations": 0,
+      "calls": 29560,
+      "putBytes": 30037676
+    },
+    "remainingControllerAllocation": {
+      "requests": 1957,
+      "mutations": 0,
+      "calls": 30440,
+      "putBytes": 506833236
+    },
+    "workerSha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+    "callerSha256": "ee1fa85bb868af8d3545239d37e76a90b3399decba4a051bdd01c072a22fcb1a"
+  },
+  "limitations": [
+    "Provider HTTP 404 root cause unconfirmed",
+    "Setup checks do not qualify Local Uploads performance or consistency",
+    "No performance sample or failed measurement may be replaced"
+  ]
+}

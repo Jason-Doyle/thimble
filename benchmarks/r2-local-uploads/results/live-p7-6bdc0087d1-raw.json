@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-live-raw",
+  "runId": "p7-6bdc0087d1",
+  "executionManifestSha256": "7b9e0132709618590fd5cdfa5c5f3643cc6d3a35c9d353a8bd1cf8a202ff597d",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "sourceCommit": "ec9c25802016d774c94aeb05aa1df7b54f3b4de4",
+  "startedAt": "2026-12-02T07:02:33.213Z",
+  "capturedAt": "2026-12-02T07:02:51.117Z",
+  "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+  "carryoverUsed": {
+    "requests": 539,
+    "mutations": 0,
+    "calls": 29528,
+    "putBytes": 25843372
+  },
+  "priorAttempts": [
+    {
+      "runId": "p7-2d447759f7",
+      "manifestSha256": "57b1877bd5e2d0ea98a5f0700198999fa4995b938ee3cd053fb4d5b10d3b7f05",
+      "rawSha256": "aa13b9e053ac97dc35fa03b82c856afe4b43259005ac209de44d9569572df20c",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-8072f5cc96",
+      "manifestSha256": "27fbac7bae14278e8e16d732cb43479ab4f6bd67efa538e37086d45887add585",
+      "rawSha256": "f271512b4a7bf1473e5a9a3e377350de54b7753c3e87c0dcf0166b6e55b1397a",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-05e81877a1",
+      "manifestSha256": "2c32f4bbb6594fdc5e3ec9101ae82d334676cb6b0733ff5231defbb3efb24723",
+      "rawSha256": "7503553ce074f7eb07325b7ffad28b79a3af30ab9fc09a7d6e872a1f862d3a17",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-0e017d1e18",
+      "manifestSha256": "9163640b55629868daf0b608a93e5e509b5cc13d4a03539b1e4c1e605d250440",
+      "rawSha256": "e0965544a7ed330d237aeed03fcbbff3f49ca93853e9b84c277aba1c993d66dc",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    }
+  ],
+  "bundles": {
+    "worker": {
+      "sha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+      "bytes": 320631
+    },
+    "caller": {
+      "sha256": "ee1fa85bb868af8d3545239d37e76a90b3399decba4a051bdd01c072a22fcb1a",
+      "bytes": 115568
+    },
+    "generate": {
+      "sha256": "8e988748207f692267a0feabab097bd050fdc23a3830fe3379ec6bb18862bedf",
+      "bytes": 99904
+    },
+    "budget": {
+      "sha256": "c6083626adff175995cbfd38f1986451cacc9775600b471afdda12564259d607",
+      "bytes": 6562
+    }
+  },
+  "fixtureManifest": {
+    "sha256": "359abe554894ebcec4a4cf96c179df79f6198a4301a5fb91837033ad849aff6a",
+    "objectCountPerArm": 7218,
+    "encodedBytesPerArm": 8668350
+  },
+  "events": [
+    {
+      "at": "2026-12-02T07:02:34.597Z",
+      "phase": "resource-absence-verified",
+      "buckets": 2,
+      "workers": 2,
+      "resourceGroups": 1
+    },
+    {
+      "at": "2026-12-02T07:02:36.287Z",
+      "phase": "bucket-created",
+      "arm": "A",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T07:02:36.943Z",
+      "phase": "fixture-upload-mode",
+      "arm": "A",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T07:02:38.273Z",
+      "phase": "bucket-created",
+      "arm": "B",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T07:02:39.229Z",
+      "phase": "fixture-upload-mode",
+      "arm": "B",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T07:02:43.378Z",
+      "phase": "worker-deployed",
+      "arm": "A",
+      "compatibilityDate": "2026-09-01",
+      "compatibilityFlags": [
+        "global_fetch_strictly_public"
+      ],
+      "normalisedConfigSha256": "1a567cbf4aec17a3eed333bd82498bbef6fcb22686e354cfe1587bfb001022b5",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "482ab58a-263b-4461-ae96-e7f03b093f9e",
+          "createdAt": "2026-12-02T07:02:42.38039Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "6b2db12d-0fda-4ab6-978c-ee494588b5ba",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "31a8b7e2b403af2f4e5c4ab5cdf510ba49d912da45f96513c14525362f4040ad",
+      "secretsUploadedAtomicallyWithVersion": true
+    },
+    {
+      "at": "2026-12-02T07:02:43.537Z",
+      "phase": "worker-readiness-pending",
+      "arm": "A",
+      "attempt": 1,
+      "error": "Worker A returned a non-JSON response (HTTP 404)"
+    },
+    {
+      "at": "2026-12-02T07:02:46.638Z",
+      "phase": "worker-responsive",
+      "arm": "A",
+      "attempts": 2
+    },
+    {
+      "at": "2026-12-02T07:02:46.728Z",
+      "phase": "execution-failed",
+      "name": "Error",
+      "message": "Worker A returned a non-JSON response (HTTP 404)"
+    },
+    {
+      "at": "2026-12-02T07:02:46.732Z",
+      "phase": "cleanup-started"
+    },
+    {
+      "at": "2026-12-02T07:02:47.039Z",
+      "phase": "bucket-emptied",
+      "arm": "A"
+    },
+    {
+      "at": "2026-12-02T07:02:47.406Z",
+      "phase": "bucket-emptied",
+      "arm": "B"
+    },
+    {
+      "at": "2026-12-02T07:02:51.102Z",
+      "phase": "cleanup-completed",
+      "complete": true,
+      "errors": []
+    }
+  ],
+  "controllerBudget": {
+    "requests": 4,
+    "mutations": 0,
+    "calls": 32,
+    "putBytes": 4194304
+  },
+  "cleanupBudget": {
+    "requests": 0,
+    "mutations": 0,
+    "calls": 0,
+    "putBytes": 0
+  },
+  "callerLogs": [],
+  "outcomesArtifact": {
+    "file": "live-p7-6bdc0087d1-outcomes.jsonl.gz",
+    "records": 0,
+    "uncompressedBytes": 1,
+    "uncompressedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "gzipBytes": 21,
+    "gzipSha256": "79b5adffe03ca5fa42190139e50336910f67c5316bc38db69473e728b3b4696f"
+  },
+  "error": {
+    "name": "Error",
+    "message": "Worker A returned a non-JSON response (HTTP 404)"
+  },
+  "cleanup": {
+    "completedAt": "2026-12-02T07:02:51.102Z",
+    "complete": true,
+    "removal": {
+      "callers": [],
+      "workers": [
+        {
+          "arm": "A",
+          "absent": true
+        }
+      ],
+      "buckets": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "resourceGroup": null,
+      "credentialsRemoved": true
+    },
+    "errors": []
+  }
+}

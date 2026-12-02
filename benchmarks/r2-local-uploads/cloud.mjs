@@ -175,6 +175,19 @@ export function continuationUsage(previous, records) {
   return used;
 }
 
+export async function awaitReadiness(check, pending) {
+  const readyBy = Date.now() + 2 * 60_000;
+  for (let attempt = 1; ; attempt += 1) {
+    try { await check(); return attempt; }
+    catch (error) {
+      if (![404, 503].includes(error.status)) throw error;
+      await pending(attempt, error);
+      if (Date.now() >= readyBy) throw error;
+      await delay(3_000);
+    }
+  }
+}
+
 export async function prepare(directory) {
   if (process.env.P7_LIVE_APPROVAL !== "disposable-resources-usd10") {
     throw new Error("Explicit disposable-resource approval and the USD 10 planning ceiling are required");

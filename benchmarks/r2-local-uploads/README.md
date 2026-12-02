@@ -280,6 +280,17 @@ The [continuation qualification](results/campaign-continuation-qa-2026-12-02.jso
 retains the focused rejection cases, cumulative consumed allocations and local
 regression run. These setup checks do not qualify provider performance.
 
+A fifth setup passed authenticated health but received a non-JSON HTTP 404
+during an unauthorised negative-control request. No fixtures or callers were
+provisioned, and cleanup was complete. The [capture and zero-sample analysis](results/live-p7-6bdc0087d1-analysis.json)
+remain unqualified. The controller now requires the whole non-mutating
+health/negative-control batch to pass before declaring a Worker responsive.
+Only HTTP 404/503 route failures are retried, within two minutes. Identity,
+authorisation and budget failures stop immediately. This bounded setup
+readiness check does not retry mutations or replace performance samples.
+The [batch-readiness qualification](results/readiness-batch-qa-2026-12-02.json)
+retains its focused regression cases and the complete 77-assertion run.
+
 ## Frozen-gate analysis
 
 The [prospective analysis plan](analysis-plan.json) fixes the percentile

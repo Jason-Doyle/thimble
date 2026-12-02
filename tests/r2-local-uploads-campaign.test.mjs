@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cloud, continuationUsage } from "../benchmarks/r2-local-uploads/cloud.mjs";
+import { Cloud, awaitReadiness, continuationUsage } from "../benchmarks/r2-local-uploads/cloud.mjs";
 
 const budget = (requests = 1) => ({ requests, mutations: 0, calls: 2, putBytes: 3 });
 function previous(callers = false) {
@@ -86,5 +86,40 @@ describe("R2 Local Uploads campaign continuation", () => {
       expect(error.providerResponse).toBe(body);
       expect(JSON.stringify(error)).not.toContain("synthetic registry detail");
     } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("rechecks the complete non-mutating readiness batch after transient route failures", async () => {
+    vi.useFakeTimers();
+    try {
+      const check = vi.fn()
+        .mockRejectedValueOnce(Object.assign(new Error("route pending"), { status: 404 }))
+        .mockRejectedValueOnce(Object.assign(new Error("route unavailable"), { status: 503 }))
+        .mockResolvedValue(undefined);
+      const pending = vi.fn();
+      const ready = awaitReadiness(check, pending);
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(await ready).toBe(3);
+      expect(pending).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("stops a persistently unavailable readiness batch within its bounded window", async () => {
+    vi.useFakeTimers();
+    try {
+      const check = vi.fn().mockRejectedValue(Object.assign(new Error("route pending"), { status: 404 }));
+      const rejected = expect(awaitReadiness(check, vi.fn())).rejects.toThrow("route pending");
+      await vi.advanceTimersByTimeAsync(120_000);
+      await rejected;
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("does not retry authorisation, identity or budget failures as route propagation", async () => {
+    for (const error of [Object.assign(new Error("authorisation"), { status: 403 }), new Error("identity"), new Error("budget")]) {
+      const check = vi.fn().mockRejectedValue(error);
+      const pending = vi.fn();
+      await expect(awaitReadiness(check, pending)).rejects.toBe(error);
+      expect(check).toHaveBeenCalledTimes(1);
+      expect(pending).not.toHaveBeenCalled();
+    }
   });
 });
