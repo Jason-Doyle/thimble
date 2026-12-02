@@ -8,6 +8,15 @@
   "sourceSha256": "3d62045fe76071bb9d4eb6e6b8b4b10d850f0225b0a2e4824381e7fe0720e4ed",
   "productionSourceAndDependenciesUnchanged": true,
   "separateAuthorityProcessesExitedCleanly": true,
+  "committedSourceVerification": {
+    "checkedAt": "2026-12-02T03:49:57.242Z",
+    "commit": "874bc6bd132a4a9190af06372f7b0699a13530ab",
+    "checkedFiles": 72,
+    "literalByteMatches": 49,
+    "lfToCrlfRecoveredMatches": 23,
+    "allCapturedDigestsRecovered": true,
+    "method": "Hash each committed Git blob; if it differs from the capture, replace LF with CRLF and match the captured SHA-256."
+  },
   "checks": [
     {
       "name": "raw-output-preservation",

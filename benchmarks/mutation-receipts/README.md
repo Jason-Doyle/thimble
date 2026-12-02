@@ -41,6 +41,12 @@ execution. Its raw JSON SHA-256 is
 The guard capture independently verifies those files and checks that neither
 the raw capture nor the graph can be overwritten by its generator.
 
+Source hashes identify the literal bytes of the qualifying Windows checkout.
+Git normalises text line endings. A post-commit check matched 49 input blobs
+directly and recovered the other 23 captured hashes by expanding LF to CRLF.
+The guard records that method. The raw JSON and SVG hashes match the
+committed bytes directly.
+
 `probePassed: true` means the expected observations were verified.
 `featureImplemented: false` is intentional. The probe does not qualify a
 production receipt feature.
