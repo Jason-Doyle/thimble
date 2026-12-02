@@ -15,6 +15,7 @@ let runtime;
 const capture = {
   schemaVersion: 1, kind: "r2-local-uploads-local-workerd",
   capturedAt: new Date().toISOString(), bundleSha256: sha(source),
+  compatibilityDate: "2026-09-01", compatibilityFlags: ["global_fetch_strictly_public"],
   providerPerformanceEmulated: false, checks: {}, passed: false,
 };
 try {
@@ -22,6 +23,7 @@ try {
     ...convertV4MiniflareOptions({
       modules: true, scriptPath: path.resolve(values.bundle),
       compatibilityDate: "2026-09-01", port: 0, cf: false,
+      compatibilityFlags: ["global_fetch_strictly_public"],
       log: new Log(LogLevel.NONE),
       r2Buckets: { DB: "p7-local-data", AUTH_DB: "p7-local-data" },
       r2Persist: false,

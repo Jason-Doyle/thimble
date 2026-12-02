@@ -241,6 +241,15 @@ readiness checks. Missing secret bindings fail closed. The
 retains the second failed setup and 59 passing assertions; it does not infer a
 provider or performance cause from that failure.
 
+A third pre-caller setup reached authenticated health checks on both Workers
+but failed its production OIDC login preflight with a generic HTTP 500. The
+benchmark hosted JWKS on the peer Worker without the
+[`global_fetch_strictly_public` compatibility flag](https://developers.cloudflare.com/workers/runtime-apis/fetch/)
+required for public Worker-to-Worker fetches. Both benchmark arms now declare
+and verify that flag. This is a synthetic identity-hosting requirement, not an
+R2 setting or a production configuration change. The original generic response
+does not establish a specific underlying provider error code.
+
 An unmeasured, fully cleaned pre-caller failure can continue under a new
 manifest by explicitly setting `P7_PREVIOUS_STATE` to its private ledger during
 preparation. Prior captures remain unchanged; consumed request/operation/byte

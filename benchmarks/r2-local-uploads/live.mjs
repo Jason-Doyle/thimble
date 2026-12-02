@@ -151,6 +151,7 @@ async function freeze(state) {
       existingAuthenticatedAccounts: true, accountUpgradePermitted: false,
     },
     callerImage: state.image, cpuMsPerWorkerInvocation: state.cpuMs,
+    workerCompatibility: { date: "2026-09-01", flags: ["global_fetch_strictly_public"] },
     pricing: state.pricing,
     quotas: {
       eachRegionalCaller: state.regionalQuotas, controller: state.controllerQuota, cleanup: state.cleanupQuota,
@@ -195,7 +196,8 @@ function workerConfig(state, arm) {
   return {
     name: arm.worker, account_id: state.accountId,
     main: path.join(state.directory, "build", "worker.mjs"),
-    compatibility_date: "2026-09-01", workers_dev: true, preview_urls: false,
+    compatibility_date: "2026-09-01", compatibility_flags: ["global_fetch_strictly_public"],
+    workers_dev: true, preview_urls: false,
     placement: { mode: "off" }, limits: { cpu_ms: state.cpuMs },
     observability: { enabled: false },
     r2_buckets: [
@@ -451,11 +453,13 @@ async function execute(state, cleanupOnly = false) {
       const settings = await cloud.cf("GET", `/workers/scripts/${arm.worker}/settings`);
       const deployments = await cloud.cf("GET", `/workers/scripts/${arm.worker}/deployments`);
       if (settings.placement?.mode === "smart" || settings.limits?.cpu_ms !== state.cpuMs ||
-          settings.compatibility_date !== "2026-09-01" || settings.observability?.enabled === true) {
+          settings.compatibility_date !== "2026-09-01" || settings.observability?.enabled === true ||
+          !settings.compatibility_flags?.includes("global_fetch_strictly_public")) {
         throw new Error("Deployed Worker settings do not match the execution manifest");
       }
       await event("worker-deployed", {
         arm: arm.arm, compatibilityDate: settings.compatibility_date,
+        compatibilityFlags: settings.compatibility_flags,
         normalisedConfigSha256: configSha256,
         placement: { mode: settings.placement?.mode ?? "off-default" }, limits: { cpu_ms: settings.limits.cpu_ms },
         observability: { enabled: settings.observability?.enabled ?? false },

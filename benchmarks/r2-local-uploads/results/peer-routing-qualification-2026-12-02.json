@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-peer-routing-qualification",
+  "capturedAt": "2026-12-02T06:20:52.185Z",
+  "providerPerformanceEmulated": false,
+  "previousHarnessQualification": "harness-preflight-qa-2026-12-02.json",
+  "workerBundleUnchangedFromPrevious59TestQualification": true,
+  "checks": {
+    "controllerSyntax": "passed",
+    "documentationLinks": "passed",
+    "workerDeploymentDryRun": "passed",
+    "workerDeploymentDryRunOutputSha256": "f6b44b6374aebc60b4f8460137315339de7a3100e9201151d76ed68764bd26b2"
+  },
+  "localWorkerd": {
+    "schemaVersion": 1,
+    "kind": "r2-local-uploads-local-workerd",
+    "capturedAt": "2026-12-02T06:20:26.646Z",
+    "bundleSha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+    "compatibilityDate": "2026-09-01",
+    "compatibilityFlags": [
+      "global_fetch_strictly_public"
+    ],
+    "providerPerformanceEmulated": false,
+    "checks": {
+      "unauthorisedStorageAccessRejected": true,
+      "randomnessRunsInsideRequestScope": true,
+      "snapshotConditionalAndConcurrentContracts": {
+        "ok": true,
+        "winnerCount": 1,
+        "staleRejected": true,
+        "unchangedAfterStale": true,
+        "concurrentWrites": [
+          "fulfilled",
+          "fulfilled"
+        ],
+        "acknowledged": 2,
+        "retained": 2,
+        "documentCount": 2
+      },
+      "trieConditionalAndConcurrentContracts": {
+        "ok": true,
+        "winnerCount": 1,
+        "staleRejected": true,
+        "unchangedAfterStale": true,
+        "concurrentWrites": [
+          "fulfilled",
+          "fulfilled"
+        ],
+        "acknowledged": 2,
+        "retained": 2,
+        "documentCount": 2
+      }
+    },
+    "passed": true
+  },
+  "thirdUnmeasuredSetup": {
+    "runId": "p7-05e81877a1",
+    "rawFile": "live-p7-05e81877a1-raw.json",
+    "rawSha256": "7503553ce074f7eb07325b7ffad28b79a3af30ab9fc09a7d6e872a1f862d3a17",
+    "performanceMeasurementsAttempted": 0,
+    "cleanupComplete": true,
+    "observation": "Both authenticated health checks succeeded. Production OIDC login preflight returned generic HTTP 500 after native rate-limiter operations. Its underlying provider error code is not captured."
+  },
+  "configurationCorrection": {
+    "flag": "global_fetch_strictly_public",
+    "appliesTo": "Both disposable benchmark Workers only",
+    "purpose": "Route synthetic peer-Worker JWKS requests through the public Worker endpoint, as required by the provider fetch documentation.",
+    "providerReferences": [
+      "https://developers.cloudflare.com/workers/runtime-apis/fetch/",
+      "https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public"
+    ],
+    "productionSettingsChanged": false
+  },
+  "continuation": {
+    "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+    "carryoverUsed": {
+      "requests": 20,
+      "mutations": 0,
+      "calls": 572,
+      "putBytes": 8388693
+    },
+    "remainingControllerQuota": {
+      "requests": 2480,
+      "mutations": 0,
+      "calls": 59428,
+      "putBytes": 528482219
+    }
+  }
+}

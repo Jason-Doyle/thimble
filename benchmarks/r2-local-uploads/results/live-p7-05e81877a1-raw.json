@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-live-raw",
+  "runId": "p7-05e81877a1",
+  "executionManifestSha256": "2c32f4bbb6594fdc5e3ec9101ae82d334676cb6b0733ff5231defbb3efb24723",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "sourceCommit": "0db8962d38b0c160da3011825422ad04e4bb319e",
+  "startedAt": "2026-12-02T06:14:49.790Z",
+  "capturedAt": "2026-12-02T06:15:18.103Z",
+  "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+  "carryoverUsed": {
+    "requests": 3,
+    "mutations": 0,
+    "calls": 565,
+    "putBytes": 8388608
+  },
+  "priorAttempts": [
+    {
+      "runId": "p7-2d447759f7",
+      "manifestSha256": "57b1877bd5e2d0ea98a5f0700198999fa4995b938ee3cd053fb4d5b10d3b7f05",
+      "rawSha256": "aa13b9e053ac97dc35fa03b82c856afe4b43259005ac209de44d9569572df20c",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-8072f5cc96",
+      "manifestSha256": "27fbac7bae14278e8e16d732cb43479ab4f6bd67efa538e37086d45887add585",
+      "rawSha256": "f271512b4a7bf1473e5a9a3e377350de54b7753c3e87c0dcf0166b6e55b1397a",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    }
+  ],
+  "bundles": {
+    "worker": {
+      "sha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+      "bytes": 320631
+    },
+    "caller": {
+      "sha256": "ee1fa85bb868af8d3545239d37e76a90b3399decba4a051bdd01c072a22fcb1a",
+      "bytes": 115568
+    },
+    "generate": {
+      "sha256": "8e988748207f692267a0feabab097bd050fdc23a3830fe3379ec6bb18862bedf",
+      "bytes": 99904
+    },
+    "budget": {
+      "sha256": "c6083626adff175995cbfd38f1986451cacc9775600b471afdda12564259d607",
+      "bytes": 6562
+    }
+  },
+  "fixtureManifest": {
+    "sha256": "415804c5a4c95e19a9a87140d6bb3ab7f487e3822b7c71dd592267a0f400cf9c",
+    "objectCountPerArm": 7218,
+    "encodedBytesPerArm": 8668305
+  },
+  "events": [
+    {
+      "at": "2026-12-02T06:14:51.054Z",
+      "phase": "resource-absence-verified",
+      "buckets": 2,
+      "workers": 2,
+      "resourceGroups": 1
+    },
+    {
+      "at": "2026-12-02T06:14:52.330Z",
+      "phase": "bucket-created",
+      "arm": "A",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:14:52.895Z",
+      "phase": "fixture-upload-mode",
+      "arm": "A",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:14:54.192Z",
+      "phase": "bucket-created",
+      "arm": "B",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:14:54.791Z",
+      "phase": "fixture-upload-mode",
+      "arm": "B",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:14:58.914Z",
+      "phase": "worker-deployed",
+      "arm": "A",
+      "compatibilityDate": "2026-09-01",
+      "normalisedConfigSha256": "b5c3446da8cf5583c1b0b5597c551da84a876bbd67f5e28bc270376d485b52af",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "5d428f9e-8978-40e4-ada9-693caa38b9b7",
+          "createdAt": "2026-12-02T06:14:57.702673Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "030735ae-eb53-4bd2-8eaf-2812837f0bf1",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "b1def7e44a9550295772bfbee932712c344e6bcd3144ff759567ba80460236c0",
+      "secretsUploadedAtomicallyWithVersion": true
+    },
+    {
+      "at": "2026-12-02T06:14:59.085Z",
+      "phase": "worker-readiness-pending",
+      "arm": "A",
+      "attempt": 1,
+      "error": "Worker A returned a non-JSON response (HTTP 404)"
+    },
+    {
+      "at": "2026-12-02T06:15:02.203Z",
+      "phase": "worker-responsive",
+      "arm": "A",
+      "attempts": 2
+    },
+    {
+      "at": "2026-12-02T06:15:10.864Z",
+      "phase": "worker-deployed",
+      "arm": "B",
+      "compatibilityDate": "2026-09-01",
+      "normalisedConfigSha256": "b5c3446da8cf5583c1b0b5597c551da84a876bbd67f5e28bc270376d485b52af",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "cc440353-df72-423e-be63-e59be7918956",
+          "createdAt": "2026-12-02T06:15:08.659787Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "1e044342-dfa6-4479-966d-b6f42a8a18c7",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "6d8a9041d0d994f49d78a559ec4bee652956ae184da9f0dd38a2a58e7ede850b",
+      "secretsUploadedAtomicallyWithVersion": true
+    },
+    {
+      "at": "2026-12-02T06:15:11.054Z",
+      "phase": "worker-responsive",
+      "arm": "B",
+      "attempts": 1
+    },
+    {
+      "at": "2026-12-02T06:15:11.933Z",
+      "phase": "execution-failed",
+      "name": "Error",
+      "message": "Worker A /api/auth/oidc/p7/session failed (HTTP 500)"
+    },
+    {
+      "at": "2026-12-02T06:15:11.946Z",
+      "phase": "cleanup-started"
+    },
+    {
+      "at": "2026-12-02T06:15:13.109Z",
+      "phase": "bucket-emptied",
+      "arm": "A"
+    },
+    {
+      "at": "2026-12-02T06:15:13.745Z",
+      "phase": "bucket-emptied",
+      "arm": "B"
+    },
+    {
+      "at": "2026-12-02T06:15:18.083Z",
+      "phase": "cleanup-completed",
+      "complete": true,
+      "errors": []
+    }
+  ],
+  "controllerBudget": {
+    "requests": 14,
+    "mutations": 0,
+    "calls": 3,
+    "putBytes": 85
+  },
+  "cleanupBudget": {
+    "requests": 3,
+    "mutations": 0,
+    "calls": 4,
+    "putBytes": 0
+  },
+  "callerLogs": [],
+  "outcomesArtifact": {
+    "file": "live-p7-05e81877a1-outcomes.jsonl.gz",
+    "records": 0,
+    "uncompressedBytes": 1,
+    "uncompressedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "gzipBytes": 21,
+    "gzipSha256": "79b5adffe03ca5fa42190139e50336910f67c5316bc38db69473e728b3b4696f"
+  },
+  "error": {
+    "name": "Error",
+    "message": "Worker A /api/auth/oidc/p7/session failed (HTTP 500)"
+  },
+  "cleanup": {
+    "completedAt": "2026-12-02T06:15:18.083Z",
+    "complete": true,
+    "removal": {
+      "callers": [],
+      "workers": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "buckets": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "resourceGroup": null,
+      "credentialsRemoved": true
+    },
+    "errors": []
+  }
+}
