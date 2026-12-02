@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-local-large-fixture-qualification",
+  "capturedAt": "2026-12-02T06:33:48.288Z",
+  "fixtureManifestSha256": "366e187c9c1be7ced417318d1d90799c647f3f301edc3b4f4104f9319cc56ef5",
+  "workerBundleSha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+  "providerPerformanceEmulated": false,
+  "usesFrozenEncryptedFixtureBytes": true,
+  "nativeR2BindingEmulatedByLocalReadOnlyAdapter": true,
+  "results": [
+    {
+      "layout": "snapshot",
+      "documents": 128,
+      "indexes": 0,
+      "status": 200,
+      "ok": true,
+      "documentCount": 128,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 3,
+      "encodedBytesRead": 3025
+    },
+    {
+      "layout": "snapshot",
+      "documents": 128,
+      "indexes": 2,
+      "status": 200,
+      "ok": true,
+      "documentCount": 128,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 5,
+      "encodedBytesRead": 7640
+    },
+    {
+      "layout": "snapshot",
+      "documents": 5000,
+      "indexes": 0,
+      "status": 200,
+      "ok": true,
+      "documentCount": 5000,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 3,
+      "encodedBytesRead": 88115
+    },
+    {
+      "layout": "snapshot",
+      "documents": 5000,
+      "indexes": 2,
+      "status": 200,
+      "ok": true,
+      "documentCount": 5000,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 5,
+      "encodedBytesRead": 234345
+    },
+    {
+      "layout": "trie",
+      "documents": 128,
+      "indexes": 0,
+      "status": 200,
+      "ok": true,
+      "documentCount": 128,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 120,
+      "encodedBytesRead": 33550
+    },
+    {
+      "layout": "trie",
+      "documents": 128,
+      "indexes": 2,
+      "status": 200,
+      "ok": true,
+      "documentCount": 128,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 122,
+      "encodedBytesRead": 38217
+    },
+    {
+      "layout": "trie",
+      "documents": 5000,
+      "indexes": 0,
+      "status": 200,
+      "ok": true,
+      "documentCount": 5000,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 275,
+      "encodedBytesRead": 206995
+    },
+    {
+      "layout": "trie",
+      "documents": 5000,
+      "indexes": 2,
+      "status": 200,
+      "ok": true,
+      "documentCount": 5000,
+      "allDocumentsMatch": true,
+      "nativeAdapterCalls": 277,
+      "encodedBytesRead": 353283
+    }
+  ],
+  "passed": true
+}

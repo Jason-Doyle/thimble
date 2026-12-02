@@ -110,7 +110,7 @@ limits before issuing work. These are not provider billing guarantees.
 Reserve cleanup capacity within those limits before admitting trial work.
 
 The historical Worker is not ready to deploy unchanged for this protocol.
-A live harness still needs:
+The separate live harness must provide:
 
 - Authenticated fixture, mutation, verification, result and cleanup endpoints
   restricted to the approved resources and synthetic application data.
@@ -172,7 +172,7 @@ the five existing test files listed in the protocol. It has no live execution
 option and refuses to overwrite a capture. Source hashes normalise text CRLF
 to LF so they identify committed content across checkouts.
 
-Local R2 bindings and tests are mocks. They check adapter condition mapping,
+Local R2 bindings and tests are mocks or emulations. They check adapter condition mapping,
 publication order and diagnostic/authority behaviour, not Local Uploads
 replication, cloud consistency, regional latency or billing.
 
@@ -256,3 +256,32 @@ preparation. Prior captures remain unchanged; consumed request/operation/byte
 allocations and the original campaign clock carry forward. This path rejects
 any previous performance attempt or caller provisioning. It cannot replace
 failed measurement samples.
+
+## Frozen-gate analysis
+
+The [prospective analysis plan](analysis-plan.json) fixes the percentile
+estimator, paired ratios, failure handling and completeness requirements.
+The [analyser](analyse.ts) verifies compressed and uncompressed outcome hashes
+and the frozen protocol/plan before calculating results. Nearest-rank p95
+uses the 29th sorted successful measured observation when all 30 succeed.
+Warm-ups remain in the raw capture but do not enter latency quantiles.
+
+Each cell keeps separate per-replicate write, uploader-read and East US-read
+ratios. The analyser rejects missing outcomes, orphaned intents, duplicate
+evidence, failed acknowledged reads, incomplete phase/native accounting,
+conditional violations and failed final document/index checks. A reconciled
+lost response remains a failed mutation response. Relay transit time never
+replaces the latency measured inside East US.
+
+JSON retains exact values, per-arm denominators, phase quantiles and native
+operation/byte totals. CSV retains all 72 cell/replicate rows. SVG plots show
+the median and full replicate range for each of the 24 case/region cells; the
+range is not a confidence interval. Pooled averages cannot override a failed
+cell. Missing latency is unqualified, not zero.
+
+The [analysis qualification](results/analysis-qa-2026-12-02.json) records the
+focused regression cases and the complete 66-assertion local run. The separate
+[large-fixture qualification](results/local-large-fixture-qa-2026-12-02.json)
+uses the frozen encrypted fixtures to verify final scans of all eight
+layout/size/index combinations within their admitted operation limits.
+Neither capture emulates Local Uploads performance.
