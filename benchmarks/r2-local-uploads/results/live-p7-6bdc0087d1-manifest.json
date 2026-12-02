@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "kind": "approved-r2-local-uploads-execution",
+  "runId": "p7-6bdc0087d1",
+  "frozenAt": "2026-12-02T07:01:36.137Z",
+  "protocolSha256": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9",
+  "approval": {
+    "granted": true,
+    "disposableResourcesOnly": true,
+    "estimatedCostCeilingUsd": 10,
+    "source": "explicit-operator-approval",
+    "recordedAt": "2026-12-02T06:53:17.752Z"
+  },
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "sourceCommit": "ec9c25802016d774c94aeb05aa1df7b54f3b4de4",
+  "sourceHashPolicy": "UTF-8 CRLF normalised to LF",
+  "sourceInventory": [
+    {
+      "path": "benchmarks/r2-local-uploads/analyse.ts",
+      "sha256": "e6f09e7d819ec2ff900361e4fcca6502bd54b933105289b01e1837bf2840dbc4"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/analysis-plan.json",
+      "sha256": "c42a8fd94d167d0ffc73275c14de9197dac790e45c7067799a42277f018e2d13"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/audit.mjs",
+      "sha256": "3130bef4cede205e615dbba4ed0f9fa0cf02363adb1617477258c393953884e2"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/caller.ts",
+      "sha256": "aeefbb5ab2a9a118eb1dfdfc307f1a10c3dc0581ea2841972ee4734736188627"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/cloud.mjs",
+      "sha256": "7616c8955bbbe722619b808ba0f777a1e69de946d780c83e34fc7e5171a497ae"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/generate.ts",
+      "sha256": "b25afb22ce887e13005f67e5ee184a31239ccf3669cf7e2559971d02caeca60d"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/live.mjs",
+      "sha256": "fc5004a457f7e010eabe775f964f7d994be11a40e2914561766ebbbeb51bb649"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/protocol.json",
+      "sha256": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/scenario.ts",
+      "sha256": "cbc79686160042bdc248dcd6722d261e86777fd58acdd1b9509d706ea7105426"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/tsconfig.json",
+      "sha256": "196f65ebf186898d81d8695df1c4d6f754112a1117cf7dfadbbd1fb556a12aca"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/verify-runtime.mjs",
+      "sha256": "45925b5a5349411e155529039a15037dceba736f57748f5330059c6e8e5e039b"
+    },
+    {
+      "path": "benchmarks/r2-local-uploads/worker.ts",
+      "sha256": "91874063b929da14119456545d9d4cc23203b4c1e28443ba81b1b015ba70c776"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "1cd3149353e5c564b536c3a996d7f2ba37356702141c4605187c433a5ca96a41"
+    },
+    {
+      "path": "package.json",
+      "sha256": "0338e9c35684da0b8a01923a442f7fc5fd3e9149ffe5807d7af3cd3302c88368"
+    },
+    {
+      "path": "src/async-lru-cache.ts",
+      "sha256": "c18a9ab4c1306bac2598e5a22b3e4b35b27929e22313a60e24ee05663edfb343"
+    },
+    {
+      "path": "src/auth/dev-identity.ts",
+      "sha256": "14c61dc6991df243ff00f72af17649cda8a56c3cf17d18be88f75d5111ed48d0"
+    },
+    {
+      "path": "src/auth/index.ts",
+      "sha256": "7d17ad2066481660c2b38a120fb33d8c93f65f566b8f3c54129ff5175a2fab31"
+    },
+    {
+      "path": "src/auth/legacy-migration.ts",
+      "sha256": "82b41a4f817bbadd9873b55d4e5efeee77786c1fa11d4541e3ef65bac414d61c"
+    },
+    {
+      "path": "src/auth/oidc.ts",
+      "sha256": "8d53c4da468bb13e149190052b0876f3a18800e88d9825edf2f5637605474f9c"
+    },
+    {
+      "path": "src/auth/policy.ts",
+      "sha256": "1a723af4ca68de677a497373f5573bf5d59b0151d78000f33cf5d63a1db341e6"
+    },
+    {
+      "path": "src/auth/rate-limit.ts",
+      "sha256": "29a705339f25a1fcadd5c71dc08bb5ddd66073d1ad952eb4a03407265b2cef6d"
+    },
+    {
+      "path": "src/auth/repository.ts",
+      "sha256": "2cd7e82dcc1a0ce091e7a10e080027d8b3ce3f52f84eccc9eaec02e82fc1b00a"
+    },
+    {
+      "path": "src/auth/service.ts",
+      "sha256": "1d9079a2da1f8a499916cc47acde5437074faae867044283ebf4ff17ce7fe6b6"
+    },
+    {
+      "path": "src/auth/types.ts",
+      "sha256": "ba06dec883f1653bd5d0e79831d2056f096f35ddc37511993dd85a82ed93161d"
+    },
+    {
+      "path": "src/authority/cloudflare.ts",
+      "sha256": "13bcd296b6b20c327430ae7769c5feda45143bf4b2060b4f676a971ae5920713"
+    },
+    {
+      "path": "src/authority/node.ts",
+      "sha256": "4dc949daec86683e6c3b0798007b8662cb64392d9a98e0c460264162ee9b5be3"
+    },
+    {
+      "path": "src/authority/request-runtime.ts",
+      "sha256": "4a1152af2f077c8cf72f8daf1927d5486bc84b466c2a51362d8adc7365ed3f8a"
+    },
+    {
+      "path": "src/benchmark.ts",
+      "sha256": "9bb0e2d1467e5ec7ed2636cb0e47fd1f41d49de59fd0b0ad5f274f095ef68fc3"
+    },
+    {
+      "path": "src/browser/cache.ts",
+      "sha256": "9ef8419e6ab04a7f3113eddbe9fc47a9226296733b436c85d7ce7154ee07dd95"
+    },
+    {
+      "path": "src/browser/client.ts",
+      "sha256": "270c495803623e35e1ff0bd61e205f9c1b949584688a87cd9231284dfeedd7cb"
+    },
+    {
+      "path": "src/browser/collection.ts",
+      "sha256": "7f4723e93d287742e59e9b561dd11049a89edd72f0a4d825a70eeb0e965aa2f6"
+    },
+    {
+      "path": "src/browser/connect.ts",
+      "sha256": "19ebd4d614212682867a08fe57333a5db9bb883b510622004383ffadf519f2c7"
+    },
+    {
+      "path": "src/browser/main.ts",
+      "sha256": "5d3030658749d403a34ebd1195106d29f9988e8c540b015d371d441733106be9"
+    },
+    {
+      "path": "src/browser/remote-reader.ts",
+      "sha256": "12bbbdfb9094d85495be15da62edc66f12c58d2fa431d875178d393cbba3f098"
+    },
+    {
+      "path": "src/browser/styles.css",
+      "sha256": "c1bc4253240ee8ede68d4a95814dcacfaad444b06442c839fd693f21b375681e"
+    },
+    {
+      "path": "src/cli.ts",
+      "sha256": "2c627056f5b1e776578b9537ec64aeaaf3a5849a16446ed8fb3068b36c1d8e0c"
+    },
+    {
+      "path": "src/client-ip.ts",
+      "sha256": "dcf33c329f3506aea17f9a8fd10d4f4a3c04f02e1695735be863ecbb1ceef6a6"
+    },
+    {
+      "path": "src/cloudflare-worker.ts",
+      "sha256": "1cd7835e1990d152934e248e3c75585983964dd95fdb3a3bc01b133914c65cb3"
+    },
+    {
+      "path": "src/cloudflare/r2-object-store.ts",
+      "sha256": "2d0e1ea56951ee66d6fab44fb004684b03953ea149e50c1aabf2823b042e7688"
+    },
+    {
+      "path": "src/collection-export.ts",
+      "sha256": "43d613745229dd2f005376f988d5b5c40d984991beabe7a826d76056e1743e99"
+    },
+    {
+      "path": "src/core.ts",
+      "sha256": "1b73693c9c3ea62d60eb5e01d062c232bfa5d0f2a3b0d9709c7430a3c9512f25"
+    },
+    {
+      "path": "src/engines/content-trie.ts",
+      "sha256": "ba4a4b455a262e37c62e6ac52964e78c4895ddef85d4ecb494c8f6676e249949"
+    },
+    {
+      "path": "src/engines/immutable-snapshot.ts",
+      "sha256": "f29975e2c9528f0284f77d48876a3957ba338f7761e4162069f3413b1cfc1c0d"
+    },
+    {
+      "path": "src/engines/log-snapshot.ts",
+      "sha256": "b866519a985b79524424d9f7de4fd744c8e21c85a64904dfa5328fef714bfcd7"
+    },
+    {
+      "path": "src/engines/monolith.ts",
+      "sha256": "016641dd5c549d834cca283e68cc39ca5d1584cd0236a4cf1067389a9a19a26f"
+    },
+    {
+      "path": "src/envelope-store.ts",
+      "sha256": "be7fff49bb688bbc7746ad7e672910fc9438e19c8bea3fae9c21304b9fc41cf2"
+    },
+    {
+      "path": "src/envelope.ts",
+      "sha256": "aa4092e18fccf77c10be3856591f61906fb71c69b5fd2d6acc917d9ff925a095"
+    },
+    {
+      "path": "src/index-migrate.ts",
+      "sha256": "96a4902cfdbe94a059dec8f31e94ab8b649ba8a1111c054ffedd4dacf82bdeb1"
+    },
+    {
+      "path": "src/index.ts",
+      "sha256": "dfe16b5bebfa9d48a7eb6606cc550b9fda352d1b9e07b2e2d01b63d4b06f9a4d"
+    },
+    {
+      "path": "src/key-migrate.ts",
+      "sha256": "d84d24b7a10b61c7f99e32f8b8d01cfb2c17cdae410c0274425a74e4700bcbce"
+    },
+    {
+      "path": "src/layout-advisor-cli.ts",
+      "sha256": "fc986433df1298a096b30e400a0a23c88ff19a78838d22dfe09f8d867767ccc2"
+    },
+    {
+      "path": "src/layout-advisor.ts",
+      "sha256": "2a2b864b997edf581b5a37da63b02438709f7d16e1d0e70a3544e9fd29d63b29"
+    },
+    {
+      "path": "src/layout-migrate.ts",
+      "sha256": "6bcb212c1c0eff88fe13dbd292414aacd74aa6397101456b1e44b26821b74cf7"
+    },
+    {
+      "path": "src/metadata-migrate.ts",
+      "sha256": "87465c97369bb31ad9e928c3d6871758a8b0f7a9a50459fc610ab88ae5343593"
+    },
+    {
+      "path": "src/migration/adapters-node.ts",
+      "sha256": "13fbc1150eea574f0ab5e6b908203b5c32fd4ef8f71c94ac53d37160d3d7349c"
+    },
+    {
+      "path": "src/migration/adapters.ts",
+      "sha256": "c4cc5f4700ca95362dd757651c1efe3ba988a05d8148bb9a012b32c4bbfbcf49"
+    },
+    {
+      "path": "src/migration/archive.ts",
+      "sha256": "8f7f9f6fe11a5da3f8b3134a6abda6ccd31205bc2a852b7921f233a4cb811aba"
+    },
+    {
+      "path": "src/migration/index.ts",
+      "sha256": "90b4802fb149b25f5c31dba6aa3a66fd2620c4d93f384f837bd3dbc1564cba63"
+    },
+    {
+      "path": "src/migration/node.ts",
+      "sha256": "a451bc6d402d6512145d6b81cbc8b7cd6a27e1aa7e2890d1e032880391b16446"
+    },
+    {
+      "path": "src/mutation-batch.ts",
+      "sha256": "a043e8e5e4af60c36fa4194e0979edea50cc91023e91e4e7c132774884512983"
+    },
+    {
+      "path": "src/prefix-store.ts",
+      "sha256": "bc3e7d28d1492975cc96d95a260973f29a75063399e33d49d43b08bfdafb1d8f"
+    },
+    {
+      "path": "src/providers/azure.ts",
+      "sha256": "2efd093f913d8dc296b572c03ee04bac93f5f9efa39dd22503e1fef0d5f05474"
+    },
+    {
+      "path": "src/providers/configured.ts",
+      "sha256": "239cf9ef8c238d287526a5d085852774ef01e49a1d3c30d64d1545a2f6dd92d3"
+    },
+    {
+      "path": "src/providers/local.ts",
+      "sha256": "212d13dd9c4fc0ee30d558cb21d05b169ef47177b4a111c5d18cbea38e7f4356"
+    },
+    {
+      "path": "src/providers/s3.ts",
+      "sha256": "94fea72df72db99e3954ecc4d7dd66807e511821a81fe81032a1f74b71098008"
+    },
+    {
+      "path": "src/query.ts",
+      "sha256": "d03c349acbe25a91076331ec450c83ae6581350b5b75796d60244cc67dfa497b"
+    },
+    {
+      "path": "src/read-bundle.ts",
+      "sha256": "c5faf8852d0ba1d4a565f90371b54deda9fb5f4721bcf93bd9fe89db7192f774"
+    },
+    {
+      "path": "src/remove-local-auth.ts",
+      "sha256": "3ae557078d56bc2a0e2c61fd248b16f51a391d3ec8b19091e0ef3486ee6cc527"
+    },
+    {
+      "path": "src/request-diagnostics.ts",
+      "sha256": "a5fc23ca2d1973496f8e80be94d285cd4bc9297cf009105be6b46c5efdb59a37"
+    },
+    {
+      "path": "src/retention-maintain.ts",
+      "sha256": "cbd935a88144a75090b29080921ab821451b6d2e8006c385495b8827f0490dbc"
+    },
+    {
+      "path": "src/secondary-index.ts",
+      "sha256": "037d2e4f97762376475a70b0bc1eb5d93ab67bd3ce2b9321be47fa637f7e6a21"
+    },
+    {
+      "path": "src/server-keys.ts",
+      "sha256": "090f2b648bb46627bc0013fcf1a25bdc12ac12af01e88c28725880c507e90a3c"
+    },
+    {
+      "path": "src/server.ts",
+      "sha256": "f0b29e1aedb280461d4446d5e6c32e5472dd2f347782909e18487f0ab47373ef"
+    },
+    {
+      "path": "src/shared-utils.ts",
+      "sha256": "3d0eff4c32280431e9ddd824f6894509af9ab355becb797664e083111a6bc05a"
+    },
+    {
+      "path": "src/snapshot-protocol.ts",
+      "sha256": "f7736aed9748d8be8f502fa03ea8f71bd450178370215f5ff25e2f14d971eeae"
+    },
+    {
+      "path": "src/store-utils.ts",
+      "sha256": "66e7b71a9e17534a774def2cfb090f416c4f4619a9c6bf4c53f6b2b0833af49b"
+    },
+    {
+      "path": "src/stores.ts",
+      "sha256": "07a4b8b3f5257b385f35d89c75e37d50c583adf3d1c87de7a931449db91ba0ac"
+    },
+    {
+      "path": "src/studio-api.ts",
+      "sha256": "672fb3a12a0791e0336dfcaf39fd8258520b9004c83d46468740282e6910cc78"
+    },
+    {
+      "path": "src/trie-protocol.ts",
+      "sha256": "96b00f39334575a1982ba7051893716ecae723eee7d756d6058aa4eace893146"
+    },
+    {
+      "path": "src/utils.ts",
+      "sha256": "8782b0e6999b08ff25873d4db7809d7fa984db73531f394dd66b3197f2983848"
+    },
+    {
+      "path": "src/workload.ts",
+      "sha256": "0e150bc40238dfa1b3abf72102803a4683dd7fe3331903f51db5eebb646426e1"
+    },
+    {
+      "path": "tests/r2-local-uploads-analysis.test.ts",
+      "sha256": "8fc0844539391c5e3c4ac32156f0e4e28a35bfc2e6396b02dfd572ee47e5179f"
+    },
+    {
+      "path": "tests/r2-local-uploads-campaign.test.mjs",
+      "sha256": "a9745e5a2d6d4c905f4d191906ccc850846636eeb8a5142d8990fc1603220568"
+    },
+    {
+      "path": "tests/r2-local-uploads-harness.test.ts",
+      "sha256": "15b22eb7e6c5a70b1fb058023559c646e0097d115bfa2d2bd03724f6294d1c33"
+    }
+  ],
+  "bundles": {
+    "worker": {
+      "sha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+      "bytes": 320631
+    },
+    "caller": {
+      "sha256": "ee1fa85bb868af8d3545239d37e76a90b3399decba4a051bdd01c072a22fcb1a",
+      "bytes": 115568
+    },
+    "generate": {
+      "sha256": "8e988748207f692267a0feabab097bd050fdc23a3830fe3379ec6bb18862bedf",
+      "bytes": 99904
+    },
+    "budget": {
+      "sha256": "c6083626adff175995cbfd38f1986451cacc9775600b471afdda12564259d607",
+      "bytes": 6562
+    }
+  },
+  "fixtureManifest": {
+    "sha256": "359abe554894ebcec4a4cf96c179df79f6198a4301a5fb91837033ad849aff6a",
+    "objectCountPerArm": 7218,
+    "encodedBytesPerArm": 8668350,
+    "file": "live-p7-6bdc0087d1-fixtures.json.gz",
+    "gzipSha256": "8e7576b6aec90fc529ea05e4f2d60f21c9ce09457aacf69c2b4f5e6ec22d3874"
+  },
+  "tooling": {
+    "hostNode": "v22.22.2",
+    "r2Sdk": "native Cloudflare Workers R2 binding",
+    "wrangler": "4.169.1",
+    "jose": "6.2.12",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  },
+  "planned": {
+    "cells": 72,
+    "measuredMutations": 4320,
+    "warmupMutations": 720,
+    "immediateMeasuredReads": 8640,
+    "immediateReadsIncludingWarmups": 10080
+  },
+  "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+  "carryoverUsed": {
+    "requests": 539,
+    "mutations": 0,
+    "calls": 29528,
+    "putBytes": 25843372
+  },
+  "priorAttempts": [
+    {
+      "runId": "p7-2d447759f7",
+      "manifestSha256": "57b1877bd5e2d0ea98a5f0700198999fa4995b938ee3cd053fb4d5b10d3b7f05",
+      "rawSha256": "aa13b9e053ac97dc35fa03b82c856afe4b43259005ac209de44d9569572df20c",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-8072f5cc96",
+      "manifestSha256": "27fbac7bae14278e8e16d732cb43479ab4f6bd67efa538e37086d45887add585",
+      "rawSha256": "f271512b4a7bf1473e5a9a3e377350de54b7753c3e87c0dcf0166b6e55b1397a",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-05e81877a1",
+      "manifestSha256": "2c32f4bbb6594fdc5e3ec9101ae82d334676cb6b0733ff5231defbb3efb24723",
+      "rawSha256": "7503553ce074f7eb07325b7ffad28b79a3af30ab9fc09a7d6e872a1f862d3a17",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-0e017d1e18",
+      "manifestSha256": "9163640b55629868daf0b608a93e5e509b5cc13d4a03539b1e4c1e605d250440",
+      "rawSha256": "e0965544a7ed330d237aeed03fcbbff3f49ca93853e9b84c277aba1c993d66dc",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    }
+  ],
+  "existingPlan": {
+    "paidWorkersSubscriptionVerified": true,
+    "accountUpgradePerformed": false
+  },
+  "resources": {
+    "resourceGroup": "thimble-p7-6bdc0087d1",
+    "arms": [
+      {
+        "arm": "A",
+        "bucket": "thimble-p7-6bdc0087d1-a",
+        "worker": "thimble-p7-6bdc0087d1-a"
+      },
+      {
+        "arm": "B",
+        "bucket": "thimble-p7-6bdc0087d1-b",
+        "worker": "thimble-p7-6bdc0087d1-b"
+      }
+    ],
+    "callers": [
+      {
+        "region": "eastus",
+        "name": "p7-6bdc0087d1-eastus"
+      },
+      {
+        "region": "northeurope",
+        "name": "p7-6bdc0087d1-northeurope"
+      },
+      {
+        "region": "australiaeast",
+        "name": "p7-6bdc0087d1-australiaeast"
+      }
+    ],
+    "existingAuthenticatedAccounts": true,
+    "accountUpgradePermitted": false
+  },
+  "callerImage": "public.ecr.aws/docker/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+  "cpuMsPerWorkerInvocation": 1000,
+  "workerCompatibility": {
+    "date": "2026-09-01",
+    "flags": [
+      "global_fetch_strictly_public"
+    ]
+  },
+  "pricing": {
+    "checkedAt": "2026-12-02T06:53:17.753Z",
+    "rates": [
+      {
+        "region": "eastus",
+        "cpuUsdHour": 0.0405,
+        "memoryUsdGiBHour": 0.00445
+      },
+      {
+        "region": "northeurope",
+        "cpuUsdHour": 0.0405,
+        "memoryUsdGiBHour": 0.00445
+      },
+      {
+        "region": "australiaeast",
+        "cpuUsdHour": 0.0486,
+        "memoryUsdGiBHour": 0.00532
+      }
+    ],
+    "cost": {
+      "currency": "USD",
+      "ceiling": 10,
+      "r2RoundedClassA": 4.5,
+      "r2RoundedClassB": 0.36,
+      "r2ConservativeStorage": 0.06,
+      "workersRoundedRequests": 0.3,
+      "workersMaximumCpu": 0.6,
+      "callersFourHours": 0.57528,
+      "networkAndAddressReserve": 1,
+      "estimatedUpperPlan": 7.39528
+    }
+  },
+  "quotas": {
+    "eachRegionalCaller": {
+      "requests": 9000,
+      "mutations": 1680,
+      "calls": 100000,
+      "putBytes": 536870912
+    },
+    "controller": {
+      "requests": 1961,
+      "mutations": 0,
+      "calls": 30472,
+      "putBytes": 511027540
+    },
+    "cleanup": {
+      "requests": 500,
+      "mutations": 0,
+      "calls": 40000,
+      "putBytes": 1048576
+    },
+    "trialMinutesMaximum": 210,
+    "cleanupReservedMinutes": 30,
+    "allNativePutBytesAreChargedConservativelyIncludingOverwrites": true,
+    "processRestartPolicy": "Never; conditional one-shot regional claim also prevents replay"
+  },
+  "measurement": {
+    "productionAuthority": true,
+    "productionThimbleClient": true,
+    "authentication": "Synthetic RS256 OIDC login; public JWKS hosted by the peer disposable Worker",
+    "configurationCheckInsideEveryWrite": true,
+    "dataAndAuthenticationBindingsShareEachArmBucket": true,
+    "separateAuthenticationBucketPerformanceQualified": false,
+    "primaryLatency": "ThimbleClient.write through configuration check, complete body decoding, bundle application and expected document/revision validation",
+    "fixtureConcurrencyPerCaller": 2,
+    "mutationsInFlightPerFixture": 1,
+    "readback": "Concurrent fresh uncached engine reads from uploader and East US; remote callers use a certificate-pinned authenticated TLS relay",
+    "nearReadLatency": "Measured inside the East US caller; separate relay elapsed time and read-start UTC timestamp retained",
+    "nativeOperationCapsPerRequest": {
+      "mutation": 32,
+      "verification": 12,
+      "final": 300,
+      "probe": 100,
+      "fixture": 32,
+      "control": 32,
+      "cleanup": 501
+    },
+    "regionalLogRetention": "Capture mutation admission/outcome JSON and final budgets from ACI before resource deletion",
+    "smartPlacement": false,
+    "ingressColoIsNotExecutionLocationProof": true,
+    "mutationTransportRetries": 0
+  }
+}
