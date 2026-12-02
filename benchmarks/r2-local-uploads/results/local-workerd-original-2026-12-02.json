@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-local-workerd",
+  "capturedAt": "2026-12-02T06:07:57.770Z",
+  "bundleSha256": "d4519094a1aa21d0351f220bdd99a16f4dc4f1dd5a09687305beeda901402d3a",
+  "providerPerformanceEmulated": false,
+  "checks": {},
+  "passed": false,
+  "error": {
+    "name": "MiniflareCoreError [ERR_RUNTIME_FAILURE]",
+    "globalScopeViolation": true
+  },
+  "disposalError": {
+    "name": "MiniflareCoreError [ERR_RUNTIME_FAILURE]"
+  }
+}

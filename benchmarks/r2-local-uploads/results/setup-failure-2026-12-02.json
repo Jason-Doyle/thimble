@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-setup-failure-diagnostic",
+  "runId": "p7-2d447759f7",
+  "performanceMeasurementsAttempted": 0,
+  "originalRawSha256": "aa13b9e053ac97dc35fa03b82c856afe4b43259005ac209de44d9569572df20c",
+  "diagnosticStartedAt": "2026-12-02T05:58:52.482Z",
+  "diagnosticCompletedAt": "2026-12-02T05:58:57.399Z",
+  "onlyOriginalApprovedResourceNamesReused": true,
+  "providerValidationCode": 10021,
+  "cause": "Benchmark factory generated an instance UUID in Worker module global scope. Workers require random-value generation inside a request handler.",
+  "workerAbsentAfterDiagnostic": true,
+  "bucketAbsentAfterDiagnostic": true,
+  "originalWorkerBundleSha256": "d4519094a1aa21d0351f220bdd99a16f4dc4f1dd5a09687305beeda901402d3a",
+  "originalLocalWorkerdCapture": "local-workerd-original-2026-12-02.json",
+  "correctedWorkerBundleSha256": "e10bc9acdd3bb9738e2f50fea54150e5291ea092e9730958b87f05447694f44f",
+  "correctedLocalWorkerdCapture": "local-workerd-corrected-2026-12-02.json",
+  "correction": "Generate the isolate instance UUID lazily inside fetch. No production source changes.",
+  "continuationPolicy": "Only a fully cleaned pre-caller failure can continue. Retain prior captures and carry original campaign time and conservatively charged consumption forward. Never repeat or replace performance attempts."
+}

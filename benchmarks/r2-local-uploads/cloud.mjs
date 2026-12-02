@@ -21,7 +21,12 @@ export function run(command, args, input) {
     timeout: 240_000,
   });
   if (result.status !== 0) {
-    throw new Error(`Local command failed (${path.basename(command)}, exit ${result.status}; stderr SHA-256 ${sha(result.stderr ?? "")})`);
+    const error = new Error(`Local command failed (${path.basename(command)}, exit ${result.status}; stderr SHA-256 ${sha(result.stderr ?? "")})`);
+    Object.defineProperties(error, {
+      commandStderr: { value: result.stderr ?? "" },
+      commandStdout: { value: result.stdout ?? "" },
+    });
+    throw error;
   }
   return result.stdout;
 }
@@ -202,6 +207,33 @@ export async function prepare(directory) {
     created: { buckets: [], workers: [], resourceGroup: false, callers: [] },
     events: [],
   };
+  if (process.env.P7_PREVIOUS_STATE) {
+    const previous = JSON.parse(await readFile(path.resolve(process.env.P7_PREVIOUS_STATE), "utf8"));
+    if (!previous.cleanup?.complete || previous.created.callers.length ||
+        previous.events.some((event) => event.phase === "replicate-started") ||
+        previous.protocolSha256 !== state.protocolSha256) {
+      throw new Error("Only a cleaned, unmeasured pre-caller failure can continue the same campaign");
+    }
+    const used = { requests: 0, mutations: 0, calls: 0, putBytes: 0 };
+    for (const consumption of [previous.carryoverUsed, previous.controllerUsed, previous.cleanupUsed]) {
+      if (consumption) for (const key of Object.keys(used)) used[key] += consumption[key] ?? 0;
+    }
+    if (used.mutations) throw new Error("Measured or warm-up mutations cannot be silently repeated");
+    state.campaignStartedAt = previous.campaignStartedAt ?? previous.startedAt;
+    const campaignStart = Date.parse(state.campaignStartedAt);
+    if (!Number.isFinite(campaignStart) || Date.now() >= campaignStart + 180 * 60_000) {
+      throw new Error("Insufficient campaign time remains");
+    }
+    state.carryoverUsed = used;
+    state.priorAttempts = [...(previous.priorAttempts ?? []), {
+      runId: previous.runId, manifestSha256: previous.manifestSha256,
+      rawSha256: previous.rawSha256, cleanupComplete: true,
+      performanceMeasurementsAttempted: 0, outcome: "unmeasured-setup-failure",
+    }];
+    for (const key of ["requests", "calls", "putBytes"]) state.controllerQuota[key] -= used[key];
+    if (state.controllerQuota.requests < 1000 || state.controllerQuota.calls < 30000 ||
+        state.controllerQuota.putBytes < 128 * 1024 * 1024) throw new Error("Insufficient reserved campaign budget remains");
+  }
   await mkdir(resolved, { recursive: false, mode: 0o700 });
   await saveState(state);
   return state;

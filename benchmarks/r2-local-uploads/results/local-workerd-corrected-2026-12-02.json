@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-local-workerd",
+  "capturedAt": "2026-12-02T06:07:57.800Z",
+  "bundleSha256": "e10bc9acdd3bb9738e2f50fea54150e5291ea092e9730958b87f05447694f44f",
+  "providerPerformanceEmulated": false,
+  "checks": {
+    "unauthorisedStorageAccessRejected": true,
+    "randomnessRunsInsideRequestScope": true,
+    "snapshotConditionalAndConcurrentContracts": {
+      "ok": true,
+      "winnerCount": 1,
+      "staleRejected": true,
+      "unchangedAfterStale": true,
+      "concurrentWrites": [
+        "fulfilled",
+        "fulfilled"
+      ],
+      "acknowledged": 2,
+      "retained": 2,
+      "documentCount": 2
+    },
+    "trieConditionalAndConcurrentContracts": {
+      "ok": true,
+      "winnerCount": 1,
+      "staleRejected": true,
+      "unchangedAfterStale": true,
+      "concurrentWrites": [
+        "fulfilled",
+        "fulfilled"
+      ],
+      "acknowledged": 2,
+      "retained": 2,
+      "documentCount": 2
+    }
+  },
+  "passed": true
+}

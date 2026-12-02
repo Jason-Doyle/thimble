@@ -177,6 +177,14 @@ async function fixture(cell?: Cell) {
 }
 
 describe("R2 Local Uploads benchmark safety", () => {
+  it("does not generate random values while constructing a Worker in global scope", () => {
+    const random = vi.spyOn(crypto, "randomUUID").mockImplementation(() => {
+      throw new Error("Random values are disallowed in Worker global scope");
+    });
+    try { expect(() => createHarness()).not.toThrow(); }
+    finally { random.mockRestore(); }
+  });
+
   it("authenticates every fixture, application, verification, control and cleanup route before storage access", async () => {
     const test = await fixture();
     for (const route of [

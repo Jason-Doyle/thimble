@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-live-raw",
+  "runId": "p7-2d447759f7",
+  "executionManifestSha256": "57b1877bd5e2d0ea98a5f0700198999fa4995b938ee3cd053fb4d5b10d3b7f05",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "sourceCommit": "a135c1a9ac9378c6cdab78fe50457c12cc38b387",
+  "startedAt": "2026-12-02T05:51:57.513Z",
+  "capturedAt": "2026-12-02T05:52:10.471Z",
+  "bundles": {
+    "worker": {
+      "sha256": "d4519094a1aa21d0351f220bdd99a16f4dc4f1dd5a09687305beeda901402d3a",
+      "bytes": 320615
+    },
+    "caller": {
+      "sha256": "ee1fa85bb868af8d3545239d37e76a90b3399decba4a051bdd01c072a22fcb1a",
+      "bytes": 115568
+    },
+    "generate": {
+      "sha256": "8e988748207f692267a0feabab097bd050fdc23a3830fe3379ec6bb18862bedf",
+      "bytes": 99904
+    },
+    "budget": {
+      "sha256": "c6083626adff175995cbfd38f1986451cacc9775600b471afdda12564259d607",
+      "bytes": 6562
+    }
+  },
+  "fixtureManifest": {
+    "sha256": "7d9a900cb47b1d1aa0671fd176059a7c71096ae714d6e058c41eb8dfa1ce0a83",
+    "objectCountPerArm": 7218,
+    "encodedBytesPerArm": 8668494
+  },
+  "events": [
+    {
+      "at": "2026-12-02T05:51:59.236Z",
+      "phase": "resource-absence-verified",
+      "buckets": 2,
+      "workers": 2,
+      "resourceGroups": 1
+    },
+    {
+      "at": "2026-12-02T05:52:00.484Z",
+      "phase": "bucket-created",
+      "arm": "A",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T05:52:01.238Z",
+      "phase": "fixture-upload-mode",
+      "arm": "A",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T05:52:02.966Z",
+      "phase": "bucket-created",
+      "arm": "B",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T05:52:03.590Z",
+      "phase": "fixture-upload-mode",
+      "arm": "B",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T05:52:07.333Z",
+      "phase": "execution-failed",
+      "name": "Error",
+      "message": "Local command failed (node.exe, exit 1; stderr SHA-256 3b98dd1b1bc0af83630ef14bbc677f0ac79a64ed64913be494a0979addd35270)"
+    },
+    {
+      "at": "2026-12-02T05:52:07.337Z",
+      "phase": "cleanup-started"
+    },
+    {
+      "at": "2026-12-02T05:52:08.160Z",
+      "phase": "bucket-emptied",
+      "arm": "B"
+    },
+    {
+      "at": "2026-12-02T05:52:10.466Z",
+      "phase": "cleanup-completed",
+      "complete": true,
+      "errors": [
+        {
+          "phase": "final-evidence-capture",
+          "error": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+        },
+        {
+          "resource": "bucket-A-empty",
+          "error": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+        }
+      ]
+    }
+  ],
+  "controllerBudget": {
+    "requests": 1,
+    "mutations": 0,
+    "calls": 32,
+    "putBytes": 4194304
+  },
+  "cleanupBudget": {
+    "requests": 1,
+    "mutations": 0,
+    "calls": 501,
+    "putBytes": 0
+  },
+  "callerLogs": [],
+  "outcomesArtifact": {
+    "file": "live-p7-2d447759f7-outcomes.jsonl.gz",
+    "records": 0,
+    "uncompressedBytes": 1,
+    "uncompressedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "gzipBytes": 21,
+    "gzipSha256": "79b5adffe03ca5fa42190139e50336910f67c5316bc38db69473e728b3b4696f"
+  },
+  "error": {
+    "name": "Error",
+    "message": "Local command failed (node.exe, exit 1; stderr SHA-256 3b98dd1b1bc0af83630ef14bbc677f0ac79a64ed64913be494a0979addd35270)"
+  },
+  "cleanup": {
+    "completedAt": "2026-12-02T05:52:10.466Z",
+    "complete": true,
+    "removal": {
+      "callers": [],
+      "workers": [
+        {
+          "arm": "A",
+          "absent": true
+        }
+      ],
+      "buckets": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "resourceGroup": null,
+      "credentialsRemoved": true
+    },
+    "errors": [
+      {
+        "phase": "final-evidence-capture",
+        "error": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+      },
+      {
+        "resource": "bucket-A-empty",
+        "error": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+      }
+    ]
+  }
+}

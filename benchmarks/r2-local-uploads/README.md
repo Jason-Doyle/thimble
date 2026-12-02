@@ -5,10 +5,11 @@ Local Uploads is an R2 bucket setting, not a new ThimbleDB
 option. This preparation checks the existing evidence and local contracts,
 and defines a controlled live comparison.
 
-No live on/off trial has run. No bucket setting, cloud resource, production
-source, dependency manifest, deployment template or CI workflow is changed.
-There is no measured ThimbleDB benefit and no recommendation to enable the
-feature from this evidence.
+No live on/off measurements have been captured. A subsequent cloud setup
+failed before measurements and its disposable resources were removed, as
+described below. Production source, defaults, dependency manifests, deployment
+templates and CI workflows are unchanged. There is no measured ThimbleDB
+benefit and no recommendation to enable the feature from this evidence.
 
 ## Evidence and provider behaviour
 
@@ -219,3 +220,21 @@ allowlisted cleanup in `finally`. `--cleanup` resumes removal using the private
 resource ledger. Keep that ledger until absence is verified. Public captures
 omit provider credentials, account identifiers, signing keys, application
 sessions and scope encryption keys.
+
+The first cloud setup failed Worker validation before fixture upload or caller
+provisioning. Cloudflare rejected benchmark instance-ID generation in module
+global scope, code 10021. All created resources were removed. Node unit tests
+and deployment dry-run had not detected this runtime restriction.
+Instance-ID generation now runs inside the request handler, with a regression
+test and [local workerd qualification](verify-runtime.mjs). The
+[setup-failure capture](results/setup-failure-2026-12-02.json) links the original
+runtime rejection and corrected runtime checks. The
+[corrected harness qualification](results/harness-correction-qa-2026-12-02.json)
+retains all 58 passing assertions across six suites.
+
+An unmeasured, fully cleaned pre-caller failure can continue under a new
+manifest by explicitly setting `P7_PREVIOUS_STATE` to its private ledger during
+preparation. Prior captures remain unchanged; consumed request/operation/byte
+allocations and the original campaign clock carry forward. This path rejects
+any previous performance attempt or caller provisioning. It cannot replace
+failed measurement samples.

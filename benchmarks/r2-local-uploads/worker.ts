@@ -256,9 +256,10 @@ export function createHarness() {
   const authorities = new Map<string, {
     slot: Slot; authority: ReturnType<typeof createCloudflareAuthority>; bucket: R2BucketBinding;
   }>();
-  const instance = crypto.randomUUID();
+  let instance: string | undefined;
   return {
     async fetch(request: Request, env: Environment, context: Context): Promise<Response> {
+      instance ??= crypto.randomUUID();
       const url = new URL(request.url);
       if (url.pathname === "/p7/jwks" && request.method === "GET") return json({ keys: [JSON.parse(env.P7_JWK)] });
       if (!authorised(request, env.P7_TOKEN)) return json({ error: "unauthorised" }, 401);

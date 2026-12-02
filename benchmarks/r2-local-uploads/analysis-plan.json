@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-prospective-analysis",
+  "protocolSha256": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9",
+  "preparedBeforeAnyPerformanceMeasurement": true,
+  "percentileEstimator": "Nearest rank: sorted[ceil(n * p) - 1], matching the existing regional write benchmark.",
+  "writeRatio": "Successful measured enabled p95 divided by successful measured disabled p95 within the same region/layout/size/index cell and replicate.",
+  "readRatios": "Separate uploader-side and East-US-side successful immediate read p95 ratios after acknowledged measured writes, within the same cell and replicate.",
+  "crossReplicateSummary": "Median of the three per-replicate ratios. Preserve each individual replicate ratio.",
+  "warmups": "Retain all five per fixture and arm; exclude them from latency quantiles.",
+  "failures": "Retain every failure and unknown outcome. Do not retry or replace performance samples. Compare additional candidate failures per cell and replicate.",
+  "coverage": "Require all 24 case/region cells per arm in all three replicates, all intended attempts, read checks and final validations.",
+  "correctness": "Any conditional violation, failed acknowledged read/index check, final document/index/revision mismatch or unresolved commit rejects promotion.",
+  "promotionGates": "Use protocol.json unchanged. Pooled averages or improved upload phases cannot override a failed cell.",
+  "plots": "Show each cell's median ratio and minimum/maximum replicate ratios. Publish exact per-arm p95 values, successful/failed denominators and raw captures.",
+  "missingOrInvalidData": "Mark the relevant gate failed or unqualified. Never substitute zero latency, omit the cell or assign a favourable ratio."
+}

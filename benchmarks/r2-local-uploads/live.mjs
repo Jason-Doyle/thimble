@@ -123,8 +123,10 @@ async function freeze(state) {
   if (runtime.cells().length !== planned.cells || runtime.MUTATIONS !== 35 || runtime.WARMUPS !== 5 ||
       protocol.matrix.replicates !== 3 || protocol.matrix.measuredMutationsPerCellPerArmPerReplicate !== 30 ||
       protocol.matrix.warmupMutationsPerCellPerArmPerReplicate !== 5 ||
-      state.regionalQuotas.requests * 3 + state.controllerQuota.requests + state.cleanupQuota.requests > protocol.proposedStopLimits.workerRequests ||
-      state.regionalQuotas.calls * 3 + state.controllerQuota.calls + state.cleanupQuota.calls > protocol.proposedStopLimits.objectStoreCallsIncludingSetupAndCleanup) {
+      state.regionalQuotas.requests * 3 + state.controllerQuota.requests + state.cleanupQuota.requests +
+        (state.carryoverUsed?.requests ?? 0) > protocol.proposedStopLimits.workerRequests ||
+      state.regionalQuotas.calls * 3 + state.controllerQuota.calls + state.cleanupQuota.calls +
+        (state.carryoverUsed?.calls ?? 0) > protocol.proposedStopLimits.objectStoreCallsIncludingSetupAndCleanup) {
     throw new Error("Runtime plan does not match the frozen protocol");
   }
   for (const file of state.sourceInventory) {
@@ -139,6 +141,9 @@ async function freeze(state) {
     productionBaseline: baseline, sourceCommit, sourceHashPolicy: "UTF-8 CRLF normalised to LF",
     sourceInventory: state.sourceInventory,
     bundles: state.bundles, fixtureManifest: state.fixtureManifest, tooling, planned,
+    campaignStartedAt: state.campaignStartedAt ?? null,
+    carryoverUsed: state.carryoverUsed ?? null,
+    priorAttempts: state.priorAttempts ?? [],
     existingPlan: state.existingPlan,
     resources: {
       ...state.resources,
@@ -239,10 +244,12 @@ async function execute(state, cleanupOnly = false) {
       values.set(record.key, record.value);
     }
   } catch (error) { if (error.code !== "ENOENT") throw error; }
+  const campaignStart = Date.parse(state.campaignStartedAt ?? state.startedAt ?? new Date().toISOString());
+  if (!Number.isFinite(campaignStart)) throw new Error("Invalid campaign start time");
   const controller = new Budget({
-    ...state.controllerQuota, deadline: cleanupOnly ? Date.now() + 30 * 60_000 : Date.now() + 210 * 60_000,
+    ...state.controllerQuota, deadline: campaignStart + (cleanupOnly ? 240 : 210) * 60_000,
   });
-  const cleanupBudget = new Budget({ ...state.cleanupQuota, deadline: Date.now() + 270 * 60_000 });
+  const cleanupBudget = new Budget({ ...state.cleanupQuota, deadline: campaignStart + 240 * 60_000 });
   if (state.controllerUsed) Object.assign(controller.used, state.controllerUsed);
   if (state.cleanupUsed) Object.assign(cleanupBudget.used, state.cleanupUsed);
 
@@ -274,13 +281,16 @@ async function execute(state, cleanupOnly = false) {
         headers: {
           ...(options.unauthorised ? {} : { "x-p7-token": state.token }),
           ...(value === undefined ? {} : { "content-type": "application/json" }),
+          ...options.headers,
         },
         ...(value === undefined ? {} : { body: JSON.stringify(value) }),
         signal: AbortSignal.timeout(90_000), redirect: "error", cache: "no-store",
       });
       metrics = JSON.parse(response.headers.get("x-p7-metrics") ?? "null");
       const text = await response.text();
-      const result = text ? JSON.parse(text) : null;
+      let result;
+      try { result = text ? JSON.parse(text) : null; }
+      catch { throw new Error(`Worker ${arm.arm} returned a non-JSON response (HTTP ${response.status})`); }
       if (options.unauthorised && response.status === 401) metrics = emptyMetrics();
       if (response.status !== (options.status ?? 200)) throw new Error(`Worker ${arm.arm} ${route.split("?")[0]} failed (HTTP ${response.status})`);
       return result;
@@ -295,7 +305,7 @@ async function execute(state, cleanupOnly = false) {
 
   async function collect() {
     const arm = state.resources.arms[0];
-    if (!state.created.workers.includes(arm.worker) || state.cleanup?.complete) return;
+    if (!state.created.workers.includes(arm.worker) || !state.dataUploadStarted || state.cleanup?.complete) return;
     let cursor;
     do {
       const page = await worker(arm, `/p7/results${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`);
@@ -354,6 +364,8 @@ async function execute(state, cleanupOnly = false) {
       runId: state.runId, executionManifestSha256: state.manifestSha256,
       productionBaseline: baseline, sourceCommit: state.sourceCommit,
       startedAt: state.startedAt ?? null, capturedAt: new Date().toISOString(),
+      campaignStartedAt: state.campaignStartedAt ?? state.startedAt ?? null,
+      carryoverUsed: state.carryoverUsed ?? null, priorAttempts: state.priorAttempts ?? [],
       bundles: state.bundles, fixtureManifest: state.fixtureManifest,
       events: state.events, controllerBudget: controller.used, cleanupBudget: cleanupBudget.used,
       callerLogs: state.callerLogs ?? [],
@@ -379,7 +391,8 @@ async function execute(state, cleanupOnly = false) {
 
   async function provision() {
     state.startedAt = new Date().toISOString();
-    state.trialDeadline = Date.now() + 210 * 60_000;
+    state.campaignStartedAt ??= state.startedAt;
+    state.trialDeadline = Date.parse(state.campaignStartedAt) + 210 * 60_000;
     await saveState(state);
     for (const arm of state.resources.arms) {
       if (!await absent(() => cloud.cf("GET", `/r2/buckets/${arm.bucket}`)) ||
@@ -454,6 +467,22 @@ async function execute(state, cleanupOnly = false) {
       for (const route of ["/p7/fixtures", "/p7/verify", "/p7/result", "/p7/cleanup"]) {
         await worker(arm, route, {}, { unauthorised: true, status: 401 });
       }
+    }
+    state.dataUploadStarted = true;
+    await saveState(state);
+    const smokeKey = await importPKCS8(state.signingKey, "RS256");
+    const smokeJwt = await new SignJWT({
+      tid: state.runId, roles: ["thimble.tenant.writer"], scp: "thimble.access",
+    }).setProtectedHeader({ alg: "RS256", kid: state.runId })
+      .setIssuer("https://p7-identity.example.test").setAudience("thimbledb-p7")
+      .setSubject(`${state.runId}-setup-smoke`).setIssuedAt().setExpirationTime("5m").sign(smokeKey);
+    for (const arm of state.resources.arms) {
+      const peerRequest = controller.reserve(0, 0);
+      peerRequest(emptyMetrics());
+      await worker(arm, "/api/auth/oidc/p7/session", {}, {
+        headers: { origin: "https://p7.example.test", authorization: `Bearer ${smokeJwt}` },
+      });
+      await event("production-oidc-preflight-passed", { arm: arm.arm });
     }
     const objects = JSON.parse(await readFile(path.join(state.directory, "fixture-upload.json"), "utf8"));
     for (const arm of state.resources.arms) {
@@ -663,7 +692,7 @@ async function execute(state, cleanupOnly = false) {
       if (!state.created.buckets.includes(arm.bucket)) continue;
       try {
         if (!await absent(() => cloud.cf("GET", `/r2/buckets/${arm.bucket}`))) {
-          if (state.created.workers.includes(arm.worker)) {
+          if (state.dataUploadStarted && state.created.workers.includes(arm.worker)) {
             for (;;) {
               const response = await worker(arm, "/p7/cleanup", {}, { cleanup: true, maximumCalls: 501 });
               if (!response.deleted) break;
@@ -740,6 +769,15 @@ async function execute(state, cleanupOnly = false) {
     }
   } catch (error) {
     state.executionError = { name: error.name, message: error.message };
+    if (typeof error.commandStderr === "string") {
+      const code = error.commandStderr.match(/\[code:\s*(\d+)\]/)?.[1];
+      if (code) state.executionError.providerValidationCode = Number(code);
+      let detail = error.commandStderr;
+      for (const value of [state.token, state.masterKey, state.signingKey, cloud.cfToken, state.accountId, state.subscriptionId]) {
+        if (value) detail = detail.replaceAll(value, "<redacted>");
+      }
+      await writeFile(path.join(state.directory, "command-stderr.txt"), detail, { mode: 0o600 });
+    }
     await event("execution-failed", state.executionError);
   } finally { await cleanup(); }
   return { runId: state.runId, error: state.executionError ?? null, cleanup: state.cleanup.complete, rawSha256: state.rawSha256 };
@@ -785,6 +823,7 @@ async function main() {
   else if (operation === "--freeze") result = await freeze(state);
   else result = await execute(state, operation === "--cleanup");
   console.log(JSON.stringify(result));
+  if (result?.error) process.exitCode = 1;
 }
 
 await main().catch((error) => {
