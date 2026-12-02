@@ -6,6 +6,14 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Guarded Trie and Snapshot HEAD cache publication against delayed 200/304
+  responses replacing newer visible revisions or restoring obsolete validators.
+  Individual HEAD responses are validated before insertion. Client-local
+  publication and invalidation ordering also applies without Web Locks.
+  Failed bundle cache writes drain before later publication. TTLs, public
+  options and stored formats are unchanged. Physical restores that lower
+  revisions require cache invalidation.
+
 - Coalesced overlapping cold point-read bundles for the same document within
   one browser client lifecycle. Returned documents remain independently
   mutable, settled requests are forgotten, and newer cached writes retain

@@ -200,6 +200,32 @@ A successful write response contains:
 This removes a read-after-write round trip and lets other tabs update through
 BroadcastChannel.
 
+### Cached HEAD publication
+
+Individual Trie and Snapshot HEAD responses are validated before cache insertion.
+When publishing a 200/304 result, the client retains a valid cached HEAD with
+a higher application revision. A valid equal-revision 200 can still replace
+the validator. A 304 cannot replace or freshen a valid cached entry whose ETag
+differs from the validator captured for that request.
+
+Discarded responses leave the retained entry's value, ETag and freshness
+timestamps unchanged. An accepted response uses the existing response-completion
+TTL semantics. HEAD publication, bundle cache application and their invalidation
+cleanup share client-local ordering even without Web Locks. Failed bundle
+application drains outstanding cache writes before releasing that ordering.
+Existing named Web Locks remain in use where available.
+
+These are application-cache rules for `GET` of `HEAD.json`, not an ordering
+inferred from opaque ETags. They protect newer valid HEADs visible to this
+client's retained cache; they do not establish cross-client linearizability.
+Missing-HEAD and offline fallback behaviour is unchanged. An offline fallback
+can still return the version captured when its request started. Cache-disabled
+clients have no retained-HEAD protection, and administrative revision resets
+require cache invalidation; a TTL alone does not remove a higher cached revision.
+
+The [local correctness qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/monotonic-head-publication/README.md)
+records controlled response/write schedules, lifecycle controls and limitations.
+
 ## Bounded point-read bundle
 
 Version 3.1 authorities with `readBundles: true` or

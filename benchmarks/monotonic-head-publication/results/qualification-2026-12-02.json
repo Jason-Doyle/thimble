@@ -1,0 +1,1288 @@
+{
+  "schemaVersion": 1,
+  "kind": "derived-local-qualification-observations",
+  "baseline": "2c190e2d8a010c9606e04762c4d224f19149cb4c",
+  "runtimeSourceCommit": "32b743d139563901734183d25ebaf3eede3d7321",
+  "sourceInputs": [
+    {
+      "path": "src/browser/client.ts",
+      "sha256": "2902062de927e7c78b7f802acace0fd8b289865235171b5141376be2aa89afc0"
+    },
+    {
+      "path": "tests/browser-head-publication.test.ts",
+      "sha256": "74911cf2110cd54e4f7f9f01ace0b082b9b22f653f756c976b70c2b9401738ed"
+    },
+    {
+      "path": "tests/e2e/head-publication.spec.ts",
+      "sha256": "744ba516f6bf145ca9bea09f5d2347366a57aac8b6c24d342d95043a2ae8d638"
+    }
+  ],
+  "extraction": "Case labels, statuses and first lines of every reported error are extracted from local test-runner JSON. Paths, runner configuration, stack frames and diagnostic timings are omitted. These are derived observations, not the raw HTTP matrix. The superseded browser interception fixture ran before the source freeze; the runtime client was unchanged between browser attempts.",
+  "runs": [
+    {
+      "label": "exact-baseline-focused",
+      "command": "npx vitest run --config benchmarks\\monotonic-head-publication\\baseline-vitest.config.ts",
+      "expectedFailure": true,
+      "counts": {
+        "total": 30,
+        "passed": 18,
+        "failed": 12,
+        "pending": 0
+      },
+      "cases": [
+        {
+          "name": "trie HEAD publication does not roll a newer cached write backwards after a delayed 200",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(3) } to deeply equal { Object (id, title, ...) }"
+          ]
+        },
+        {
+          "name": "trie HEAD publication does not roll a newer cached write backwards after a delayed 304",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(3) } to deeply equal { Object (id, title, ...) }"
+          ]
+        },
+        {
+          "name": "trie HEAD publication does not restore or freshen a validator replaced during a pending 304",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(6) } to deeply equal { \u2026(6) }"
+          ]
+        },
+        {
+          "name": "trie HEAD publication accepts an authoritative equal-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication accepts an authoritative newer-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication rejects malformed incoming HEADs without poisoning a valid cached entry",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(6) } to deeply equal { \u2026(6) }"
+          ]
+        },
+        {
+          "name": "trie HEAD publication recovers a malformed cached HEAD from a valid response",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication does not hide 401 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication does not hide 403 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication rejects a delayed HEAD after logout without repopulating cache",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication drains an in-flight HEAD cache write before logout cleanup",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(6) } to be null"
+          ]
+        },
+        {
+          "name": "trie HEAD publication preserves the existing missing fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication preserves the existing offline fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not roll a newer cached write backwards after a delayed 200",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(3) } to deeply equal { Object (id, title, ...) }"
+          ]
+        },
+        {
+          "name": "snapshot HEAD publication does not roll a newer cached write backwards after a delayed 304",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(3) } to deeply equal { Object (id, title, ...) }"
+          ]
+        },
+        {
+          "name": "snapshot HEAD publication does not restore or freshen a validator replaced during a pending 304",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(6) } to deeply equal { \u2026(6) }"
+          ]
+        },
+        {
+          "name": "snapshot HEAD publication accepts an authoritative equal-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication accepts an authoritative newer-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication rejects malformed incoming HEADs without poisoning a valid cached entry",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(6) } to deeply equal { \u2026(6) }"
+          ]
+        },
+        {
+          "name": "snapshot HEAD publication recovers a malformed cached HEAD from a valid response",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not hide 401 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not hide 403 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication rejects a delayed HEAD after logout without repopulating cache",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication drains an in-flight HEAD cache write before logout cleanup",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { \u2026(6) } to be null"
+          ]
+        },
+        {
+          "name": "snapshot HEAD publication preserves the existing missing fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication preserves the existing offline fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "orders an interleaved bundle and HEAD publication without Web Locks",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected true to be false // Object.is equality"
+          ]
+        },
+        {
+          "name": "does not poison the publication queue after a failed cache write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "drains a failed bundle before allowing a newer HEAD publication",
+          "status": "failed",
+          "errors": [
+            "AssertionError: expected { revision: 2, \u2026(1) } to deeply equal { revision: 3, \u2026(1) }"
+          ]
+        },
+        {
+          "name": "does not introduce retained-HEAD visibility when caching is disabled",
+          "status": "passed",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "label": "candidate-related-client-paths",
+      "command": "npx vitest run tests\\browser-head-publication.test.ts tests\\browser-client.test.ts tests\\browser-connect.test.ts tests\\browser-cache-limits.test.ts tests\\browser-cache-failure.test.ts tests\\remote-reader.test.ts tests\\read-bundle.test.ts",
+      "expectedFailure": false,
+      "counts": {
+        "total": 127,
+        "passed": 127,
+        "failed": 0,
+        "pending": 0
+      },
+      "cases": [
+        {
+          "name": "TieredObjectCache failure handling does not claim custom-adapter properties as diagnostic hooks",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "TieredObjectCache failure handling continues with memory when IndexedDB is unavailable",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "TieredObjectCache failure handling surfaces persistent deletion failures during logout cleanup",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching evicts by checked recency rather than object-key order",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching enforces the byte budget independently of the entry budget",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching does not evict other entries for an oversized value",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching charges UTF-8 metadata and encrypted value bytes",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching removes a stale persisted value when its replacement cannot fit",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching accounts for replacement bytes without counting a second entry",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching trims legacy entries without a database-version change",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching preserves other namespaces and their device keys",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching serialises concurrent writers without evicting their shared key",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching does not add write transactions for memory or IndexedDB hits",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching leaves persistence unbounded when limits are omitted",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching does not scan or add transactions to the default write path",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching rejects invalid limits: 0",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching rejects invalid limits: -1",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching rejects invalid limits: 1.5",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching rejects invalid limits: NaN",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching rejects invalid limits: Infinity",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded IndexedDB caching rejects invalid limits: 9007199254740992",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery rolls back a failed write and retries once after committed eviction",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery falls back to memory after a second quota failure",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery handles quota errors reported asynchronously at transaction abort",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery deletes no more than 32 entries in one quota recovery",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery does not recover other errors or commit their staged eviction",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery does not retry a quota failure when its namespace has nothing to evict",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery leaves the default quota-failure policy unchanged",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded quota recovery resets diagnostics without re-enabling failed persistence",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client coalesces overlapping cold trie bundles and returns independent documents",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client coalesces overlapping cold snapshot bundles and returns independent documents",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client evicts a shared bundle failure so a later cold read can retry",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client coalesces a missing-document bundle without treating it as a fallback",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client uses a newer cached write instead of joining an older in-flight bundle",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client shares only the overlapping bundle fallback and preserves object reads",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client retains 401 rejection for every coalesced bundle waiter",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client retains 403 rejection for every coalesced bundle waiter",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client does not share bundle work across client scopes",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client does not combine the same document ID in different collections",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects every shared bundle waiter when logout precedes its response",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client uses one cold read bundle and reuses its cached objects",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client falls back to individual objects when a bundle is unavailable",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client serves warm content reads from memory and revalidates HEAD",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client starts the refreshed trie HEAD TTL when a slow 304 completes",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client starts the refreshed snapshot HEAD TTL when a slow 304 completes",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client reads immutable snapshot collections through the same cache",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects oversized snapshot scans from HEAD metadata before page fetch",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client validates snapshot tombstone metadata before bounded queries",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects snapshot stored records bounds before page fetch",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects snapshot tombstones bounds before page fetch",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects snapshot decoded bytes bounds before page fetch",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client caches only routing objects under the locations policy",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client restores cached content from IndexedDB after memory is cleared",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client uses a cached HEAD and immutable nodes when revalidation is offline",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects unauthorized cached reads (bounded=false)",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects unauthorized cached reads (bounded=true)",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client broadcasts logout across scope-specific clients",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client clearing objects preserves another tab's device key (bounded=false)",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client clearing objects preserves another tab's device key (bounded=true)",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client uses one persisted device key during concurrent first use without Web Locks",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client destroys scope data and blocks reads after logout (bounded=false)",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client destroys scope data and blocks reads after logout (bounded=true)",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client destroys dormant legacy cache namespaces for one authority",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client keeps read access after a denied write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client still performs authority cleanup after a scope read denial",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client does not roll cached HEAD backwards when bundles arrive out of order",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client does not repopulate cache when a write finishes after logout",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client does not return or cache a delayed read after logout",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client reports persistent cache purge failures during logout",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client retries failed non-broadcast disposal cleanup",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects stale layout clients before reading retired data",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "ThimbleDB browser client rejects clients after the active scope key changes",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory creates a ready client from authority configuration",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory applies opt-in limits to the built-in persistent namespace",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory rejects limits with disabled persistence rather than silently ignoring them",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory rejects limits with custom persistence rather than silently ignoring them",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory rejects a bounded custom delegate whose eviction could remove the cleanup registry",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory retains support for an unbounded custom IndexedDB delegate",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory imports encrypted scope grants",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory targets mutations at the configured authority origin",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory uses an advertised mutation batch endpoint",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory does not silently split a batch when the capability is absent",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory uses an advertised point-read bundle endpoint",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory rejects malformed authority configuration",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory rejects duplicate scope keys",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory isolates reused custom memory caches by scope",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory isolates reused custom persistent caches by scope",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "browser connection factory purges dormant pre-registry caches on authority logout",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication does not roll a newer cached write backwards after a delayed 200",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication does not roll a newer cached write backwards after a delayed 304",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication does not restore or freshen a validator replaced during a pending 304",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication accepts an authoritative equal-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication accepts an authoritative newer-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication rejects malformed incoming HEADs without poisoning a valid cached entry",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication recovers a malformed cached HEAD from a valid response",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication does not hide 401 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication does not hide 403 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication rejects a delayed HEAD after logout without repopulating cache",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication drains an in-flight HEAD cache write before logout cleanup",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication preserves the existing missing fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "trie HEAD publication preserves the existing offline fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not roll a newer cached write backwards after a delayed 200",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not roll a newer cached write backwards after a delayed 304",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not restore or freshen a validator replaced during a pending 304",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication accepts an authoritative equal-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication accepts an authoritative newer-revision 200 after a write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication rejects malformed incoming HEADs without poisoning a valid cached entry",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication recovers a malformed cached HEAD from a valid response",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not hide 401 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication does not hide 403 behind a newer cached write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication rejects a delayed HEAD after logout without repopulating cache",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication drains an in-flight HEAD cache write before logout cleanup",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication preserves the existing missing fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "snapshot HEAD publication preserves the existing offline fallback boundary",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "orders an interleaved bundle and HEAD publication without Web Locks",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "does not poison the publication queue after a failed cache write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "drains a failed bundle before allowing a newer HEAD publication",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "does not introduce retained-HEAD visibility when caching is disabled",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded point-read bundles returns the current trie document and cache objects",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded point-read bundles returns the current snapshot document and cache objects",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded point-read bundles rejects an oversized snapshot before loading its page",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded point-read bundles rejects a trie bundle before loading a disallowed leaf",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded point-read bundles bounds the complete serialized response including the document copy",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "HttpJsonObjectReader invokes browser fetch with the global receiver",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "HttpJsonObjectReader decodes encrypted scoped objects without exposing raw bytes",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "HttpJsonObjectReader rejects browser envelope output above the configured limit",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "HttpPointReadBundleReader handles slash-heavy base paths without regex backtracking",
+          "status": "passed",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "label": "query-and-mutation-controls",
+      "command": "npx vitest run tests\\query.test.ts tests\\mutation-batch.test.ts",
+      "expectedFailure": false,
+      "counts": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "pending": 0
+      },
+      "cases": [
+        {
+          "name": "mutation batches rejects oversized and duplicate document groups",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "mutation batches returns a bounded snapshot cache bundle for all changed documents",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "mutation batches returns a bounded trie cache bundle for all changed documents",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "mutation batches falls back to a partial cache bundle after a committed write",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded query evaluator filters, orders, and limits documents deterministically",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded query evaluator recognizes ID equality as a point-read plan",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded query evaluator rejects scans above the configured bound",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded query evaluator rejects invalid limits and unbounded in lists",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "bounded query evaluator rejects malformed and excessively large expression trees",
+          "status": "passed",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "label": "superseded-browser-fixture",
+      "harness": "Playwright interception: WebKit rejects route.fulfill with 304; four fixture failures, not successful client qualifications",
+      "command": "npx playwright test 'head-publication\\.spec\\.ts' --reporter=list,json",
+      "counts": {
+        "total": 24,
+        "passed": 20,
+        "failed": 4
+      },
+      "cases": [
+        {
+          "name": "retains a newer trie write after 200 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "failed",
+          "errors": [
+            "Error: route.fulfill: Cannot fulfill with redirect status: 304",
+            "Error: page.evaluate: Target page, context or browser has been closed"
+          ]
+        },
+        {
+          "name": "retains a newer trie write after 200 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "failed",
+          "errors": [
+            "Error: route.fulfill: Cannot fulfill with redirect status: 304",
+            "Error: page.evaluate: Target page, context or browser has been closed"
+          ]
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "failed",
+          "errors": [
+            "Error: route.fulfill: Cannot fulfill with redirect status: 304",
+            "Error: page.evaluate: Target page, context or browser has been closed"
+          ]
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "failed",
+          "errors": [
+            "Error: route.fulfill: Cannot fulfill with redirect status: 304",
+            "Error: page.evaluate: Target page, context or browser has been closed"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "qualified-real-http-browsers",
+      "harness": "Real loopback HTTP, actual native fetch and Web Locks, production encrypted IndexedDB, memory cleared after the newer write",
+      "command": "npx playwright test 'head-publication\\.spec\\.ts' --reporter=list,json",
+      "counts": {
+        "total": 24,
+        "passed": 24,
+        "failed": 0
+      },
+      "cases": [
+        {
+          "name": "retains a newer trie write after 200 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with content caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with locations caching",
+          "browser": "chromium",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with content caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with locations caching",
+          "browser": "firefox",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 200 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer trie write after 304 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with content caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 200 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "retains a newer snapshot write after 304 with locations caching",
+          "browser": "webkit",
+          "retry": 0,
+          "status": "passed",
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="305" viewBox="0 0 720 305" role="img" aria-labelledby="title description">
+<title id="title">Controlled HEAD publication failures</title><desc id="description">Incorrect trials among 12 per stale-response schedule and arm. Local correctness evidence, not a latency or throughput comparison.</desc>
+<rect width="720" height="305" fill="white"/><g font-family="sans-serif" font-size="14" fill="#111827"><text x="15" y="24">Incorrect controlled trials (lower is better)</text><text x="15" y="55">Delayed 200 after write</text>
+<rect x="295" y="40" width="240" height="20" fill="#b45309"/><text x="545" y="55">12/12 baseline</text>
+<rect x="295" y="65" width="0" height="20" fill="#0369a1"/><text x="305" y="80">0/12 candidate</text>
+<text x="15" y="130">Delayed 304 after write</text>
+<rect x="295" y="115" width="240" height="20" fill="#b45309"/><text x="545" y="130">12/12 baseline</text>
+<rect x="295" y="140" width="0" height="20" fill="#0369a1"/><text x="305" y="155">0/12 candidate</text>
+<text x="15" y="205">304 after validator replacement</text>
+<rect x="295" y="190" width="240" height="20" fill="#b45309"/><text x="545" y="205">12/12 baseline</text>
+<rect x="295" y="215" width="0" height="20" fill="#0369a1"/><text x="305" y="230">0/12 candidate</text><text x="15" y="290">2 layouts x 2 cache policies x 3 replicates per schedule and arm</text></g></svg>

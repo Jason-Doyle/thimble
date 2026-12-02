@@ -48,6 +48,11 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
+The [HEAD publication qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/monotonic-head-publication/README.md)
+examines delayed 200/304 responses overlapping newer cached writes in both
+layouts. It changes neither TTLs nor configuration and makes no cloud-latency
+or cross-client consistency claim.
+
 Enable the opt-in bounded mutation-batch path with:
 
 ```powershell
