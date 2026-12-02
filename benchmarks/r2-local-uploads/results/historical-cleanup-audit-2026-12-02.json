@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-historical-resource-absence-audit",
+  "checkedAt": "2026-12-02T07:15:38.096Z",
+  "scope": "Five completed unmeasured setup attempts only; excludes the separately allowlisted active trial",
+  "checks": [
+    {
+      "runId": "p7-2d447759f7",
+      "completedCleanupRecorded": true,
+      "arms": [
+        {
+          "arm": "A",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        },
+        {
+          "arm": "B",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        }
+      ],
+      "callerResourceGroupAbsent": true,
+      "syntheticCredentialFieldsScrubbed": true,
+      "credentialFilesAbsent": {
+        "near-key.pem": true,
+        "fixture-upload.json": true,
+        "worker-secrets.json": true
+      },
+      "passed": true
+    },
+    {
+      "runId": "p7-8072f5cc96",
+      "completedCleanupRecorded": true,
+      "arms": [
+        {
+          "arm": "A",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        },
+        {
+          "arm": "B",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        }
+      ],
+      "callerResourceGroupAbsent": true,
+      "syntheticCredentialFieldsScrubbed": true,
+      "credentialFilesAbsent": {
+        "near-key.pem": true,
+        "fixture-upload.json": true,
+        "worker-secrets.json": true
+      },
+      "passed": true
+    },
+    {
+      "runId": "p7-05e81877a1",
+      "completedCleanupRecorded": true,
+      "arms": [
+        {
+          "arm": "A",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        },
+        {
+          "arm": "B",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        }
+      ],
+      "callerResourceGroupAbsent": true,
+      "syntheticCredentialFieldsScrubbed": true,
+      "credentialFilesAbsent": {
+        "near-key.pem": true,
+        "fixture-upload.json": true,
+        "worker-secrets.json": true
+      },
+      "passed": true
+    },
+    {
+      "runId": "p7-0e017d1e18",
+      "completedCleanupRecorded": true,
+      "arms": [
+        {
+          "arm": "A",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        },
+        {
+          "arm": "B",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        }
+      ],
+      "callerResourceGroupAbsent": true,
+      "syntheticCredentialFieldsScrubbed": true,
+      "credentialFilesAbsent": {
+        "near-key.pem": true,
+        "fixture-upload.json": true,
+        "worker-secrets.json": true
+      },
+      "passed": true
+    },
+    {
+      "runId": "p7-6bdc0087d1",
+      "completedCleanupRecorded": true,
+      "arms": [
+        {
+          "arm": "A",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        },
+        {
+          "arm": "B",
+          "bucketAbsent": true,
+          "workerAbsent": true
+        }
+      ],
+      "callerResourceGroupAbsent": true,
+      "syntheticCredentialFieldsScrubbed": true,
+      "credentialFilesAbsent": {
+        "near-key.pem": true,
+        "fixture-upload.json": true,
+        "worker-secrets.json": true
+      },
+      "passed": true
+    }
+  ],
+  "allPassed": true
+}

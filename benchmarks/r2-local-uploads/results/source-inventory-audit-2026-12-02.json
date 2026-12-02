@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "kind": "frozen-execution-source-provenance-audit",
+  "checkedAt": "2026-12-02T07:13:37.121Z",
+  "inputHashPolicy": "UTF-8 CRLF normalised to LF",
+  "totalInputComparisons": 490,
+  "allMatchCommittedGitBlobs": true,
+  "manifests": [
+    {
+      "file": "live-p7-05e81877a1-manifest.json",
+      "runId": "p7-05e81877a1",
+      "manifestSha256": "2c32f4bbb6594fdc5e3ec9101ae82d334676cb6b0733ff5231defbb3efb24723",
+      "sourceCommit": "0db8962d38b0c160da3011825422ad04e4bb319e",
+      "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+      "inputs": 81,
+      "allMatch": true
+    },
+    {
+      "file": "live-p7-0e017d1e18-manifest.json",
+      "runId": "p7-0e017d1e18",
+      "manifestSha256": "9163640b55629868daf0b608a93e5e509b5cc13d4a03539b1e4c1e605d250440",
+      "sourceCommit": "20da560054f25eda2bcb404fbdb50a35d82c3de7",
+      "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+      "inputs": 81,
+      "allMatch": true
+    },
+    {
+      "file": "live-p7-2d447759f7-manifest.json",
+      "runId": "p7-2d447759f7",
+      "manifestSha256": "57b1877bd5e2d0ea98a5f0700198999fa4995b938ee3cd053fb4d5b10d3b7f05",
+      "sourceCommit": "a135c1a9ac9378c6cdab78fe50457c12cc38b387",
+      "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+      "inputs": 79,
+      "allMatch": true
+    },
+    {
+      "file": "live-p7-6bdc0087d1-manifest.json",
+      "runId": "p7-6bdc0087d1",
+      "manifestSha256": "7b9e0132709618590fd5cdfa5c5f3643cc6d3a35c9d353a8bd1cf8a202ff597d",
+      "sourceCommit": "ec9c25802016d774c94aeb05aa1df7b54f3b4de4",
+      "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+      "inputs": 84,
+      "allMatch": true
+    },
+    {
+      "file": "live-p7-8072f5cc96-manifest.json",
+      "runId": "p7-8072f5cc96",
+      "manifestSha256": "27fbac7bae14278e8e16d732cb43479ab4f6bd67efa538e37086d45887add585",
+      "sourceCommit": "959fa5fc34ac4db3e20795f10b3224c2944d7606",
+      "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+      "inputs": 81,
+      "allMatch": true
+    },
+    {
+      "file": "live-p7-cc7bf2fe2b-manifest.json",
+      "runId": "p7-cc7bf2fe2b",
+      "manifestSha256": "2d8f169e8679e34b05652e4db31d69b23c93045a7154641982614e391ba11b8d",
+      "sourceCommit": "fe524f83641428626c22f2e83380c968318966a1",
+      "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+      "inputs": 84,
+      "allMatch": true
+    }
+  ],
+  "limitation": "Source provenance only; no provider-performance conclusion"
+}

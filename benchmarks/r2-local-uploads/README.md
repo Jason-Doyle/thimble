@@ -290,6 +290,11 @@ authorisation and budget failures stop immediately. This bounded setup
 readiness check does not retry mutations or replace performance samples.
 The [batch-readiness qualification](results/readiness-batch-qa-2026-12-02.json)
 retains its focused regression cases and the complete 77-assertion run.
+The [source-inventory audit](results/source-inventory-audit-2026-12-02.json)
+independently matches all 490 frozen inputs across six manifests to committed
+Git blobs. The [historical cleanup audit](results/historical-cleanup-audit-2026-12-02.json)
+separately confirms absence and credential scrubbing for the first five
+completed setups; it excludes the continuing trial.
 
 ## Frozen-gate analysis
 
