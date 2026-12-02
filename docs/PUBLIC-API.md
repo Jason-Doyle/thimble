@@ -315,8 +315,18 @@ peer dependency.
 
 ## Supported runtimes
 
-- Node.js 22 or newer
+- Node.js 22 or newer for the installed package and Node authority
 - current and previous stable Chromium
 - current and previous stable Firefox
 - current and previous stable WebKit/Safari
 - ESM only
+
+Use a fully patched, maintained Node LTS release. Repository and generated-app
+development need Node 22.12.0 or newer; the static website needs 22.23.4 or newer.
+These tooling requirements do not raise the published library engine range.
+The optional SQLite adapter needs Node's built-in `node:sqlite` API, available
+without startup flags from Node 22.13.0. Optional provider SDKs may impose
+their own Node requirements.
+
+See [development requirements and runtime qualification](DEVELOPMENT.md#node-requirements)
+for the separate package, tooling and website checks.

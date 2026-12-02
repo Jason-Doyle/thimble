@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { build } from "vite";
+import { npmInvocation } from "./npm-invocation.mjs";
 
 const root = process.cwd();
 const rootPackage = JSON.parse(
@@ -428,10 +429,11 @@ try {
 }
 
 function run(args, cwd) {
-  const result = spawnSync("npm", args, {
+  const invocation = npmInvocation(args);
+  const result = spawnSync(invocation.command, invocation.args, {
     cwd,
     encoding: "utf8",
-    shell: process.platform === "win32",
+    shell: invocation.shell,
     stdio: ["ignore", "pipe", "pipe"],
   });
   if (result.error) {

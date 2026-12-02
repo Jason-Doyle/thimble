@@ -163,8 +163,17 @@ npx thimbledb ingest `
   --out ".\notes-archive"
 ```
 
-The SQLite adapter uses Node's built-in SQLite API, which is experimental in
-Node.js 22.
+The SQLite adapter uses Node's built-in `node:sqlite` API, which is
+experimental in Node.js 22. Use Node 22.13.0 or newer to access it without a
+startup flag; Node 22.0.0 does not include it. Earlier Node 22 releases from
+22.5.0 require `--experimental-sqlite`, as documented in the
+[Node SQLite module history](https://nodejs.org/docs/latest-v22.x/api/sqlite.html).
+Prefer a patched, maintained LTS release.
+
+This feature-specific requirement does not raise the core package's Node 22
+floor. Importing `thimbledb/migration` does not load SQLite until a SQLite
+operation is requested. See [runtime qualification](DEVELOPMENT.md#runtime-qualification)
+for the supported capability checks.
 
 ## PostgreSQL into ThimbleDB
 

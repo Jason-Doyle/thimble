@@ -246,6 +246,12 @@ Or install the package directly:
 npm install thimbledb
 ```
 
+The installed ESM library and Node authority support Node 22 or newer.
+Use a patched, maintained LTS release. Generated Vite app development requires
+Node 22.12.0 or newer; the repository website requires 22.23.4 or newer.
+See [Node requirements and runtime qualification](docs/DEVELOPMENT.md#node-requirements)
+for tooling and optional SQLite limits.
+
 Generate the recommended Microsoft Entra delegated scope and application
 roles:
 

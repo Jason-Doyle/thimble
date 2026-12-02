@@ -142,6 +142,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "verify:package": "node scripts/verify-package.mjs",
+    "verify:node-runtime": "node scripts/verify-node-runtime.mjs",
     "verify:request-diagnostics-worker": "node scripts/verify-request-diagnostics-worker.mjs",
     "verify:scaffold": "node scripts/verify-scaffold.mjs",
     "verify:docs": "node scripts/verify-docs.mjs",
