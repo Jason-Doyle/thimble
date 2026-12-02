@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P9: revision- and validator-aware cached HEAD publication",
+  "baseline": "2c190e2d8a010c9606e04762c4d224f19149cb4c",
+  "scope": "Local correctness qualification; no cloud, dependencies, runtime upgrade, infrastructure, configuration, TTL, default, wire or stored-format changes",
+  "hypothesis": "Delayed valid 200/304 responses can be prevented from replacing a newer valid HEAD already visible in the client cache",
+  "publicationRules": [
+    "Parse an incoming HEAD before changing the cache; a malformed response remains an error",
+    "Prefer a valid current cached HEAD whose application revision exceeds the incoming revision",
+    "For 304 only, do not replace or freshen a current entry whose ETag differs from the request's cached validator",
+    "A valid equal-revision or higher-revision 200 response remains authoritative when no higher cached revision exists",
+    "A discarded response does not advance the retained HEAD's checkedAt or change its ETag or value",
+    "Coordinate HEAD and same-client bundle publication, including when Web Locks are unavailable",
+    "A failed publication must not poison later publication work",
+    "Malformed cached values must not prevent recovery from a valid response"
+  ],
+  "matrix": {
+    "layouts": ["trie", "snapshot"],
+    "cachePolicies": ["content", "locations"],
+    "replicates": 3,
+    "schedules": [
+      "cold-200-before-write",
+      "cold-200-after-write",
+      "cached-304-after-write",
+      "cached-304-after-validator-replacement",
+      "newer-200-after-write",
+      "equal-200-after-write"
+    ],
+    "trialsPerArm": 72,
+    "transport": "Bounded loopback HTTP using production byte/envelope readers and production-engine-generated HEADs and immutable objects",
+    "ordering": "Deterministic request/response gates; alternate baseline/candidate order by case and replicate",
+    "cache": "Fresh memory-only client/cache per trial; encrypted IndexedDB and Web Locks qualified separately in native browsers",
+    "timers": "Diagnostic only; no latency or throughput inference"
+  },
+  "hardGates": [
+    "All candidate trials return the schedule's expected document and retain the expected valid HEAD revision, ETag and checkedAt",
+    "The baseline exposes the delayed-200/304 rollback and obsolete-validator failures; normal before-write/equal/newer controls remain valid",
+    "An old 304 cannot grant new freshness to a replacement validator",
+    "Equal/newer valid 200 responses are not pinned behind a previous cached entry",
+    "Controlled publication interleaving with a bundle cannot roll HEAD backwards without Web Locks",
+    "401/403, logout, layout and key-generation rejection remain effective; no cache repopulation after invalidation",
+    "Missing HEAD and offline fallback behaviour are preserved; no general linearizability or cache-disabled visibility guarantee is introduced",
+    "Malformed incoming HEADs do not poison a valid cache; valid responses can replace malformed cached entries",
+    "Publication failure does not block later reads, bundles or cleanup",
+    "No extra remote requests are introduced in the controlled cases; metrics reflect actual transport work",
+    "Normal HEAD publication adds at most one cache lookup; there is no polling or retained response cache",
+    "Existing client, connection, reader, cache, query, bundle and mutation tests and relevant native browser tests pass",
+    "Exact baseline and tested source are frozen before capture; all individual trials and failures are retained without overwriting evidence"
+  ],
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "correctness": 35,
+      "freshnessAndFailureSemantics": 20,
+      "reproducibleEvidence": 20,
+      "compatibilityAndScope": 15,
+      "operationalSimplicity": 10
+    },
+    "benefitCriterion": "Eliminate the reproduced stale publication/validator failures in every tested candidate case, while all positive and lifecycle controls pass",
+    "claimBoundary": "Protection for valid newer HEADs visible in this client's retained cache; no global cross-client linearizability, adaptive TTL, backend consistency, generic speedup or provider-cost claim"
+  },
+  "limits": {
+    "loopbackOnly": true,
+    "maximumHttpRequests": 5000,
+    "maximumRunMinutes": 10,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4",
+    "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2",
+    "https://github.com/Jason-Doyle/thimble/blob/7dee53387718b95b0acc6cb256ba139ca2cd5bee/benchmarks/adaptive-head-revalidation/RESULTS.md"
+  ]
+}
