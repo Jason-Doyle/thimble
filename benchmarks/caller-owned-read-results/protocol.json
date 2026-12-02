@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P10: caller-owned browser read results",
+  "baseline": "243aa545bb8bed7d77dc2851eb018628c4671850",
+  "scope": "Local correctness and logical copy-volume qualification; no cloud, dependencies, runtime upgrade, infrastructure, configuration, TTL, wire or stored-format changes",
+  "hypothesis": "Copying selected public read outputs can prevent callers from mutating shared immutable-read values without duplicating transport or copying whole pages for individual documents",
+  "discovery": "Before production edits, two concurrent Snapshot get calls with cache policy none shared one page request, returned the same object and exposed a first caller's mutation to the second caller",
+  "ownershipRules": [
+    "ThimbleClient get, scan and queryDocuments return independently mutable documents, including nested objects and arrays",
+    "Mutation by an earlier caller cannot change a still-pending caller's result or a later immutable cache publication",
+    "Private loaders may share immutable values; copy full documents only at public output boundaries",
+    "Apply query filtering, ordering and limits before copying full result documents",
+    "Projected queries copy selected fields without adding full-document copies",
+    "Retain the existing independently mutable bundle result behaviour with one document copy per returned document",
+    "Keep shared transport, cache policies, metrics, query plans, limits, missing/tombstone behaviour and lifecycle rejection semantics",
+    "Do not change backend engine or standalone query-evaluator input ownership"
+  ],
+  "matrix": {
+    "layouts": ["trie", "snapshot"],
+    "cachePolicies": ["content", "locations", "none"],
+    "replicates": 3,
+    "scenarios": [
+      "get/get",
+      "get/scan",
+      "scan/scan",
+      "query/query",
+      "get/point-query",
+      "index-query/index-query",
+      "get/get-late-cache-write",
+      "projected-query/projected-query",
+      "covering-query/covering-query",
+      "bundle-get/bundle-get",
+      "distinct-get",
+      "missing-get",
+      "single-get"
+    ],
+    "trialsPerArm": 234,
+    "transport": "Bounded loopback HTTP using production byte/envelope and bundle readers and production-engine-generated objects",
+    "fixture": "Two live nested documents and a tombstone share a Trie leaf; the unselected live sibling has a 64 KiB body; bounded and index queries select one document",
+    "ordering": "Cache-miss arrival barriers hold overlapping immutable reads; alternate baseline/candidate order by case and replicate; a separate gate delays the second target cache write in the late-write scenario",
+    "cache": "Fresh memory-only client/cache per trial; warm-cache and encrypted IndexedDB/Web Locks controls qualified separately",
+    "copyMeasurement": "Record successful structuredClone calls by input category, document ID and UTF-8 JSON input bytes; cache-entry copies remain separate from public document and field copies",
+    "timers": "Diagnostic only; no latency, throughput, heap-allocation or provider-cost inference"
+  },
+  "hardGates": [
+    "Every candidate trial preserves expected initial values, result metadata and missing/tombstone filtering",
+    "All overlapping candidate callers retain independent nested values after one caller mutates its result; mutation remains allowed rather than throwing on frozen objects",
+    "The baseline exposes aliasing in all seven defect scenarios; the six positive-control scenarios pass in both arms",
+    "An earlier caller cannot corrupt a delayed second cache write; subsequent reads retain authority values",
+    "Each candidate full-document result occurrence incurs exactly one public document copy; projected queries add no full-document copies",
+    "No new raw page copies are introduced outside existing cache-entry copies, and unreturned sibling documents are not copied as public outputs",
+    "Bundle document-copy counts and bytes do not increase; projected and covering query copy volumes do not increase",
+    "Matched controlled trials add no remote requests or response bytes; transport metrics equal captured work",
+    "401/403, logout, layout and key-generation rejection remain effective, with no cache repopulation after invalidation",
+    "Existing client, connection, reader, cache, query, bundle, mutation and P9 publication controls pass",
+    "Native Chromium, Firefox and WebKit qualify get/get and bounded query/query ownership with content and locations policies, encrypted IndexedDB and Web Locks",
+    "Type, package and documentation qualification pass without changing shared-host runtimes or CI configuration",
+    "Publish the protocol before production edits; freeze and push tested source and runner before comparative capture; retain every trial and failure without overwriting evidence"
+  ],
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "correctnessAndOwnership": 35,
+      "boundedCopyAndTransportCost": 20,
+      "reproducibleEvidence": 20,
+      "compatibilityAndScope": 15,
+      "operationalSimplicity": 10
+    },
+    "benefitCriterion": "Eliminate reproduced shared-value mutation failures in every tested candidate case while preserving all positive and lifecycle controls",
+    "claimBoundary": "Mutable output ownership within browser-client read APIs; no global isolation, transaction, authority consistency, lower heap use or general speedup claim"
+  },
+  "limits": {
+    "loopbackOnly": true,
+    "maximumHttpRequests": 5000,
+    "maximumRunMinutes": 10,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone",
+    "https://html.spec.whatwg.org/multipage/structured-data.html#dom-structuredclone",
+    "https://github.com/Jason-Doyle/thimble/blob/243aa545bb8bed7d77dc2851eb018628c4671850/benchmarks/read-bundle-coalescing/README.md"
+  ]
+}
