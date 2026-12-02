@@ -185,6 +185,14 @@ describe("R2 Local Uploads benchmark safety", () => {
     finally { random.mockRestore(); }
   });
 
+  it("fails closed while a deployment secret binding is unavailable", async () => {
+    const test = await fixture();
+    Reflect.deleteProperty(test.env, "P7_TOKEN");
+    const response = await test.call("/p7/health", undefined, false);
+    expect(response.status).toBe(401);
+    expect(test.calls).toEqual({ get: 0, put: 0, delete: 0, list: 0 });
+  });
+
   it("authenticates every fixture, application, verification, control and cleanup route before storage access", async () => {
     const test = await fixture();
     for (const route of [

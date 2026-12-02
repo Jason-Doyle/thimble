@@ -288,11 +288,16 @@ async function execute(state, cleanupOnly = false) {
       });
       metrics = JSON.parse(response.headers.get("x-p7-metrics") ?? "null");
       const text = await response.text();
+      const providerCode = text.match(/error(?:\s+code)?\s*:?\s*(1\d{3,4})/i)?.[1];
+      const failureDetail = `HTTP ${response.status}${providerCode ? `, provider code ${providerCode}` : ""}`;
+      if (response.status !== (options.status ?? 200)) {
+        await writeFile(path.join(state.directory, `worker-${arm.arm}-response.txt`), text, { mode: 0o600 });
+      }
       let result;
       try { result = text ? JSON.parse(text) : null; }
-      catch { throw new Error(`Worker ${arm.arm} returned a non-JSON response (HTTP ${response.status})`); }
+      catch { throw new Error(`Worker ${arm.arm} returned a non-JSON response (${failureDetail})`); }
       if (options.unauthorised && response.status === 401) metrics = emptyMetrics();
-      if (response.status !== (options.status ?? 200)) throw new Error(`Worker ${arm.arm} ${route.split("?")[0]} failed (HTTP ${response.status})`);
+      if (response.status !== (options.status ?? 200)) throw new Error(`Worker ${arm.arm} ${route.split("?")[0]} failed (${failureDetail})`);
       return result;
     } finally {
       try { release(metrics ?? undefined); }
@@ -422,6 +427,10 @@ async function execute(state, cleanupOnly = false) {
       if (fixtureMode.enabled !== false) throw new Error("Fixture upload requires Local Uploads disabled on both buckets");
       await event("fixture-upload-mode", { arm: arm.arm, result: fixtureMode });
     }
+    const secretsFile = path.join(state.directory, "worker-secrets.json");
+    await writeFile(secretsFile, JSON.stringify({
+      P7_TOKEN: state.token, THIMBLE_MASTER_KEY: state.masterKey,
+    }), { flag: "wx", mode: 0o600 });
     for (const arm of state.resources.arms) {
       const configFile = path.join(state.directory, `${arm.arm}.wrangler.json`);
       const config = workerConfig(state, arm);
@@ -438,10 +447,7 @@ async function execute(state, cleanupOnly = false) {
       state.deploymentConfigSha256 = configSha256;
       state.created.workers.push(arm.worker);
       await saveState(state);
-      const deployOutput = wrangler(["deploy", "--no-bundle", "--config", configFile]);
-      const secretOutput = wrangler(["secret", "bulk", "--config", configFile], JSON.stringify({
-        P7_TOKEN: state.token, THIMBLE_MASTER_KEY: state.masterKey,
-      }));
+      const deployOutput = wrangler(["deploy", "--no-bundle", "--config", configFile, "--secrets-file", secretsFile]);
       const settings = await cloud.cf("GET", `/workers/scripts/${arm.worker}/settings`);
       const deployments = await cloud.cf("GET", `/workers/scripts/${arm.worker}/deployments`);
       if (settings.placement?.mode === "smart" || settings.limits?.cpu_ms !== state.cpuMs ||
@@ -460,9 +466,21 @@ async function execute(state, cleanupOnly = false) {
             versionId: version.version_id, percentage: version.percentage,
           })),
         })),
-        deployOutputSha256: sha(deployOutput), secretOutputSha256: sha(secretOutput),
+        deployOutputSha256: sha(deployOutput), secretsUploadedAtomicallyWithVersion: true,
       });
-      const health = await worker(arm, "/p7/health");
+      const readyBy = Date.now() + 2 * 60_000;
+      let health;
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          health = await worker(arm, "/p7/health", undefined, { maximumCalls: 0, putBytes: 0 });
+          await event("worker-responsive", { arm: arm.arm, attempts: attempt });
+          break;
+        } catch (error) {
+          await event("worker-readiness-pending", { arm: arm.arm, attempt, error: error.message });
+          if (Date.now() >= readyBy) throw error;
+          await delay(3_000);
+        }
+      }
       if (health.runId !== state.runId) throw new Error("Unexpected deployed Worker identity");
       for (const route of ["/p7/fixtures", "/p7/verify", "/p7/result", "/p7/cleanup"]) {
         await worker(arm, route, {}, { unauthorised: true, status: 401 });
@@ -749,7 +767,7 @@ async function execute(state, cleanupOnly = false) {
       state.token = null;
       state.masterKey = null;
       state.signingKey = null;
-      for (const name of ["near-key.pem", "fixture-upload.json"]) {
+      for (const name of ["near-key.pem", "fixture-upload.json", "worker-secrets.json"]) {
         try { await unlink(path.join(state.directory, name)); }
         catch (error) { if (error.code !== "ENOENT") throw error; }
       }

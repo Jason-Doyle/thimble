@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-live-raw",
+  "runId": "p7-8072f5cc96",
+  "executionManifestSha256": "27fbac7bae14278e8e16d732cb43479ab4f6bd67efa538e37086d45887add585",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "sourceCommit": "959fa5fc34ac4db3e20795f10b3224c2944d7606",
+  "startedAt": "2026-12-02T06:10:29.845Z",
+  "capturedAt": "2026-12-02T06:10:47.535Z",
+  "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+  "carryoverUsed": {
+    "requests": 2,
+    "mutations": 0,
+    "calls": 533,
+    "putBytes": 4194304
+  },
+  "priorAttempts": [
+    {
+      "runId": "p7-2d447759f7",
+      "manifestSha256": "57b1877bd5e2d0ea98a5f0700198999fa4995b938ee3cd053fb4d5b10d3b7f05",
+      "rawSha256": "aa13b9e053ac97dc35fa03b82c856afe4b43259005ac209de44d9569572df20c",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    }
+  ],
+  "bundles": {
+    "worker": {
+      "sha256": "e10bc9acdd3bb9738e2f50fea54150e5291ea092e9730958b87f05447694f44f",
+      "bytes": 320631
+    },
+    "caller": {
+      "sha256": "ee1fa85bb868af8d3545239d37e76a90b3399decba4a051bdd01c072a22fcb1a",
+      "bytes": 115568
+    },
+    "generate": {
+      "sha256": "8e988748207f692267a0feabab097bd050fdc23a3830fe3379ec6bb18862bedf",
+      "bytes": 99904
+    },
+    "budget": {
+      "sha256": "c6083626adff175995cbfd38f1986451cacc9775600b471afdda12564259d607",
+      "bytes": 6562
+    }
+  },
+  "fixtureManifest": {
+    "sha256": "95311e7117033602c95b09ce0cb01f80f859de55e87919d4c9eae5bba9093a46",
+    "objectCountPerArm": 7218,
+    "encodedBytesPerArm": 8668287
+  },
+  "events": [
+    {
+      "at": "2026-12-02T06:10:32.219Z",
+      "phase": "resource-absence-verified",
+      "buckets": 2,
+      "workers": 2,
+      "resourceGroups": 1
+    },
+    {
+      "at": "2026-12-02T06:10:33.638Z",
+      "phase": "bucket-created",
+      "arm": "A",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:10:34.301Z",
+      "phase": "fixture-upload-mode",
+      "arm": "A",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:10:35.720Z",
+      "phase": "bucket-created",
+      "arm": "B",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:10:36.494Z",
+      "phase": "fixture-upload-mode",
+      "arm": "B",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:10:43.145Z",
+      "phase": "worker-deployed",
+      "arm": "A",
+      "compatibilityDate": "2026-09-01",
+      "normalisedConfigSha256": "63da1c23090f5834a02f5ca46ebdf5e648107a72a97b10af7195b962e09c443a",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "eeb3f2f4-a5ef-41c1-9c45-e367ef4e7ca4",
+          "createdAt": "2026-12-02T06:10:42.503658Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "02b738dd-d764-4e2a-9b15-abb38c31e627",
+              "percentage": 100
+            }
+          ]
+        },
+        {
+          "id": "a3efa425-fd07-4dff-8c8a-0218ae56093d",
+          "createdAt": "2026-12-02T06:10:40.107725Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "154f25db-b1b9-4d72-85cc-57d5209380d9",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "f4fe394656ce64fb7e7f9ac50348a89245f534227f4913d77fec52d90b290283",
+      "secretOutputSha256": "9c1e7dbf910932f3900233495b82fd3ee159e0756d2946effc25ee207d48624a"
+    },
+    {
+      "at": "2026-12-02T06:10:43.463Z",
+      "phase": "execution-failed",
+      "name": "Error",
+      "message": "Worker A returned a non-JSON response (HTTP 500)"
+    },
+    {
+      "at": "2026-12-02T06:10:43.470Z",
+      "phase": "cleanup-started"
+    },
+    {
+      "at": "2026-12-02T06:10:43.794Z",
+      "phase": "bucket-emptied",
+      "arm": "A"
+    },
+    {
+      "at": "2026-12-02T06:10:44.270Z",
+      "phase": "bucket-emptied",
+      "arm": "B"
+    },
+    {
+      "at": "2026-12-02T06:10:47.531Z",
+      "phase": "cleanup-completed",
+      "complete": true,
+      "errors": []
+    }
+  ],
+  "controllerBudget": {
+    "requests": 1,
+    "mutations": 0,
+    "calls": 32,
+    "putBytes": 4194304
+  },
+  "cleanupBudget": {
+    "requests": 0,
+    "mutations": 0,
+    "calls": 0,
+    "putBytes": 0
+  },
+  "callerLogs": [],
+  "outcomesArtifact": {
+    "file": "live-p7-8072f5cc96-outcomes.jsonl.gz",
+    "records": 0,
+    "uncompressedBytes": 1,
+    "uncompressedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "gzipBytes": 21,
+    "gzipSha256": "79b5adffe03ca5fa42190139e50336910f67c5316bc38db69473e728b3b4696f"
+  },
+  "error": {
+    "name": "Error",
+    "message": "Worker A returned a non-JSON response (HTTP 500)"
+  },
+  "cleanup": {
+    "completedAt": "2026-12-02T06:10:47.531Z",
+    "complete": true,
+    "removal": {
+      "callers": [],
+      "workers": [
+        {
+          "arm": "A",
+          "absent": true
+        }
+      ],
+      "buckets": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "resourceGroup": null,
+      "credentialsRemoved": true
+    },
+    "errors": []
+  }
+}

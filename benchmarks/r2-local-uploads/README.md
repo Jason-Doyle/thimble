@@ -232,6 +232,15 @@ runtime rejection and corrected runtime checks. The
 [corrected harness qualification](results/harness-correction-qa-2026-12-02.json)
 retains all 58 passing assertions across six suites.
 
+A second pre-caller setup reached deployment, but its first health response
+was HTTP 500 and not JSON. Its underlying provider diagnosis was not captured.
+Both buckets and the attempted Worker were removed. Deployment now includes
+secrets atomically with the Worker version, followed by bounded, non-mutating
+readiness checks. Missing secret bindings fail closed. The
+[preflight qualification](results/harness-preflight-qa-2026-12-02.json)
+retains the second failed setup and 59 passing assertions; it does not infer a
+provider or performance cause from that failure.
+
 An unmeasured, fully cleaned pre-caller failure can continue under a new
 manifest by explicitly setting `P7_PREVIOUS_STATE` to its private ledger during
 preparation. Prior captures remain unchanged; consumed request/operation/byte

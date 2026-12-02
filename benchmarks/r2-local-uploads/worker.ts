@@ -116,9 +116,9 @@ async function body(request: Request): Promise<Record<string, unknown>> {
   return value as Record<string, unknown>;
 }
 
-function authorised(request: Request, token: string) {
+function authorised(request: Request, token: string | undefined) {
   const candidate = request.headers.get("x-p7-token") ?? "";
-  if (candidate.length !== token.length || !token) return false;
+  if (!token || candidate.length !== token.length) return false;
   let difference = 0;
   for (let index = 0; index < token.length; index += 1) {
     difference |= candidate.charCodeAt(index) ^ token.charCodeAt(index);
