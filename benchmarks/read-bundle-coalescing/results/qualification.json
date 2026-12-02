@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "kind": "read-bundle-coalescing-qualification-summary",
+  "date": "2026-12-02",
+  "clientAndRegressionSourceCommit": "ce331a05b80ecb0804822b1049742b7b8d22b246",
+  "sourceHashPolicy": "UTF-8 CRLF normalised to LF",
+  "sourceSha256": {
+    "src/browser/client.ts": "f93e30dfda7e9f6d51f90ca71dfd1b57c5aa2580cf6e127a844160e5b4373221",
+    "tests/browser-client.test.ts": "668891b3027003f820dbd93b314e4eeb5924c199d4b89cd46f5e69c9a9e1a89c",
+    "tests/e2e/read-bundle-coalescing.spec.ts": "b00d796805068af47b187b15be6060e67bcda42539246310f5f40f7b6b73c574",
+    "benchmarks/read-bundle-coalescing/baseline-vitest.config.ts": "29751c8367797473de8d344d8435f5ca389bb87d5897ca526d9c1c2608be84ee"
+  },
+  "baselineClient": {
+    "commit": "def9d1c1b34288770df80b42a01b320a9f984564",
+    "method": "Vite pre-load substitution of client source; unchanged shared imports",
+    "passed": 35,
+    "failed": 8,
+    "expectedFailedCases": [
+      "coalesces overlapping cold trie bundles and returns independent documents",
+      "coalesces overlapping cold snapshot bundles and returns independent documents",
+      "evicts a shared bundle failure so a later cold read can retry",
+      "coalesces a missing-document bundle without treating it as a fallback",
+      "shares only the overlapping bundle fallback and preserves object reads",
+      "retains 401 rejection for every coalesced bundle waiter",
+      "retains 403 rejection for every coalesced bundle waiter",
+      "rejects every shared bundle waiter when logout precedes its response"
+    ],
+    "unexpectedFailures": 0
+  },
+  "candidateRegression": {
+    "files": [
+      "tests/browser-client.test.ts",
+      "tests/read-bundle.test.ts",
+      "tests/browser-connect.test.ts",
+      "tests/browser-cache-limits.test.ts",
+      "tests/browser-cache-failure.test.ts",
+      "tests/remote-reader.test.ts",
+      "tests/query.test.ts",
+      "tests/mutation-batch.test.ts",
+      "tests/secondary-index.test.ts"
+    ],
+    "passed": 131,
+    "failed": 0
+  },
+  "nativeBrowsers": {
+    "files": [
+      "tests/e2e/read-bundle-coalescing.spec.ts",
+      "tests/e2e/browser-cache.spec.ts"
+    ],
+    "newBundleCasesPassed": 12,
+    "projects": [
+      { "project": "chromium", "passed": 8, "skipped": 0 },
+      { "project": "firefox", "passed": 7, "skipped": 1 },
+      { "project": "webkit", "passed": 7, "skipped": 1 }
+    ],
+    "skipReason": "Existing browser-enforced origin-quota test is Chromium-only",
+    "unexpectedFailures": 0,
+    "flaky": 0,
+    "scope": "Native IndexedDB and fetch; browser HTTP fixture interception, not production authority qualification"
+  },
+  "additionalPassedChecks": [
+    "npm run check",
+    "npx tsc --noEmit -p benchmarks\\read-bundle-coalescing\\tsconfig.json",
+    "npm run build:package",
+    "npm run verify:package"
+  ],
+  "summaryPolicy": "Counts and case names extracted from Vitest and Playwright JSON; local machine paths omitted"
+}

@@ -88,7 +88,9 @@ encryption. Private scopes use a versioned AES-256-GCM data key.
 10. Queries without a usable index use an explicitly bounded scan.
 11. Trie HEAD points to an immutable root, branch, and leaf path.
 12. Snapshot HEAD points to one immutable collection snapshot.
-13. The browser coalesces concurrent reads of the same immutable object.
+13. The browser coalesces concurrent reads of the same immutable object and
+    overlapping cold point-read bundles for the same document within one client
+    lifecycle. Bundle callers receive independently mutable document values.
 14. It re-evaluates the complete predicate, orders, limits, and returns the
     query plan with the documents.
 

@@ -12,6 +12,7 @@ general performance or cost superiority over another database.
 | [Current-layout regional](current-regional/README.md) | Measures released read, query, scan, write, contention, and decoded-envelope-limit paths across seven regions |
 | [Write scaling](write-scaling/README.md) | Measures Snapshot and Trie writes across collection sizes and index counts |
 | [Trie index-page reuse](trie-index-page-reuse/README.md) | Measures the effect of reusing index pages already loaded during write validation |
+| [Cold bundle coalescing (local)](read-bundle-coalescing/README.md) | Measures identical-document request and byte suppression, with distinct-document controls and native browser qualification |
 | [Comparative application harness](comparative/README.md) | Defines one deterministic notes workload for adapters without presenting unlike local architectures as a product comparison |
 
 ## How to read the reports

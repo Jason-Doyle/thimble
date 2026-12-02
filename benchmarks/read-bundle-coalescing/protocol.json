@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P8: per-client cold point-read bundle coalescing",
+  "baseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "scope": "Local qualification only; no cloud, deployment, dependency, stored-format, public-option or default changes",
+  "hypothesis": "Overlapping cold reads of one document can share one complete bundle request and cache application within one client lifecycle",
+  "matrix": {
+    "layouts": ["trie", "snapshot"],
+    "cachePolicies": ["content", "locations"],
+    "concurrency": [1, 8, 32],
+    "workloads": ["same-document", "distinct-documents"],
+    "replicates": 3,
+    "warmupWavesPerCasePerArm": 2,
+    "measuredWavesPerCasePerArm": 5,
+    "cache": "Fresh memory-only cache per wave; persistent storage qualified separately in real browsers",
+    "transport": "Loopback HTTP with production point-bundle reader and production engine-generated bundles",
+    "order": "Alternate baseline/candidate order by case, replicate and wave"
+  },
+  "hardGates": [
+    "Every result equals its expected document, with independent mutable values for callers",
+    "Same-document concurrent waves use exactly one candidate bundle HTTP request",
+    "Baseline cold waves and distinct-document candidate waves retain exactly one bundle request per caller",
+    "Single-caller work does not add requests, bytes or fallback object reads",
+    "Settled successes, fallbacks and errors do not remain in the in-flight registry",
+    "401/403 and logout still reject all affected reads and do not repopulate cache",
+    "Different clients, collections, documents and lifecycle generations are not combined",
+    "Metrics count actual transport requests and received bytes, not logical waiters",
+    "Existing fallback, revision, layout, cache and authorisation tests pass",
+    "No baseline/source change during capture; all failures and individual waves retained"
+  ],
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "boundedWorkloadBenefit": 30,
+      "correctnessAndLifecycle": 25,
+      "reproducibleEvidence": 20,
+      "compatibilityAndScope": 15,
+      "operationalSimplicity": 10
+    },
+    "benefitCriterion": "At least 75% fewer bundle requests and bytes in every same-document 8/32-caller case, with unchanged distinct-document and single-caller request counts",
+    "claimBoundary": "Request/byte efficiency on overlapping cold reads only; loopback timings do not establish cloud latency, production frequency, server cost or benefit for different documents or warm reads"
+  },
+  "limits": {
+    "loopbackOnly": true,
+    "maximumHttpRequests": 20000,
+    "maximumRunMinutes": 10,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://pkg.go.dev/golang.org/x/sync/singleflight",
+    "https://tanstack.com/query/latest/docs/framework/react/guides/query-keys"
+  ]
+}

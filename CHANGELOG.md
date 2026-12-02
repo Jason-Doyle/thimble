@@ -6,6 +6,12 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Coalesced overlapping cold point-read bundles for the same document within
+  one browser client lifecycle. Returned documents remain independently
+  mutable, settled requests are forgotten, and newer cached writes retain
+  precedence. Read bundles remain opt-in; configuration and stored formats
+  are unchanged. Published local request/byte evidence and browser qualification.
+
 - Separated the Node 22 library runtime floor from development-tool requirements:
   Node 22.12.0 for the generated Vite app and 22.23.4 for the static website.
   Added packed-consumer runtime qualification and documented the optional

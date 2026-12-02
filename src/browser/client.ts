@@ -89,6 +89,11 @@ export type ThimbleClientMetrics = {
   cache: BrowserCacheMetrics;
 };
 
+type PointBundleResult = {
+  used: boolean;
+  document: JsonDocument | null;
+};
+
 const MAX_BOUNDED_STORED_RECORDS = 1_000;
 const MAX_BOUNDED_TOMBSTONES = 1_000;
 const MAX_BOUNDED_DECODED_BYTES = 16 * 1024 * 1024;
@@ -113,6 +118,10 @@ export class ThimbleClient {
   private readonly immutableReads = new Map<
     string,
     Promise<RemoteJsonObject>
+  >();
+  private readonly pointBundleReads = new Map<
+    string,
+    Promise<PointBundleResult>
   >();
   private readonly channel: BroadcastChannel | null;
   private readonly sessionChannel: BroadcastChannel | null;
@@ -1297,10 +1306,7 @@ export class ThimbleClient {
     collection: string,
     id: string,
     generation: number,
-  ): Promise<{
-    used: boolean;
-    document: JsonDocument | null;
-  }> {
+  ): Promise<PointBundleResult> {
     if (!this.options.bundleReader) {
       return { used: false, document: null };
     }
@@ -1314,14 +1320,44 @@ export class ThimbleClient {
     if (cachedHead) {
       return { used: false, document: null };
     }
+    const key = JSON.stringify([generation, collection, id]);
+    let pending = this.pointBundleReads.get(key);
+    if (!pending) {
+      pending = this.readPointBundle(
+        this.options.bundleReader,
+        collection,
+        id,
+        layout,
+        generation,
+      ).finally(() => {
+        if (this.pointBundleReads.get(key) === pending) {
+          this.pointBundleReads.delete(key);
+        }
+      });
+      this.pointBundleReads.set(key, pending);
+    }
+    const result = await pending;
+    this.assertGeneration(generation);
+    return {
+      used: result.used,
+      document: result.document === null
+        ? null
+        : structuredClone(result.document),
+    };
+  }
+
+  private async readPointBundle(
+    reader: PointReadBundleReader,
+    collection: string,
+    id: string,
+    layout: CollectionLayout,
+    generation: number,
+  ): Promise<PointBundleResult> {
     this.remoteReads += 1;
     this.bundleReads += 1;
     let result;
     try {
-      result = await this.options.bundleReader.get(
-        collection,
-        id,
-      );
+      result = await reader.get(collection, id);
     } catch (error) {
       if (
         error instanceof HttpObjectReadError &&
