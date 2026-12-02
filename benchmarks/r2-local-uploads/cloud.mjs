@@ -5,6 +5,7 @@ import {
 import { readFile, mkdir, open, rename, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const wranglerPath = path.join(root, "node_modules", "wrangler", "bin", "wrangler.js");
@@ -104,6 +105,7 @@ export class Cloud {
     if (!response.ok) {
       const error = new Error(`Azure ${method} failed (HTTP ${response.status}, code ${result?.error?.code ?? "unknown"})`);
       error.status = response.status;
+      Object.defineProperty(error, "providerResponse", { value: text });
       throw error;
     }
     return { status: response.status, result };
@@ -127,6 +129,50 @@ export async function saveState(state) {
     await file.sync();
   } finally { await file.close(); }
   await rename(next, state.statePath);
+}
+
+export function continuationUsage(previous, records) {
+  if (!previous.cleanup?.complete || !previous.cleanup.removal?.credentialsRemoved ||
+      !previous.executionError || previous.events.some((event) =>
+        /^(local-uploads-(before|after)|replicate-|trial-completed)/.test(event.phase))) {
+    throw new Error("Only a cleaned setup failure before trial admission can continue");
+  }
+  const callerBudgets = [];
+  if (previous.created.callers.length) {
+    if (previous.executionError.message !== "Azure PUT failed (HTTP 409, code RegistryErrorResponse)" ||
+        !Array.isArray(records)) throw new Error("Provisioned callers require verified unmeasured registry-failure evidence");
+    const observed = new Set(previous.events.filter((event) => event.phase === "caller-running").map((event) => event.region));
+    for (const record of records) {
+      const match = /^p7-control\/(?:claims\/(eastus|northeurope|australiaeast)\.json|frames\/(eastus|northeurope|australiaeast)\/ready\.json)$/.exec(record.key);
+      if (!match || record.value?.region !== (match[1] ?? match[2]) ||
+          (match[1] ? record.value.runId !== previous.runId : record.value.kind !== "caller-ready")) {
+        throw new Error("Performance, orphaned or unexpected evidence forbids a setup continuation");
+      }
+      observed.add(match[1] ?? match[2]);
+    }
+    for (const caller of previous.callerLogs ?? []) observed.add(caller.region);
+    for (const region of observed) {
+      const logs = previous.callerLogs?.filter((caller) => caller.region === region);
+      const caller = logs?.[0];
+      const stops = caller?.records?.filter((record) => record.kind === "caller-stopped");
+      if (logs?.length !== 1 || caller.state?.state !== "Terminated" || caller.state.exitCode !== 0 ||
+          stops?.length !== 1 || stops[0].budget?.mutations !== 0 ||
+          caller.records.some((record) => ["mutation-started", "mutation-outcome", "replicate-done", "caller-fatal", "bootstrap-fatal"].includes(record.kind))) {
+        throw new Error("A provisioned caller lacks a clean, zero-mutation final budget");
+      }
+      callerBudgets.push(stops[0].budget);
+    }
+  }
+  const used = { requests: 0, mutations: 0, calls: 0, putBytes: 0 };
+  for (const budget of [previous.carryoverUsed, previous.controllerUsed, previous.cleanupUsed, ...callerBudgets]) {
+    if (!budget) continue;
+    for (const key of Object.keys(used)) {
+      if (!Number.isSafeInteger(budget[key]) || budget[key] < 0) throw new Error("Invalid previous campaign consumption");
+      used[key] += budget[key];
+    }
+  }
+  if (used.mutations) throw new Error("Measured or warm-up mutations cannot be silently repeated");
+  return used;
 }
 
 export async function prepare(directory) {
@@ -193,7 +239,7 @@ export async function prepare(directory) {
         region, name: `${runId}-${region}`,
       })),
     },
-    image: "docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+    image: "public.ecr.aws/docker/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
     cpuMs: 1000, existingPlan, pricing: { checkedAt: new Date().toISOString(), rates, cost },
     token: randomBytes(32).toString("hex"), masterKey: randomBytes(32).toString("base64"),
     scopeId: `tenant:${runId}`,
@@ -209,16 +255,27 @@ export async function prepare(directory) {
   };
   if (process.env.P7_PREVIOUS_STATE) {
     const previous = JSON.parse(await readFile(path.resolve(process.env.P7_PREVIOUS_STATE), "utf8"));
-    if (!previous.cleanup?.complete || previous.created.callers.length ||
-        previous.events.some((event) => event.phase === "replicate-started") ||
-        previous.protocolSha256 !== state.protocolSha256) {
-      throw new Error("Only a cleaned, unmeasured pre-caller failure can continue the same campaign");
+    if (previous.protocolSha256 !== state.protocolSha256) throw new Error("The campaign protocol changed");
+    let records;
+    if (previous.created.callers.length) {
+      const rawBytes = await readFile(previous.rawPath);
+      const raw = JSON.parse(rawBytes.toString("utf8"));
+      if (sha(rawBytes) !== previous.rawSha256 || raw.runId !== previous.runId ||
+          raw.executionManifestSha256 !== previous.manifestSha256 ||
+          JSON.stringify(raw.callerLogs) !== JSON.stringify(previous.callerLogs)) {
+        throw new Error("Previous unmeasured capture changed");
+      }
+      const artifact = raw.outcomesArtifact;
+      if (path.basename(artifact.file) !== artifact.file) throw new Error("Invalid previous outcomes path");
+      const gzip = await readFile(path.join(path.dirname(previous.rawPath), artifact.file));
+      const outcomes = gunzipSync(gzip);
+      if (sha(gzip) !== artifact.gzipSha256 || sha(outcomes) !== artifact.uncompressedSha256) {
+        throw new Error("Previous unmeasured outcomes changed");
+      }
+      records = outcomes.toString("utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+      if (records.length !== artifact.records) throw new Error("Previous evidence count changed");
     }
-    const used = { requests: 0, mutations: 0, calls: 0, putBytes: 0 };
-    for (const consumption of [previous.carryoverUsed, previous.controllerUsed, previous.cleanupUsed]) {
-      if (consumption) for (const key of Object.keys(used)) used[key] += consumption[key] ?? 0;
-    }
-    if (used.mutations) throw new Error("Measured or warm-up mutations cannot be silently repeated");
+    const used = continuationUsage(previous, records);
     state.campaignStartedAt = previous.campaignStartedAt ?? previous.startedAt;
     const campaignStart = Date.parse(state.campaignStartedAt);
     if (!Number.isFinite(campaignStart) || Date.now() >= campaignStart + 180 * 60_000) {

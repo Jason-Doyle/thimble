@@ -250,12 +250,35 @@ and verify that flag. This is a synthetic identity-hosting requirement, not an
 R2 setting or a production configuration change. The original generic response
 does not establish a specific underlying provider error code.
 
-An unmeasured, fully cleaned pre-caller failure can continue under a new
-manifest by explicitly setting `P7_PREVIOUS_STATE` to its private ledger during
-preparation. Prior captures remain unchanged; consumed request/operation/byte
-allocations and the original campaign clock carry forward. This path rejects
-any previous performance attempt or caller provisioning. It cannot replace
-failed measurement samples.
+A fourth setup passed both production OIDC preflights and uploaded all 7218
+encrypted fixture objects per arm. The East US caller became ready, but Azure
+rejected North Europe caller provisioning with HTTP 409, code
+`RegistryErrorResponse`. No trial assignment, pair intent, warm-up, mutation or
+performance sample was admitted. The
+[complete capture](results/live-p7-0e017d1e18-raw.json) retains the provider
+failure, caller final budget and verified removal of all owned resources.
+Its underlying registry diagnosis is unavailable; this does not establish
+Docker Hub rate limiting.
+
+The [public-mirror verification](results/registry-mirror-2026-12-02.json)
+checks that ECR Public serves the exact approved Node image manifest. Changing
+the distribution registry preserves its tag and SHA-256 digest; no image
+build, registry resource, Worker bundle or caller bundle changes.
+
+An unmeasured, fully cleaned setup failure can continue under a new manifest
+by explicitly setting `P7_PREVIOUS_STATE` to its private ledger during
+preparation. Prior captures remain unchanged. Consumed request/operation/byte
+allocations and the original campaign clock carry forward. Provisioned
+callers are permitted only for this pre-trial registry failure: hashed raw
+and outcome captures must contain only claims/readiness; each observed caller
+must have terminated successfully with one zero-mutation final budget and no
+mutation-admission logs. Its final consumption is deducted too. Any trial
+admission, intent, performance outcome, missing final budget or incomplete
+cleanup rejects continuation. Failed measurements cannot be replaced.
+
+The [continuation qualification](results/campaign-continuation-qa-2026-12-02.json)
+retains the focused rejection cases, cumulative consumed allocations and local
+regression run. These setup checks do not qualify provider performance.
 
 ## Frozen-gate analysis
 

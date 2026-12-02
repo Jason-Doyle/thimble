@@ -75,7 +75,10 @@ async function sourceInventory() {
     .split("\0").filter(Boolean);
   const harness = (await readdir(here)).filter((file) => /\.(ts|mjs|json)$/.test(file))
     .map((file) => `benchmarks/r2-local-uploads/${file}`);
-  const paths = [...new Set([...tracked, ...harness, "tests/r2-local-uploads-harness.test.ts"])].sort();
+  const paths = [...new Set([...tracked, ...harness,
+    "tests/r2-local-uploads-harness.test.ts", "tests/r2-local-uploads-analysis.test.ts",
+    "tests/r2-local-uploads-campaign.test.mjs",
+  ])].sort();
   return Promise.all(paths.map(async (file) => ({
     path: file, sha256: sha((await readFile(path.join(root, ...file.split("/")), "utf8")).replace(/\r\n/g, "\n")),
   })));
@@ -794,11 +797,16 @@ async function execute(state, cleanupOnly = false) {
     if (typeof error.commandStderr === "string") {
       const code = error.commandStderr.match(/\[code:\s*(\d+)\]/)?.[1];
       if (code) state.executionError.providerValidationCode = Number(code);
-      let detail = error.commandStderr;
-      for (const value of [state.token, state.masterKey, state.signingKey, cloud.cfToken, state.accountId, state.subscriptionId]) {
+    }
+    for (const [filename, body] of [
+      ["command-stderr.txt", error.commandStderr], ["provider-response.txt", error.providerResponse],
+    ]) {
+      if (typeof body !== "string") continue;
+      let detail = body;
+      for (const value of [state.token, state.masterKey, state.signingKey, cloud.cfToken, cloud.azureToken, state.accountId, state.subscriptionId]) {
         if (value) detail = detail.replaceAll(value, "<redacted>");
       }
-      await writeFile(path.join(state.directory, "command-stderr.txt"), detail, { mode: 0o600 });
+      await writeFile(path.join(state.directory, filename), detail, { mode: 0o600 });
     }
     await event("execution-failed", state.executionError);
   } finally { await cleanup(); }

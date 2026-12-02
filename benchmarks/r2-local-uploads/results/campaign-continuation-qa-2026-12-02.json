@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "kind": "unmeasured-campaign-continuation-qualification",
+  "recordedAt": "2026-12-02T07:00:06.302Z",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "protocolSha256": "e902422756acde9e12ce345ec8f11572847d40365f53fafecdd9d36e9b5020d9",
+  "qualification": {
+    "passed": 74,
+    "failed": 0,
+    "pending": 0,
+    "suites": [
+      {
+        "file": "authority-diagnostics.test.ts",
+        "status": "passed",
+        "assertions": 16
+      },
+      {
+        "file": "cloudflare-worker.test.ts",
+        "status": "passed",
+        "assertions": 8
+      },
+      {
+        "file": "parallel-write-pipeline.test.ts",
+        "status": "passed",
+        "assertions": 3
+      },
+      {
+        "file": "r2-local-uploads-analysis.test.ts",
+        "status": "passed",
+        "assertions": 7
+      },
+      {
+        "file": "r2-local-uploads-campaign.test.mjs",
+        "status": "passed",
+        "assertions": 8
+      },
+      {
+        "file": "r2-local-uploads-harness.test.ts",
+        "status": "passed",
+        "assertions": 15
+      },
+      {
+        "file": "r2-object-store.test.ts",
+        "status": "passed",
+        "assertions": 1
+      },
+      {
+        "file": "request-diagnostics.test.ts",
+        "status": "passed",
+        "assertions": 16
+      }
+    ],
+    "rawLocalReporterSha256": "96d83b9c5db800cbf2f66840aebed7633c1341b2214b4cd8094e6fd6a54f06f5",
+    "rootTypeScriptExitCode": 0,
+    "harnessTypeScriptExitCode": 0
+  },
+  "sourceHashPolicy": "UTF-8 CRLF normalised to LF",
+  "sourceFiles": [
+    {
+      "file": "benchmarks/r2-local-uploads/cloud.mjs",
+      "sha256": "7616c8955bbbe722619b808ba0f777a1e69de946d780c83e34fc7e5171a497ae"
+    },
+    {
+      "file": "benchmarks/r2-local-uploads/live.mjs",
+      "sha256": "fc5004a457f7e010eabe775f964f7d994be11a40e2914561766ebbbeb51bb649"
+    },
+    {
+      "file": "tests/r2-local-uploads-campaign.test.mjs",
+      "sha256": "a9745e5a2d6d4c905f4d191906ccc850846636eeb8a5142d8990fc1603220568"
+    }
+  ],
+  "previousRun": {
+    "runId": "p7-0e017d1e18",
+    "rawFile": "live-p7-0e017d1e18-raw.json",
+    "rawSha256": "e0965544a7ed330d237aeed03fcbbff3f49ca93853e9b84c277aba1c993d66dc",
+    "manifestSha256": "9163640b55629868daf0b608a93e5e509b5cc13d4a03539b1e4c1e605d250440",
+    "executionError": {
+      "name": "Error",
+      "message": "Azure PUT failed (HTTP 409, code RegistryErrorResponse)"
+    },
+    "cleanupComplete": true,
+    "callerFinalBudgets": [
+      {
+        "region": "eastus",
+        "state": "Terminated",
+        "exitCode": 0,
+        "budget": {
+          "requests": 5,
+          "mutations": 0,
+          "calls": 5,
+          "putBytes": 388
+        }
+      }
+    ]
+  },
+  "continuation": {
+    "runId": "p7-6bdc0087d1",
+    "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+    "cumulativeConsumed": {
+      "requests": 539,
+      "mutations": 0,
+      "calls": 29528,
+      "putBytes": 25843372
+    },
+    "remainingControllerAllocation": {
+      "requests": 1961,
+      "mutations": 0,
+      "calls": 30472,
+      "putBytes": 511027540
+    },
+    "originalCapsRetained": true,
+    "trialAdmissionPermittedToReplay": false,
+    "priorMeasurements": 0,
+    "exactWorkerAndCallerBundlesUnchanged": true,
+    "registryVerification": "registry-mirror-2026-12-02.json"
+  },
+  "rejectionCoverage": [
+    "trial admission before any captured sample",
+    "pair or orphaned-intent records",
+    "missing stopped-caller budget",
+    "nonzero mutation counter",
+    "mutation-admission logs despite a zero counter",
+    "unrelated provider failure",
+    "incomplete cleanup",
+    "negative or invalid consumption"
+  ],
+  "limitation": "Local contract, provenance and setup checks only; no Local Uploads performance or consistency conclusion"
+}

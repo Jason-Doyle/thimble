@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "kind": "r2-local-uploads-live-raw",
+  "runId": "p7-0e017d1e18",
+  "executionManifestSha256": "9163640b55629868daf0b608a93e5e509b5cc13d4a03539b1e4c1e605d250440",
+  "productionBaseline": "def9d1c1b34288770df80b42a01b320a9f984564",
+  "sourceCommit": "20da560054f25eda2bcb404fbdb50a35d82c3de7",
+  "startedAt": "2026-12-02T06:21:17.960Z",
+  "capturedAt": "2026-12-02T06:48:38.711Z",
+  "campaignStartedAt": "2026-12-02T05:51:57.513Z",
+  "carryoverUsed": {
+    "requests": 20,
+    "mutations": 0,
+    "calls": 572,
+    "putBytes": 8388693
+  },
+  "priorAttempts": [
+    {
+      "runId": "p7-2d447759f7",
+      "manifestSha256": "57b1877bd5e2d0ea98a5f0700198999fa4995b938ee3cd053fb4d5b10d3b7f05",
+      "rawSha256": "aa13b9e053ac97dc35fa03b82c856afe4b43259005ac209de44d9569572df20c",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-8072f5cc96",
+      "manifestSha256": "27fbac7bae14278e8e16d732cb43479ab4f6bd67efa538e37086d45887add585",
+      "rawSha256": "f271512b4a7bf1473e5a9a3e377350de54b7753c3e87c0dcf0166b6e55b1397a",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    },
+    {
+      "runId": "p7-05e81877a1",
+      "manifestSha256": "2c32f4bbb6594fdc5e3ec9101ae82d334676cb6b0733ff5231defbb3efb24723",
+      "rawSha256": "7503553ce074f7eb07325b7ffad28b79a3af30ab9fc09a7d6e872a1f862d3a17",
+      "cleanupComplete": true,
+      "performanceMeasurementsAttempted": 0,
+      "outcome": "unmeasured-setup-failure"
+    }
+  ],
+  "bundles": {
+    "worker": {
+      "sha256": "072eebbf39303fab54c4c1dbf9e445b447e1303ee681fd77e2e1609c7891511c",
+      "bytes": 320631
+    },
+    "caller": {
+      "sha256": "ee1fa85bb868af8d3545239d37e76a90b3399decba4a051bdd01c072a22fcb1a",
+      "bytes": 115568
+    },
+    "generate": {
+      "sha256": "8e988748207f692267a0feabab097bd050fdc23a3830fe3379ec6bb18862bedf",
+      "bytes": 99904
+    },
+    "budget": {
+      "sha256": "c6083626adff175995cbfd38f1986451cacc9775600b471afdda12564259d607",
+      "bytes": 6562
+    }
+  },
+  "fixtureManifest": {
+    "sha256": "366e187c9c1be7ced417318d1d90799c647f3f301edc3b4f4104f9319cc56ef5",
+    "objectCountPerArm": 7218,
+    "encodedBytesPerArm": 8668305
+  },
+  "events": [
+    {
+      "at": "2026-12-02T06:21:19.639Z",
+      "phase": "resource-absence-verified",
+      "buckets": 2,
+      "workers": 2,
+      "resourceGroups": 1
+    },
+    {
+      "at": "2026-12-02T06:21:20.879Z",
+      "phase": "bucket-created",
+      "arm": "A",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:21:21.890Z",
+      "phase": "fixture-upload-mode",
+      "arm": "A",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:21:23.197Z",
+      "phase": "bucket-created",
+      "arm": "B",
+      "location": "ENAM",
+      "jurisdiction": "default",
+      "storageClass": "Standard",
+      "localUploads": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:21:23.738Z",
+      "phase": "fixture-upload-mode",
+      "arm": "B",
+      "result": {
+        "enabled": false
+      }
+    },
+    {
+      "at": "2026-12-02T06:21:29.064Z",
+      "phase": "worker-deployed",
+      "arm": "A",
+      "compatibilityDate": "2026-09-01",
+      "compatibilityFlags": [
+        "global_fetch_strictly_public"
+      ],
+      "normalisedConfigSha256": "335c8a45e710b74ccdeac18e04b9377a37c2054fd32b9a8b572738e47b0d8229",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "95bd82f3-f954-470a-a35a-0fc86cab2304",
+          "createdAt": "2026-12-02T06:21:27.686711Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "b1ec9b2f-b942-4166-a12b-5310623a75b2",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "74f896ef176df0061d4cc528b6c4754ac52931c6fd2a8ea2055ba2353387714f",
+      "secretsUploadedAtomicallyWithVersion": true
+    },
+    {
+      "at": "2026-12-02T06:21:29.423Z",
+      "phase": "worker-readiness-pending",
+      "arm": "A",
+      "attempt": 1,
+      "error": "Worker A returned a non-JSON response (HTTP 500)"
+    },
+    {
+      "at": "2026-12-02T06:21:32.534Z",
+      "phase": "worker-responsive",
+      "arm": "A",
+      "attempts": 2
+    },
+    {
+      "at": "2026-12-02T06:21:36.862Z",
+      "phase": "worker-deployed",
+      "arm": "B",
+      "compatibilityDate": "2026-09-01",
+      "compatibilityFlags": [
+        "global_fetch_strictly_public"
+      ],
+      "normalisedConfigSha256": "335c8a45e710b74ccdeac18e04b9377a37c2054fd32b9a8b572738e47b0d8229",
+      "placement": {
+        "mode": "off-default"
+      },
+      "limits": {
+        "cpu_ms": 1000
+      },
+      "observability": {
+        "enabled": false
+      },
+      "deployments": [
+        {
+          "id": "f18a6f95-eb34-4e33-b80e-e84fa5b0062e",
+          "createdAt": "2026-12-02T06:21:35.487971Z",
+          "strategy": "percentage",
+          "versions": [
+            {
+              "versionId": "148475bc-98bd-464d-abb9-ec01315dd58c",
+              "percentage": 100
+            }
+          ]
+        }
+      ],
+      "deployOutputSha256": "2f939374bd1923031e6f530da663052377f4d8adb2cedb231d2d962ce93cec6a",
+      "secretsUploadedAtomicallyWithVersion": true
+    },
+    {
+      "at": "2026-12-02T06:21:37.042Z",
+      "phase": "worker-readiness-pending",
+      "arm": "B",
+      "attempt": 1,
+      "error": "Worker B returned a non-JSON response (HTTP 404)"
+    },
+    {
+      "at": "2026-12-02T06:21:40.126Z",
+      "phase": "worker-responsive",
+      "arm": "B",
+      "attempts": 2
+    },
+    {
+      "at": "2026-12-02T06:21:42.365Z",
+      "phase": "production-oidc-preflight-passed",
+      "arm": "A"
+    },
+    {
+      "at": "2026-12-02T06:21:44.267Z",
+      "phase": "production-oidc-preflight-passed",
+      "arm": "B"
+    },
+    {
+      "at": "2026-12-02T06:32:53.590Z",
+      "phase": "fixtures-uploaded",
+      "arm": "A",
+      "objects": 7218,
+      "encodedBytes": 8668305
+    },
+    {
+      "at": "2026-12-02T06:42:47.656Z",
+      "phase": "fixtures-uploaded",
+      "arm": "B",
+      "objects": 7218,
+      "encodedBytes": 8668305
+    },
+    {
+      "at": "2026-12-02T06:43:29.133Z",
+      "phase": "caller-running",
+      "region": "eastus",
+      "cpu": 1,
+      "memoryGiB": 1,
+      "restartPolicy": "Never",
+      "image": "docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+      "provisioningState": "Succeeded"
+    },
+    {
+      "at": "2026-12-02T06:43:30.950Z",
+      "phase": "execution-failed",
+      "name": "Error",
+      "message": "Azure PUT failed (HTTP 409, code RegistryErrorResponse)"
+    },
+    {
+      "at": "2026-12-02T06:43:30.969Z",
+      "phase": "cleanup-started"
+    },
+    {
+      "at": "2026-12-02T06:48:00.990Z",
+      "phase": "bucket-emptied",
+      "arm": "A"
+    },
+    {
+      "at": "2026-12-02T06:48:22.068Z",
+      "phase": "bucket-emptied",
+      "arm": "B"
+    },
+    {
+      "at": "2026-12-02T06:48:38.704Z",
+      "phase": "cleanup-completed",
+      "complete": true,
+      "errors": []
+    }
+  ],
+  "controllerBudget": {
+    "requests": 471,
+    "mutations": 0,
+    "calls": 14458,
+    "putBytes": 17454252
+  },
+  "cleanupBudget": {
+    "requests": 43,
+    "mutations": 0,
+    "calls": 14493,
+    "putBytes": 39
+  },
+  "callerLogs": [
+    {
+      "region": "eastus",
+      "records": [
+        {
+          "kind": "relay-ready",
+          "port": 8443
+        },
+        {
+          "kind": "caller-stopped",
+          "region": "eastus",
+          "budget": {
+            "requests": 5,
+            "mutations": 0,
+            "calls": 5,
+            "putBytes": 388
+          }
+        }
+      ],
+      "state": {
+        "state": "Terminated",
+        "exitCode": 0,
+        "startTime": "2026-12-02T06:43:20.665Z",
+        "finishTime": "2026-12-02T06:43:59.144Z"
+      }
+    }
+  ],
+  "outcomesArtifact": {
+    "file": "live-p7-0e017d1e18-outcomes.jsonl.gz",
+    "records": 2,
+    "uncompressedBytes": 492,
+    "uncompressedSha256": "8a6788a47e9124b1bc65ba95b068bc222f5a3b1ee99f1c527a5c99b227f38926",
+    "gzipBytes": 242,
+    "gzipSha256": "e9b22e8a63aafffdf660c82834f7474dfcfc4e45e51be045a4b87888002b5505"
+  },
+  "error": {
+    "name": "Error",
+    "message": "Azure PUT failed (HTTP 409, code RegistryErrorResponse)"
+  },
+  "cleanup": {
+    "completedAt": "2026-12-02T06:48:38.704Z",
+    "complete": true,
+    "removal": {
+      "callers": [
+        {
+          "region": "eastus",
+          "absent": true
+        },
+        {
+          "region": "northeurope",
+          "absent": true
+        }
+      ],
+      "workers": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "buckets": [
+        {
+          "arm": "A",
+          "absent": true
+        },
+        {
+          "arm": "B",
+          "absent": true
+        }
+      ],
+      "resourceGroup": {
+        "absent": true
+      },
+      "credentialsRemoved": true
+    },
+    "errors": []
+  }
+}
