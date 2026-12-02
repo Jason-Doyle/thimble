@@ -133,6 +133,12 @@ Object storage durability is not a logical backup. Enable:
 
 Backups require the matching master key version.
 
+After a physical restore that lowers HEAD revisions, invalidate existing
+authority/scope client caches before reconnecting clients, for example through
+a configuration-generation change. A valid higher cached revision can take
+precedence over a delayed lower-revision response. Do not rely on a HEAD TTL
+alone to discard that cached revision.
+
 Logical exports are portable plaintext migrations, not encrypted backups. See
 [Logical migration](MIGRATION.md).
 
