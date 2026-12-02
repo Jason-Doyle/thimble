@@ -115,6 +115,7 @@ export class ThimbleClient {
   private authorityCleanupComplete = false;
   private cleanupPromise: Promise<void> | undefined;
   private authorityCleanupRequested = false;
+  private headPublications: Promise<void> = Promise.resolve();
   private readonly immutableReads = new Map<
     string,
     Promise<RemoteJsonObject>
@@ -851,7 +852,7 @@ export class ThimbleClient {
       await this.handleLayoutChange();
       throw new Error("Collection layout changed; reload required");
     }
-    await withBrowserLock(this.lifecycleLockName(), async () => {
+    await this.withHeadPublicationLock(async () => {
       if (!this.active || generation !== this.lifecycleGeneration) {
         return;
       }
@@ -866,7 +867,7 @@ export class ThimbleClient {
         }
       }
       const now = Date.now();
-      await Promise.all(
+      const writes = await Promise.allSettled(
         bundle.objects.map((object) =>
           this.options.cache.set({
             key: object.key,
@@ -878,6 +879,10 @@ export class ThimbleClient {
           }),
         ),
       );
+      const failed = writes.find((write) => write.status === "rejected");
+      if (failed) {
+        throw failed.reason;
+      }
     });
     if (!this.active || generation !== this.lifecycleGeneration) {
       return;
@@ -978,13 +983,12 @@ export class ThimbleClient {
         throw error;
       }
       if (remote.status === "not-modified" && cached) {
-        const refreshed = {
-          ...cached,
-          checkedAt: Date.now(),
-        };
-        await this.cacheSetIfActive(refreshed, generation);
-        this.assertGeneration(generation);
-        return asHead(refreshed.value);
+        return this.publishHead(
+          { ...cached, checkedAt: Date.now() },
+          generation,
+          asHead,
+          cached.etag,
+        );
       }
       if (remote.status === "missing") {
         this.assertGeneration(generation);
@@ -994,12 +998,11 @@ export class ThimbleClient {
         throw new Error(`Cannot resolve HEAD for ${collection}`);
       }
 
-      await this.cacheSetIfActive(
+      return this.publishHead(
         cacheEntryFromRemote(remote, false),
         generation,
+        asHead,
       );
-      this.assertGeneration(generation);
-      return asHead(remote.value);
     });
   }
 
@@ -1074,12 +1077,12 @@ export class ThimbleClient {
         throw error;
       }
       if (remote.status === "not-modified" && cached) {
-        const refreshed = {
-          ...cached,
-          checkedAt: Date.now(),
-        };
-        await this.cacheSetIfActive(refreshed, generation);
-        return asSnapshotHead(refreshed.value);
+        return this.publishHead(
+          { ...cached, checkedAt: Date.now() },
+          generation,
+          asSnapshotHead,
+          cached.etag,
+        );
       }
       if (remote.status === "missing") {
         return { revision: 0, snapshotHash: null };
@@ -1089,11 +1092,11 @@ export class ThimbleClient {
           `Cannot resolve snapshot HEAD for ${collection}`,
         );
       }
-      await this.cacheSetIfActive(
+      return this.publishHead(
         cacheEntryFromRemote(remote, false),
         generation,
+        asSnapshotHead,
       );
-      return asSnapshotHead(remote.value);
     });
   }
 
@@ -1200,8 +1203,7 @@ export class ThimbleClient {
     let failure: unknown;
     this.cleanupPromise = (async () => {
       if (!this.cacheDestroyed) {
-        await withBrowserLock(
-          this.lifecycleLockName(),
+        await this.withHeadPublicationLock(
           () => this.options.cache.destroy(),
         );
         await this.options.onCacheDestroyed?.();
@@ -1262,6 +1264,54 @@ export class ThimbleClient {
 
   private layoutFor(collection: string): CollectionLayout {
     return this.options.collectionLayouts?.[collection] ?? "trie";
+  }
+
+  private withHeadPublicationLock<T>(
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    // Keep HEAD and bundle publication ordered without Web Locks too.
+    const pending = this.headPublications.then(() =>
+      withBrowserLock(this.lifecycleLockName(), operation),
+    );
+    this.headPublications = pending.then(
+      () => undefined,
+      () => undefined,
+    );
+    return pending;
+  }
+
+  private publishHead<T extends { revision: number }>(
+    entry: CachedJsonObject,
+    generation: number,
+    parse: (value: JsonValue) => T,
+    validatedEtag?: string,
+  ): Promise<T> {
+    return this.withHeadPublicationLock(async () => {
+      this.assertGeneration(generation);
+      const incoming = parse(entry.value);
+      const current = await this.options.cache.get(entry.key);
+      this.assertGeneration(generation);
+      let retained: T | undefined;
+      if (current) {
+        try {
+          retained = parse(current.value);
+        } catch {
+          // A malformed cached value cannot veto a valid response.
+        }
+      }
+      if (
+        current &&
+        retained &&
+        (retained.revision > incoming.revision ||
+          (validatedEtag !== undefined &&
+            current.etag !== validatedEtag))
+      ) {
+        return retained;
+      }
+      await this.options.cache.set(entry);
+      this.assertGeneration(generation);
+      return incoming;
+    });
   }
 
   private cacheSetIfActive(
@@ -1547,8 +1597,7 @@ export class ThimbleClient {
     this.lifecycleGeneration += 1;
     this.channel?.postMessage({ type: "layout-change" });
     try {
-      await withBrowserLock(
-        this.lifecycleLockName(),
+      await this.withHeadPublicationLock(
         () => this.options.cache.destroy(),
       );
     } finally {
