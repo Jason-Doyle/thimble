@@ -221,6 +221,17 @@ The authority:
 The response uses `cache-control: no-store`. It is a transport optimization,
 not a new source of truth or storage layout.
 
+Overlapping cold reads of the same collection and document within one browser
+client lifecycle share the pending bundle request and cache application. Each
+caller receives an independently mutable document. Settled requests are
+forgotten; this is not an additional response cache. Different clients,
+collections and documents are not combined. An existing cached HEAD still takes
+precedence, including a newer locally applied write.
+
+Bundle request and successful response-byte metrics count transport work, not
+the number of waiting callers. The [local qualification report](../benchmarks/read-bundle-coalescing/README.md)
+records request/byte reductions and the limits of that evidence.
+
 Clients automatically use the individual encrypted-object broker when the
 endpoint is absent, the collection lacks authenticated size metadata, or the
 bundle exceeds its limits. Older clients ignore the advertised endpoint.

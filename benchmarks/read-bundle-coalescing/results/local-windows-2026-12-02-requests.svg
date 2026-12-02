@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300">
+<rect width="760" height="300" fill="white"/><g font-family="sans-serif" fill="#222">
+<text x="20" y="30" font-size="18">Identical cold point reads: bundle HTTP requests per wave</text>
+<text x="20" y="54" font-size="12">All measured layout/policy/replicate cases agree. Loopback request counts, not cloud latency.</text>
+<text x="20" y="100">1 callers</text>
+<rect x="125" y="82" width="15" height="15" fill="#2556a5"/>
+<rect x="125" y="99" width="15" height="15" fill="#17803d"/>
+<text x="155" y="94">1</text>
+<text x="155" y="111">1</text>
+<text x="20" y="158">8 callers</text>
+<rect x="125" y="140" width="120" height="15" fill="#2556a5"/>
+<rect x="125" y="157" width="15" height="15" fill="#17803d"/>
+<text x="260" y="152">8</text>
+<text x="155" y="169">1</text>
+<text x="20" y="216">32 callers</text>
+<rect x="125" y="198" width="480" height="15" fill="#2556a5"/>
+<rect x="125" y="215" width="15" height="15" fill="#17803d"/>
+<text x="620" y="210">32</text>
+<text x="155" y="227">1</text>
+<text x="125" y="282" font-size="12">Blue: exact main baseline. Green: candidate. Distinct documents retain one request per caller.</text>
+</g></svg>

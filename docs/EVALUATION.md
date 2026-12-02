@@ -42,6 +42,12 @@ Enable the opt-in cold point-read bundle path with:
 $env:THIMBLE_READ_BUNDLES = "true"
 ```
 
+With bundles enabled, overlapping cold reads of one document within the same
+client lifecycle share pending bundle work. Different documents and clients
+remain independent. See the [local request-count qualification](../benchmarks/read-bundle-coalescing/README.md)
+for exact tables, raw evidence, browser coverage and workload limits. Those
+measurements do not establish cloud latency or production savings.
+
 Enable the opt-in bounded mutation-batch path with:
 
 ```powershell
