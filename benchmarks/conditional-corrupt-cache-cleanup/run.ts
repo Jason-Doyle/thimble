@@ -144,6 +144,8 @@ const pairs = [...baselineRows].map(([id, before]) => {
       isDeepStrictEqual(stateShape(before.afterRead), stateShape(after.afterRead)) && isDeepStrictEqual(before.cold, after.cold)),
     legacyHooksEqual: Boolean(after && before.delegatedDeletes === after.delegatedDeletes),
     ordinaryWorkEqual: !["successful-read", "cache-miss"].includes(before.scenario) || Boolean(after &&
+      before.work.readonly === 1 && before.work.readwrite === 0 && before.work.objectGets === 1 &&
+      before.work.objectRequests === 1 && before.work.keyRequests === 0 &&
       isDeepStrictEqual(before.work, after.work) && isDeepStrictEqual(before.verification, after.verification)),
   };
 });

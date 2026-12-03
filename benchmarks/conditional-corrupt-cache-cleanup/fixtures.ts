@@ -318,6 +318,7 @@ export async function runTrial(
       pending.push(state);
     }
     if (trace.readers) await bounded(trace.entered.promise, "Held decryption");
+    else await bounded(Promise.all(pending.map((read) => read.promise)), "Initial cache miss");
     const next = scenario === "same-metadata-replacement"
       ? { ...entry(shape, 2, main.key), etag: main.etag, cachedAt: main.cachedAt, checkedAt: main.checkedAt }
       : entry(shape, 2, main.key);
@@ -365,7 +366,7 @@ export async function runTrial(
       ...expectedObjects.filter((row) => row.cacheKey !== key), describeRaw(atomicReplacement),
     ].sort((a, b) => a.cacheKey < b.cacheKey ? -1 : a.cacheKey > b.cacheKey ? 1 : 0);
     const expectedAfterRead = { objects: expectedObjects, keys: beforeCleanup.keys };
-    const unchangedCorruptAfter = expectedObjects.find((row) => row.cacheKey === key);
+    const expectedCurrent = expectedObjects.find((row) => row.cacheKey === key);
     const coldHasValue = !["new-iv-same-ciphertext", "same-iv-new-ciphertext", "metadata-only-change",
       "unchanged-corrupt", "already-deleted", "cleared", "destroyed", "cache-miss"].includes(scenario) &&
       !compatible && !options.abortCleanup;
@@ -409,7 +410,7 @@ export async function runTrial(
       seeded, beforeCleanup, afterRead, expectedAfterRead, afterVerification,
       returned, expectedReturned, actualMemory, expectedMemory, cold, expectedCold, expectedMetrics,
       expectedInterveningEntry: localSet || scenario === "peer-replacement" ? next : null,
-      retainedUnreadableCurrent: Boolean(unchangedCorruptAfter) && !coldHasValue && !options.atomic,
+      expectedUnreadableCurrent: Boolean(expectedCurrent) && !coldHasValue && !options.atomic,
       action: { ...action, memoryTraceSha256: await digest(action.memory) },
       events: copy(trace.events), delegatedDeletes: trace.delegatedDeletes,
       atomicQueued: trace.atomicQueued, cleanupAborted: trace.aborted,

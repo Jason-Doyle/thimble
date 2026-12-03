@@ -8,6 +8,13 @@ describe("conditional failed-decryption cleanup", () => {
     it(`preserves ${scenario}/${limit}`, async () => {
       const result = await runTrial(IndexedDbObjectCache, scenario, "content", limit);
       expect(result.correct, JSON.stringify(result)).toBe(true);
+      if (scenario === "successful-read" || scenario === "cache-miss") {
+        expect(result.events.filter((event) => event.phase === "work" && event.event === "transaction")
+          .map(({ mode, stores }) => ({ mode, stores }))).toEqual([{ mode: "readonly", stores: ["objects"] }]);
+        expect(result.events.filter((event) => event.phase === "work" && event.event === "request")
+          .map(({ store, method, key }) => ({ store, method, key })))
+          .toEqual([{ store: "objects", method: "get", key: "p15:notes/HEAD.json" }]);
+      }
     });
   }
   for (const limit of ["unbounded", "bounded"] as const) {
