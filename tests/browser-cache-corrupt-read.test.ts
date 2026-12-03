@@ -48,6 +48,13 @@ describe("conditional failed-decryption cleanup", () => {
     expect(result.action.metrics.persistentErrors).toBe(0);
     expect(result.action.metrics.persistentAvailable).toBe(true);
   });
+  it("uses the current connection after closing and reopening during decryption", async () => {
+    const result = await runTrial(IndexedDbObjectCache, "replaced-set", "content", "bounded", "head",
+      { closeDuringRead: true });
+    expect(result.correct, JSON.stringify(result)).toBe(true);
+    expect(result.action.metrics.persistentErrors).toBe(0);
+    expect(result.action.metrics.persistentAvailable).toBe(true);
+  });
   it("preserves fallback when the cleanup transaction aborts", async () => {
     const result = await runTrial(IndexedDbObjectCache, "unchanged-corrupt", "content", "bounded", "head", { abortCleanup: true });
     expect(result.correct, JSON.stringify(result)).toBe(true);

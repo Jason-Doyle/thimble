@@ -442,7 +442,7 @@ export class IndexedDbObjectCache implements PersistentObjectCache {
         isCacheBinary(value.iv) &&
         isCacheBinary(value.ciphertext)
       ) {
-        await this.deleteObserved(database, key, value);
+        await this.deleteObserved(key, value);
       } else {
         await this.delete(key);
       }
@@ -617,10 +617,10 @@ export class IndexedDbObjectCache implements PersistentObjectCache {
   }
 
   private async deleteObserved(
-    database: IDBDatabase,
     key: string,
     observed: PersistedCacheEntry,
   ): Promise<void> {
+    const database = await this.database();
     const transaction = database.transaction("objects", "readwrite");
     const completed = transactionToPromise(transaction);
     const store = transaction.objectStore("objects");

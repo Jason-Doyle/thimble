@@ -20,7 +20,7 @@ type Raw = Omit<CachedJsonObject, "value"> & {
   cacheKey: string; namespace: string; iv: unknown; ciphertext: unknown;
 };
 type Options = {
-  atomic?: boolean; abortCleanup?: boolean; incomparableCurrent?: boolean;
+  atomic?: boolean; abortCleanup?: boolean; incomparableCurrent?: boolean; closeDuringRead?: boolean;
   view?: "iv" | "ciphertext"; deleteOverride?: "instance" | "prototype"; key?: string;
 };
 type Event = {
@@ -319,6 +319,7 @@ export async function runTrial(
     }
     if (trace.readers) await bounded(trace.entered.promise, "Held decryption");
     else await bounded(Promise.all(pending.map((read) => read.promise)), "Initial cache miss");
+    if (options.closeDuringRead) persistent.close();
     const next = scenario === "same-metadata-replacement"
       ? { ...entry(shape, 2, main.key), etag: main.etag, cachedAt: main.cachedAt, checkedAt: main.checkedAt }
       : entry(shape, 2, main.key);

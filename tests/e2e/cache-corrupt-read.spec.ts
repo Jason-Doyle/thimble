@@ -13,6 +13,17 @@ for (const policy of ["content", "locations"] as const) {
       expect(observed.correct, JSON.stringify(observed)).toBe(true);
     });
   }
+  for (const limit of ["bounded", "unbounded"] as const) {
+    test(`reopens encrypted cleanup connection/${policy}/${limit}`, async ({ page }) => {
+      await page.goto("/");
+      const observed = JSON.parse(await page.evaluate(async ({ policy, limit }) => {
+        // @ts-expect-error Vite serves source modules during browser qualification.
+        const { runReopenedConnection } = await import("/benchmarks/conditional-corrupt-cache-cleanup/native-fixtures.ts");
+        return JSON.stringify(await runReopenedConnection(policy, limit));
+      }, { policy, limit }));
+      expect(observed.correct, JSON.stringify(observed)).toBe(true);
+    });
+  }
   test(`keeps queued encrypted replacement atomic/${policy}`, async ({ page }) => {
     await page.goto("/");
     const observed = JSON.parse(await page.evaluate(async (policy) => {

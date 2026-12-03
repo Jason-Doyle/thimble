@@ -14,3 +14,7 @@ export function runAtomicCleanup(policy: Policy) {
   return runTrial(IndexedDbObjectCache, "unchanged-corrupt", policy,
     policy === "content" ? "bounded" : "unbounded", "head", { atomic: true });
 }
+export function runReopenedConnection(policy: Policy, limit: "bounded" | "unbounded") {
+  return runTrial(IndexedDbObjectCache, "replaced-set", policy, limit, "head",
+    { closeDuringRead: true });
+}
