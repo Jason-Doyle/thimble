@@ -32,6 +32,29 @@ Do not combine `persistentCacheLimits` with `persistentCache: false` or a
 custom `persistentCache`; the factory rejects these combinations. Where
 IndexedDB is unavailable, the factory continues with memory only.
 
+## Memory admission
+
+The memory cache retains its existing default limits of 512 objects and 16 MiB
+of accounted entry data. An object larger than the entire byte budget is not
+cloned or inserted. Unrelated resident entries and their LRU order remain
+unchanged. An oversized replacement still removes the previous same-key value
+so it cannot leave stale data behind.
+
+Exactly fitting entries remain eligible, and ordinary byte- or entry-pressure
+eviction is unchanged. Memory rejection does not reject the application result
+or skip normal persistence. Repeated oversized reads can still require
+persistent or authorised remote work. A fitting large object can still evict
+smaller hot objects.
+
+Memory accounting uses UTF-8 JSON value bytes, JavaScript string lengths for
+the stored key and ETag, and a 48-byte allowance. Stored namespaced keys include
+their authority-and-scope prefix. This is not a physical heap cap and excludes
+temporary serialization and auxiliary namespace-key bookkeeping.
+
+The [admission qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/oversized-memory-admission/README.md)
+records retained working sets, storage calls and logical copy work. It does
+not establish production hit rates, heap savings or latency improvements.
+
 ## Eviction and byte accounting
 
 After a successful bounded write, that namespace's persisted objects satisfy
@@ -128,6 +151,7 @@ Read `db.metrics().cache` or `connection.cache.metrics()`:
 
 | Field | Meaning |
 | --- | --- |
+| `evictions` | Memory entries removed by capacity eviction. Oversized objects rejected before insertion do not count as evictions; accepted tiered write attempts still count in `writes`. |
 | `persistentAvailable` | Persistence is configured and has not been disabled by a cache failure. This does not confirm a browser persistence grant or complete offline coverage. |
 | `persistentEvictions` | Objects removed by committed budget or quota eviction in this built-in adapter instance, including an old copy removed for an oversized replacement. |
 | `persistentQuotaRetries` | Recovery retries attempted after committed quota eviction. |

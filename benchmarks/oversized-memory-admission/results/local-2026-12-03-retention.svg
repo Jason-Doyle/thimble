@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700" role="img" aria-labelledby="title description">
+<title id="title">Memory entries retained after each admission schedule</title>
+<desc id="description">Totals across 24 trials per arm and schedule. Upper red bars are baseline; lower green bars are candidate. Exact counts appear beside bars.</desc>
+<rect width="700" height="700" fill="white"/><g font-family="sans-serif" font-size="12" fill="#18202a">
+<text x="16" y="27" font-size="18">Retained memory entries across 24 trials per arm</text>
+<text x="16" y="51">Baseline (upper, red); candidate (lower, green).</text>
+<text x="16" y="97">oversized-new</text><rect x="215" y="84" width="0" height="12" fill="#b34735"/><text x="222" y="94">0</text><rect x="215" y="99" width="336" height="12" fill="#287c67"/><text x="558" y="109">48</text>
+<text x="16" y="133">oversized-replacement</text><rect x="215" y="120" width="0" height="12" fill="#b34735"/><text x="222" y="130">0</text><rect x="215" y="135" width="168" height="12" fill="#287c67"/><text x="390" y="145">24</text>
+<text x="16" y="169">repeated-oversized</text><rect x="215" y="156" width="0" height="12" fill="#b34735"/><text x="222" y="166">0</text><rect x="215" y="171" width="336" height="12" fill="#287c67"/><text x="558" y="181">48</text>
+<text x="16" y="205">oversized-after-hit</text><rect x="215" y="192" width="168" height="12" fill="#b34735"/><text x="390" y="202">24</text><rect x="215" y="207" width="336" height="12" fill="#287c67"/><text x="558" y="217">48</text>
+<text x="16" y="241">oversized-key</text><rect x="215" y="228" width="0" height="12" fill="#b34735"/><text x="222" y="238">0</text><rect x="215" y="243" width="336" height="12" fill="#287c67"/><text x="558" y="253">48</text>
+<text x="16" y="277">oversized-etag</text><rect x="215" y="264" width="0" height="12" fill="#b34735"/><text x="222" y="274">0</text><rect x="215" y="279" width="336" height="12" fill="#287c67"/><text x="558" y="289">48</text>
+<text x="16" y="313">one-byte-over</text><rect x="215" y="300" width="0" height="12" fill="#b34735"/><text x="222" y="310">0</text><rect x="215" y="315" width="336" height="12" fill="#287c67"/><text x="558" y="325">48</text>
+<text x="16" y="349">persistent-hydration</text><rect x="215" y="336" width="0" height="12" fill="#b34735"/><text x="222" y="346">0</text><rect x="215" y="351" width="336" height="12" fill="#287c67"/><text x="558" y="361">48</text>
+<text x="16" y="385">persistent-failure</text><rect x="215" y="372" width="0" height="12" fill="#b34735"/><text x="222" y="382">0</text><rect x="215" y="387" width="336" height="12" fill="#287c67"/><text x="558" y="397">48</text>
+<text x="16" y="421">shared-namespaces</text><rect x="215" y="408" width="0" height="12" fill="#b34735"/><text x="222" y="418">0</text><rect x="215" y="423" width="336" height="12" fill="#287c67"/><text x="558" y="433">48</text>
+<text x="16" y="457">exact-byte-fit</text><rect x="215" y="444" width="168" height="12" fill="#b34735"/><text x="390" y="454">24</text><rect x="215" y="459" width="168" height="12" fill="#287c67"/><text x="390" y="469">24</text>
+<text x="16" y="493">ordinary-byte-pressure</text><rect x="215" y="480" width="336" height="12" fill="#b34735"/><text x="558" y="490">48</text><rect x="215" y="495" width="336" height="12" fill="#287c67"/><text x="558" y="505">48</text>
+<text x="16" y="529">ordinary-entry-pressure</text><rect x="215" y="516" width="336" height="12" fill="#b34735"/><text x="558" y="526">48</text><rect x="215" y="531" width="336" height="12" fill="#287c67"/><text x="558" y="541">48</text>
+<text x="16" y="565">warm-hit-copy</text><rect x="215" y="552" width="336" height="12" fill="#b34735"/><text x="558" y="562">48</text><rect x="215" y="567" width="336" height="12" fill="#287c67"/><text x="558" y="577">48</text>
+<text x="16" y="601">replacement-only</text><rect x="215" y="588" width="0" height="12" fill="#b34735"/><text x="222" y="598">0</text><rect x="215" y="603" width="0" height="12" fill="#287c67"/><text x="222" y="613">0</text>
+<text x="16" y="637">disabled-policy</text><rect x="215" y="624" width="336" height="12" fill="#b34735"/><text x="558" y="634">48</text><rect x="215" y="639" width="336" height="12" fill="#287c67"/><text x="558" y="649">48</text>
+<text x="16" y="683">Source: paired raw trial rows. Retention and local work, not heap or latency.</text>
+</g></svg>

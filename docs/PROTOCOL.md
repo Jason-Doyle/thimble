@@ -242,6 +242,16 @@ publication and offline fallback rules unchanged. The
 [hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
 records local schedules and storage/copy counts, not a latency benefit.
 
+### Memory-cache admission
+
+An object larger than the memory cache's entire accounted byte budget is not
+inserted into memory. This does not reject the application result or alter
+normal persistent-cache policy. Rejection preserves unrelated resident entries
+and their LRU order while removing any old value for the same key. Exactly
+fitting entries and ordinary capacity eviction retain their existing
+behaviour. This does not impose a protocol object-size limit. See
+[memory admission](BROWSER-CACHE.md#memory-admission) for accounting and limits.
+
 ## Browser read result ownership
 
 `ThimbleClient.get`, `scan` and `queryDocuments` return independently mutable

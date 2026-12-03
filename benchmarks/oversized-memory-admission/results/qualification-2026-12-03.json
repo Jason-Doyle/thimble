@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "kind": "Derived local qualification observations, not comparative raw rows",
+  "experiment": "P12: oversized memory-cache admission",
+  "baseline": "8691d8623689c16c9ac4cc7e10df57b7a8fb2175",
+  "sourceCommit": "ba6079bf81557daa297bacce9888f03276a61b70",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.2",
+    "sharedHost": true,
+    "runtimeUpgraded": false
+  },
+  "matrix": {
+    "file": "local-2026-12-03.json",
+    "sha256": "42da376775304eb00a1241851816be9d3c9ef3384c657d41728978669d285a3d",
+    "bytes": 4905218,
+    "captureContext": "Actual detached checkout of the published frozen source; owning branch restored afterwards",
+    "attempts": 1,
+    "complete": true,
+    "rows": 768,
+    "matchedPairs": 384,
+    "sourceInputs": 78,
+    "baselinePassed": 144,
+    "baselineFailed": 240,
+    "candidatePassed": 384,
+    "candidateFailed": 0
+  },
+  "observations": [
+    {
+      "name": "Exact historical-cache focused suite",
+      "report": "p12-exact-baseline.json",
+      "reportSha256": "adbdbccfe31319f0e62c5cf6c9f33e0d42ebc28d74885001ad750d855d5cb3ad",
+      "total": 21,
+      "passed": 6,
+      "failed": 15,
+      "expectedFailure": true,
+      "method": "Vitest load override substitutes the baseline cache module only; current qualification fixtures and other source/dependencies are unchanged"
+    },
+    {
+      "name": "Candidate focused and existing controls",
+      "report": "p12-candidate-and-controls.json",
+      "reportSha256": "381029d74131b90e2de61446159e06fa0c181eee0a828f6ea79ef59fc7f37fbc",
+      "total": 242,
+      "passed": 242,
+      "failed": 0,
+      "files": [
+        { "name": "browser-memory-admission.test.ts", "passed": 21 },
+        { "name": "browser-cache-hydration.test.ts", "passed": 31 },
+        { "name": "browser-cache-failure.test.ts", "passed": 3 },
+        { "name": "browser-cache-limits.test.ts", "passed": 26 },
+        { "name": "browser-client.test.ts", "passed": 43 },
+        { "name": "browser-connect.test.ts", "passed": 16 },
+        { "name": "browser-head-publication.test.ts", "passed": 30 },
+        { "name": "browser-read-ownership.test.ts", "passed": 72 }
+      ]
+    },
+    {
+      "name": "Native browser qualification",
+      "report": "p12-native-browsers.json",
+      "reportSha256": "be4d379661e431006445512a1295a72ac501393f17c5872fef55061788a6e4df",
+      "startTime": "2026-12-03T04:33:15.140Z",
+      "total": 42,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": { "chromium": 14, "firefox": 14, "webkit": 14 },
+      "coverage": {
+        "directAdmission": 24,
+        "encryptedIndexedDbHydration": 6,
+        "connectionFactory": 12
+      },
+      "limits": "Connection cases configure both layouts and policies and test scoped memory wiring, not database read throughput. Windows WebKit does not qualify Apple Safari."
+    }
+  ],
+  "additionalChecks": {
+    "rootStudioAndWorkerTypes": "passed",
+    "collectorTypes": "passed",
+    "packageBuild": "passed",
+    "packageExportsAndConsumer": "passed"
+  },
+  "runnerReportRetention": "Runner reports remain local because they contain machine-local paths. This file records their exact digests and observed counts; it is not a replacement for comparative raw evidence or independent reproduction.",
+  "limits": "No latency, throughput, physical heap, allocation-size, production-frequency, provider-cost or cross-tab guarantee is established."
+}
