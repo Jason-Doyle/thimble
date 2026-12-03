@@ -776,6 +776,8 @@ export class TieredObjectCache {
   private persistentErrors = 0;
   private persistentAvailable = true;
   private readonly pendingReads = new Map<string, { readers: number }>();
+  private readonly pendingMutations = new Map<string, Promise<void>>();
+  private persistentBarrier: Promise<void> | undefined;
 
   constructor(
     private readonly memory: MemoryObjectCache,
@@ -851,9 +853,10 @@ export class TieredObjectCache {
     this.pendingReads.delete(entry.key);
     this.writes += 1;
     this.memory.set(entry);
-    if (this.persistentAvailable && this.persistent) {
+    const persistent = this.persistent;
+    if (this.persistentAvailable && persistent) {
       try {
-        await this.persistent.set(entry);
+        await this.mutatePersistent(entry.key, () => persistent.set(entry));
       } catch {
         this.disablePersistent();
       }
@@ -863,9 +866,10 @@ export class TieredObjectCache {
   async delete(key: string): Promise<void> {
     this.pendingReads.delete(key);
     this.memory.delete(key);
-    if (this.persistentAvailable && this.persistent) {
+    const persistent = this.persistent;
+    if (this.persistentAvailable && persistent) {
       try {
-        await this.persistent.delete(key);
+        await this.mutatePersistent(key, () => persistent.delete(key));
       } catch {
         this.disablePersistent();
       }
@@ -880,9 +884,10 @@ export class TieredObjectCache {
   async clearAll(): Promise<void> {
     this.pendingReads.clear();
     this.memory.clear();
-    if (this.persistentAvailable && this.persistent) {
+    const persistent = this.persistent;
+    if (this.persistentAvailable && persistent) {
       try {
-        await this.persistent.clear();
+        await this.mutatePersistent(undefined, () => persistent.clear());
       } catch {
         this.disablePersistent();
       }
@@ -892,9 +897,10 @@ export class TieredObjectCache {
   async destroy(): Promise<void> {
     this.pendingReads.clear();
     this.memory.clear();
+    const persistent = this.persistent;
     try {
-      if (this.persistent) {
-        await this.persistent.destroy();
+      if (persistent) {
+        await this.mutatePersistent(undefined, () => persistent.destroy());
       }
     } catch (error) {
       this.disablePersistent();
@@ -944,6 +950,38 @@ export class TieredObjectCache {
       return true;
     }
     return isLocationEntry(entry);
+  }
+
+  private mutatePersistent(
+    key: string | undefined,
+    operation: () => Promise<void>,
+  ): Promise<void> {
+    const previous = key === undefined
+      ? Promise.allSettled([
+        ...this.pendingMutations.values(),
+        ...(this.persistentBarrier ? [this.persistentBarrier] : []),
+      ])
+      : this.pendingMutations.get(key) ??
+        this.persistentBarrier ?? Promise.resolve();
+    // Admission is checked by callers; a failed predecessor must not skip it.
+    const pending = previous.then(operation, operation);
+    if (key === undefined) {
+      this.pendingMutations.clear();
+      this.persistentBarrier = pending;
+    } else {
+      this.pendingMutations.set(key, pending);
+    }
+    const release = () => {
+      if (key === undefined) {
+        if (this.persistentBarrier === pending) {
+          this.persistentBarrier = undefined;
+        }
+      } else if (this.pendingMutations.get(key) === pending) {
+        this.pendingMutations.delete(key);
+      }
+    };
+    void pending.then(release, release);
+    return pending;
   }
 
   private disablePersistent(): void {
