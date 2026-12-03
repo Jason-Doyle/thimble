@@ -237,10 +237,20 @@ export class NamespacedMemoryObjectCache extends MemoryObjectCache {
   }
 }
 
+type PersistentNamespaceMutations = {
+  pending: Map<string, Promise<void>>;
+  barrier: Promise<void> | undefined;
+  registry: Promise<void>;
+  active: number;
+};
+
 export class NamespacedPersistentObjectCache
 implements PersistentObjectCache {
+  private static readonly mutations = new WeakMap<
+    PersistentObjectCache,
+    Map<string, PersistentNamespaceMutations>
+  >();
   private readonly prefix: string;
-  private mutation = Promise.resolve();
 
   constructor(
     namespace: string,
@@ -260,16 +270,21 @@ implements PersistentObjectCache {
   }
 
   async set(entry: CachedJsonObject): Promise<void> {
-    await this.mutateRegistry((keys) => keys.add(entry.key));
-    await this.delegate.set({
-      ...entry,
-      key: this.key(entry.key),
+    const key = entry.key;
+    await this.mutate(key, async (state) => {
+      await this.mutateRegistry(state, (keys) => keys.add(key));
+      await this.delegate.set({
+        ...entry,
+        key: this.key(key),
+      });
     });
   }
 
   async delete(key: string): Promise<void> {
-    await this.delegate.delete(this.key(key));
-    await this.mutateRegistry((keys) => keys.delete(key));
+    await this.mutate(key, async (state) => {
+      await this.delegate.delete(this.key(key));
+      await this.mutateRegistry(state, (keys) => keys.delete(key));
+    });
   }
 
   clear(): Promise<void> {
@@ -281,18 +296,87 @@ implements PersistentObjectCache {
   }
 
   private async clearNamespace(): Promise<void> {
-    await this.mutation;
-    const keys = await this.registry();
-    await Promise.all(
-      [...keys].map((key) => this.delegate.delete(this.key(key))),
+    await this.mutate(undefined, async () => {
+      const keys = await this.registry();
+      let failed = false;
+      let reason: unknown;
+      const recordFailure = (error: unknown) => {
+        if (!failed) {
+          failed = true;
+          reason = error;
+        }
+      };
+      const pending: Promise<void>[] = [];
+      for (const key of keys) {
+        try {
+          pending.push(
+            Promise.resolve(this.delegate.delete(this.key(key)))
+              .catch(recordFailure),
+          );
+        } catch (error) {
+          recordFailure(error);
+          break;
+        }
+      }
+      // Started deletes must settle before the namespace barrier releases.
+      await Promise.all(pending);
+      if (failed) throw reason;
+      await this.delegate.delete(this.registryKey());
+    });
+  }
+
+  private mutate(
+    key: string | undefined,
+    run: (state: PersistentNamespaceMutations) => Promise<void>,
+  ): Promise<void> {
+    const namespaces =
+      NamespacedPersistentObjectCache.mutations.get(this.delegate)
+      ?? new Map<string, PersistentNamespaceMutations>();
+    const state: PersistentNamespaceMutations =
+      namespaces.get(this.prefix) ?? {
+        pending: new Map(),
+        barrier: undefined,
+        registry: Promise.resolve(),
+        active: 0,
+      };
+    namespaces.set(this.prefix, state);
+    NamespacedPersistentObjectCache.mutations.set(
+      this.delegate, namespaces,
     );
-    await this.delegate.delete(this.registryKey());
+    state.active++;
+    const previous = key === undefined
+      ? Promise.allSettled([...state.pending.values(), state.barrier])
+      : state.pending.get(key) ?? state.barrier ?? Promise.resolve();
+    const operation = previous.then(() => run(state), () => run(state));
+    if (key === undefined) {
+      state.pending.clear();
+      state.barrier = operation;
+    } else {
+      state.pending.set(key, operation);
+    }
+    const release = () => {
+      if (key === undefined) {
+        if (state.barrier === operation) state.barrier = undefined;
+      } else if (state.pending.get(key) === operation) {
+        state.pending.delete(key);
+      }
+      state.active--;
+      if (state.active === 0 && namespaces.get(this.prefix) === state) {
+        namespaces.delete(this.prefix);
+        if (namespaces.size === 0) {
+          NamespacedPersistentObjectCache.mutations.delete(this.delegate);
+        }
+      }
+    };
+    void operation.then(release, release);
+    return operation;
   }
 
   private mutateRegistry(
+    state: PersistentNamespaceMutations,
     update: (keys: Set<string>) => void,
   ): Promise<void> {
-    const operation = this.mutation.then(async () => {
+    const operation = state.registry.then(async () => {
       const keys = await this.registry();
       update(keys);
       const now = Date.now();
@@ -305,7 +389,7 @@ implements PersistentObjectCache {
         immutable: false,
       });
     });
-    this.mutation = operation.catch(() => undefined);
+    state.registry = operation.catch(() => undefined);
     return operation;
   }
 
