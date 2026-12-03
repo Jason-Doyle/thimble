@@ -72,6 +72,14 @@ removal, LRU order, exact byte boundaries, both policies and persistent
 hydration. Retention and logical copy counts are local structural evidence,
 not measured production hit rates, physical heap savings or latency benefits.
 
+The [empty-key memory qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/empty-key-memory-eviction/README.md)
+examines a raw empty eldest key blocking entry/byte eviction. It publishes
+complete paired state/event ledgers, copy/deletion work, a resident-growth
+graph and native shared-root factory controls. Ordinary encoded empty logical
+keys already behave correctly. The change restores a narrow input-boundary
+budget contract; extra eviction work and later misses are costs, and no
+production-frequency, physical-heap or latency benefit is established.
+
 The [memory-namespace qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/memory-namespace-bookkeeping/README.md)
 examines historical key retention after misses, rejected writes and eviction,
 plus shared same-scope clearing. It separates resource-contract failures from

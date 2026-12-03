@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "de8da5b264b477bdb869ec016e01044b4dd79d5f",
+  "baseline": "7184ef9b760b86200210ea521c2bd9615db18b57",
+  "protocolSha256": "a6b726c8e89e06fd3c4746050482485a9060c90edb6def3f4de5cd06d3e01cd8",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26200",
+    "node": "v22.22.2",
+    "playwright": "1.63.0",
+    "browserVersions": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    }
+  },
+  "frozenInputs": 81,
+  "comparative": {
+    "file": "local-2026-12-03.json.gz",
+    "bytes": 1624035,
+    "sha256": "d7789df9e74c4408aae075bf2317036cb705ab3861735e8124e6192950744f5f",
+    "expandedFile": "local-2026-12-03.json",
+    "expandedBytes": 135574132,
+    "expandedSha256": "7672c016eb7c5831f828f3f3215a5bfccb288a6a675e1f15f1bdfb5bae7d87aa",
+    "format": "gzip",
+    "compressionLevel": 9,
+    "rowsRemoved": 0,
+    "reason": "The complete expanded JSON exceeds GitHub's per-file limit. Compression changes only artifact transport; the frozen collector/verifier and all captured bytes remain unchanged.",
+    "rows": 768,
+    "pairs": 384,
+    "rootCalls": 20676,
+    "gates": {
+      "sourceUnchanged": true,
+      "allCandidateContracts": true,
+      "baselinePrimaryReproduced": true,
+      "pairedWork": true,
+      "withinLimits": true
+    },
+    "baselineCorrect": 216,
+    "candidateCorrect": 384
+  },
+  "independentReplay": {
+    "complete": true,
+    "rows": 768,
+    "pairs": 384,
+    "commands": 12648,
+    "rootCalls": 20676,
+    "clones": 10140,
+    "frozenInputs": 81,
+    "nativeCases": 36,
+    "csvAndBothGraphs": "exact"
+  },
+  "archiveReplay": {
+    "complete": true,
+    "rows": 768,
+    "pairs": 384,
+    "commands": 12648,
+    "rootCalls": 20676,
+    "clones": 10140,
+    "frozenInputs": 81,
+    "nativeCases": 36,
+    "csvAndBothGraphs": "exact"
+  },
+  "artifacts": [
+    {
+      "file": "local-2026-12-03.json.gz",
+      "bytes": 1624035,
+      "sha256": "d7789df9e74c4408aae075bf2317036cb705ab3861735e8124e6192950744f5f"
+    },
+    {
+      "file": "local-2026-12-03-trials.csv",
+      "bytes": 70273,
+      "sha256": "ad0e290bafbe7a2db0f5234364aab57915b7a07d0c48e209d0c69be22f163b39"
+    },
+    {
+      "file": "local-2026-12-03-contracts.svg",
+      "bytes": 3999,
+      "sha256": "8d57ab0667db3c381e3543428e72fe37ea48b6c692c9e927dfce6c2ff087d2fc"
+    },
+    {
+      "file": "local-2026-12-03-growth.svg",
+      "bytes": 2302,
+      "sha256": "cfef2d4bb36df1703404077cb349aab4d0c9778a1bb1380263bdec105688573c"
+    },
+    {
+      "file": "native-2026-12-03.json",
+      "bytes": 5752787,
+      "sha256": "373369a5cdc48ebf71474c517684655642b1bc648d1d946b604711796ed505ce"
+    }
+  ],
+  "focused": [
+    {
+      "file": "p17-exact-baseline-initial.json",
+      "role": "historical initial focused negative comparison",
+      "bytes": 3748154,
+      "sha256": "3f7a64b93df29bd9a4a31bac9b958560bdc5d83d7c1d89d110a464911d31957d",
+      "files": 1,
+      "total": 143,
+      "passed": 78,
+      "failed": 65,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p17-candidate-controls-initial.json",
+      "role": "candidate initial focused and existing controls",
+      "bytes": 192641,
+      "sha256": "26ba03011973e5b4d5762415d6181e9322abb6500fcdf8cb8a50b18bbf360fac",
+      "files": 13,
+      "total": 639,
+      "passed": 639,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p17-exact-baseline.json",
+      "role": "historical expanded factory negative comparison",
+      "bytes": 3838258,
+      "sha256": "f5850b42e46a2d568f0bb8cfd96589b9c89493c7d27e8b796042e8b6b55b1bce",
+      "files": 1,
+      "total": 147,
+      "passed": 80,
+      "failed": 67,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p17-candidate-controls.json",
+      "role": "candidate expanded factory and existing controls",
+      "bytes": 193847,
+      "sha256": "b82fe0435b6af6bb9de2369b1c44b4c1abf0f646855c43cb825b1165c40df025",
+      "files": 13,
+      "total": 643,
+      "passed": 643,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p17-exact-baseline-expanded.json",
+      "role": "historical final multi-eviction negative comparison",
+      "bytes": 3840977,
+      "sha256": "6d9e7153ec354962ff4fbb2ef2ca4147e3532f647a61561652bf5bdd717f5e72",
+      "files": 1,
+      "total": 149,
+      "passed": 80,
+      "failed": 69,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p17-candidate-controls-expanded.json",
+      "role": "candidate final focused and existing controls",
+      "bytes": 194510,
+      "sha256": "4ee988d4e253fd01951a614ceb0f8fd263a3d220d401290ffd100ddf740a2ad4",
+      "files": 13,
+      "total": 645,
+      "passed": 645,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    }
+  ],
+  "native": {
+    "file": "native-2026-12-03.json",
+    "bytes": 5752787,
+    "sha256": "373369a5cdc48ebf71474c517684655642b1bc648d1d946b604711796ed505ce",
+    "cases": 36,
+    "stats": {
+      "startTime": "2026-12-03T20:16:10.993Z",
+      "duration": 15426.692000000001,
+      "expected": 36,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "builtPublicEntrypoint": {
+    "sourceCommit": "de8da5b264b477bdb869ec016e01044b4dd79d5f",
+    "module": "dist/package/index.js",
+    "cases": [
+      {
+        "kind": "direct",
+        "pressure": "entries",
+        "maxEntries": 2,
+        "maxBytes": 4096,
+        "stats": {
+          "entries": 2,
+          "bytes": 174,
+          "evictions": 2
+        },
+        "ownership": true,
+        "correct": true
+      },
+      {
+        "kind": "direct",
+        "pressure": "bytes",
+        "maxEntries": 128,
+        "maxBytes": 174,
+        "stats": {
+          "entries": 2,
+          "bytes": 174,
+          "evictions": 2
+        },
+        "ownership": true,
+        "correct": true
+      },
+      {
+        "kind": "factory",
+        "policy": "content",
+        "stats": {
+          "entries": 2,
+          "bytes": 296,
+          "evictions": 1
+        },
+        "correct": true
+      },
+      {
+        "kind": "factory",
+        "policy": "locations",
+        "stats": {
+          "entries": 2,
+          "bytes": 296,
+          "evictions": 1
+        },
+        "correct": true
+      }
+    ],
+    "complete": true
+  },
+  "commands": [
+    {
+      "sourceCommit": "de8da5b264b477bdb869ec016e01044b4dd79d5f",
+      "startedAt": "2026-12-03T20:22:35.8993106+00:00",
+      "finishedAt": "2026-12-03T20:22:58.5273299+00:00",
+      "commands": [
+        {
+          "command": "npm run build:package",
+          "startedAt": "2026-12-03T20:22:35.9105980+00:00",
+          "finishedAt": "2026-12-03T20:22:39.8872062+00:00",
+          "exitCode": 0,
+          "log": "p17-package-build.log"
+        },
+        {
+          "command": "npm run verify:package",
+          "startedAt": "2026-12-03T20:22:39.8946338+00:00",
+          "finishedAt": "2026-12-03T20:22:58.4286947+00:00",
+          "exitCode": 0,
+          "log": "p17-package-verification.log"
+        },
+        {
+          "command": "node p17-built-entrypoint.mjs",
+          "startedAt": "2026-12-03T20:22:58.4287663+00:00",
+          "finishedAt": "2026-12-03T20:22:58.5272484+00:00",
+          "exitCode": 0,
+          "log": "p17-built-entrypoint.log"
+        }
+      ]
+    },
+    {
+      "sourceCommit": "de8da5b264b477bdb869ec016e01044b4dd79d5f",
+      "commands": [
+        {
+          "command": "npm run check",
+          "startedAt": "2026-12-03T20:22:35.9412273+00:00",
+          "finishedAt": "2026-12-03T20:22:42.8043106+00:00",
+          "exitCode": 0,
+          "log": "p17-root-types.log"
+        },
+        {
+          "command": "npx --no-install tsc -p benchmarks\\empty-key-memory-eviction\\tsconfig.json",
+          "startedAt": "2026-12-03T20:22:42.8083765+00:00",
+          "finishedAt": "2026-12-03T20:22:44.7055216+00:00",
+          "exitCode": 0,
+          "log": "p17-frozen-types.log"
+        },
+        {
+          "command": "node --check benchmarks\\empty-key-memory-eviction\\verify.mjs",
+          "startedAt": "2026-12-03T20:22:44.7055892+00:00",
+          "finishedAt": "2026-12-03T20:22:44.7383732+00:00",
+          "exitCode": 0,
+          "log": "p17-frozen-verifier-syntax.log"
+        }
+      ]
+    },
+    {
+      "sourceCommit": "de8da5b264b477bdb869ec016e01044b4dd79d5f",
+      "commands": [
+        {
+          "command": "npm run verify:docs",
+          "startedAt": "2026-12-03T20:31:53.6254909+00:00",
+          "finishedAt": "2026-12-03T20:31:54.0369070+00:00",
+          "exitCode": 0,
+          "log": "p17-docs.log"
+        },
+        {
+          "command": "node --test site\\tests\\repository-links.test.mjs",
+          "startedAt": "2026-12-03T20:31:54.0392589+00:00",
+          "finishedAt": "2026-12-03T20:31:54.1422414+00:00",
+          "exitCode": 0,
+          "log": "p17-repository-links.log"
+        }
+      ]
+    }
+  ],
+  "retainedLocalRunnerReports": 7,
+  "retainedLogs": [
+    {
+      "file": "p17-built-entrypoint.log",
+      "bytes": 108,
+      "sha256": "97a54a07f37d9e6b0b8243c047868be5b410b94aacca6d85fb6751a8cd3a10b1"
+    },
+    {
+      "file": "p17-candidate-controls-expanded.log",
+      "bytes": 142,
+      "sha256": "fcfc0eff7f38e86c3b0e613745722d7178bc245024e7becb4b8f74d7eb1e48f1"
+    },
+    {
+      "file": "p17-candidate-controls-initial.log",
+      "bytes": 141,
+      "sha256": "d775f4e5b04b8871bbfa3ad558de3e03f941a33a0c7b4dc7a282e402699d5d0a"
+    },
+    {
+      "file": "p17-candidate-controls.log",
+      "bytes": 133,
+      "sha256": "43b9e14517bd384fc0a8123d57f8848edb373f76884c772a6f9a633c97ab0d23"
+    },
+    {
+      "file": "p17-capture.log",
+      "bytes": 8668,
+      "sha256": "04d11c5ef2df23944236d89b0e169efe82cccbc271227d145d3f0adba9a02a93"
+    },
+    {
+      "file": "p17-docs.log",
+      "bytes": 127,
+      "sha256": "7892b85f613e908604241a07eec70f713964c140c01fa09dd3f22bb2a00472ca"
+    },
+    {
+      "file": "p17-exact-baseline-expanded.log",
+      "bytes": 138,
+      "sha256": "b61cbabaf1a32ec04ecb31f51c7f667fc0385d7761700acc4c7241fc6cfa9bd2"
+    },
+    {
+      "file": "p17-exact-baseline-initial.log",
+      "bytes": 137,
+      "sha256": "efe4b47414238ae66054cc431cf4fbecd1c704483d445f780d2734ccd94026ac"
+    },
+    {
+      "file": "p17-exact-baseline.log",
+      "bytes": 129,
+      "sha256": "6ed46b1feaf630ae64ed9e81153c197d95610068f50ae4f30d07b2f6883c2016"
+    },
+    {
+      "file": "p17-independent-replay-native.log",
+      "bytes": 154,
+      "sha256": "a5e0cb0b05c395cada8634cbb29cf762a81be2f5fe77be114241d685667e0bec"
+    },
+    {
+      "file": "p17-independent-replay.log",
+      "bytes": 153,
+      "sha256": "d7cb2714e932aa2d0726a448ae4fa9a4327aaf957edb0d2e0f7b3ebadf6714e9"
+    },
+    {
+      "file": "p17-native.log",
+      "bytes": 4477,
+      "sha256": "fb253f16695692ec7e96fa37e22859258ebb92d0e481a842e8e2111bcacd717d"
+    },
+    {
+      "file": "p17-package-build.log",
+      "bytes": 830,
+      "sha256": "cd7d6d86a4f6574a06f865bd37d64e0838990d8366f7eb3e29950c80ed5bff0f"
+    },
+    {
+      "file": "p17-package-verification.log",
+      "bytes": 366,
+      "sha256": "a0be4629cdfc239f0d42cbcee70e1682e9330e29d48d357a2693730e0c79e843"
+    },
+    {
+      "file": "p17-published-archive-replay.log",
+      "bytes": 154,
+      "sha256": "a5e0cb0b05c395cada8634cbb29cf762a81be2f5fe77be114241d685667e0bec"
+    },
+    {
+      "file": "p17-raw-archive.log",
+      "bytes": 518,
+      "sha256": "da636490fbcb9f570574e9ab2718fbf0b4d717229ef9844e679f135925bd26c2"
+    },
+    {
+      "file": "p17-repository-links.log",
+      "bytes": 523,
+      "sha256": "577eb9b88fa2c7e5899ea3c81f3c8493e6b6baf1aea89350188fb9933e9aed13"
+    },
+    {
+      "file": "p17-root-types.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    },
+    {
+      "file": "p17-types.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    },
+    {
+      "file": "p17-verifier-preflight.log",
+      "bytes": 112,
+      "sha256": "1a99157f0d41758fc59a1303dc0241b43b363995e4871d19c02e2e23d99be9a0"
+    },
+    {
+      "file": "p17-verifier-syntax-initial.log",
+      "bytes": 400,
+      "sha256": "e1d5a6d55dc4c52d6abe41463e7cbfde20a644ccdfa6e11c558ccd615f34ad49"
+    }
+  ],
+  "attempts": {
+    "comparative": 1,
+    "native": 1,
+    "historicalFocused": 3,
+    "candidateFocusedAndControls": 3,
+    "verifierSyntax": "The first check found one redundant closing parenthesis in the verifier. Corrected before freezing; no comparative trial ran on that revision.",
+    "verifierPreflight": "128 candidate memory recipes and four factory observations replayed before source freeze; no historical/candidate comparative capture."
+  },
+  "publication": "Exact-publication-head normal CI and CodeQL remain mandatory; consult the pull-request checks."
+}

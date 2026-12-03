@@ -55,6 +55,24 @@ The [admission qualification](https://github.com/Jason-Doyle/thimble/blob/main/b
 records retained working sets, storage calls and logical copy work. It does
 not establish production hit rates, heap savings or latency improvements.
 
+## Empty-key memory eviction
+
+The exported memory cache accepts an empty raw string key. Hits promote it
+normally, and capacity pressure can evict it like any other eldest entry.
+An empty key does not stop entry- or byte-budget enforcement.
+
+Factory-generated memory keys have nonempty encoded namespace prefixes.
+This input boundary affects direct raw-cache use and shared roots containing
+an unrelated raw empty key. An empty logical key inside an encoded namespace
+already has a nonempty root key.
+
+Correct eviction can replace a former over-budget memory hit with persistent
+or authorised remote work. Empty keys are not pinned sentinels. The
+[empty-key qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/empty-key-memory-eviction/README.md)
+records exact LRU states, deletion/copy work and native factory controls.
+It does not establish production frequency, physical heap or latency benefits.
+Public options, accounting, default limits and persistence policy are unchanged.
+
 ## Memory namespace bookkeeping and clearing
 
 The built-in memory namespace path keeps no separate per-key access or write

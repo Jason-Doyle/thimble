@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" role="img">
+<title>Logical resident growth under an eight-entry budget</title><desc>Preselected empty-oldest burst, entry pressure, ASCII, capacity 8, replicate 0.</desc>
+<rect width="800" height="330" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Logical residents under an eight-entry budget</text>
+<text x="80" y="50" fill="#4267a4">Baseline</text><text x="180" y="50" fill="#24834b">Candidate</text>
+<path d="M80 65V250H690" fill="none" stroke="#17212b"/>
+<path d="M80 206.36H690" stroke="#777" stroke-dasharray="5 4"/><text x="695" y="210.36">budget 8</text>
+<polyline points="80.00,250.00 98.18,244.55 116.36,239.09 134.55,233.64 152.73,228.18 170.91,222.73 189.09,217.27 207.27,211.82 225.45,206.36 243.64,200.91 261.82,195.45 280.00,190.00 298.18,184.55 316.36,179.09 334.55,173.64 352.73,168.18 370.91,162.73 389.09,157.27 407.27,151.82 425.45,146.36 443.64,140.91 461.82,135.45 480.00,130.00 498.18,124.55 516.36,119.09 534.55,113.64 552.73,108.18 570.91,102.73 589.09,97.27 607.27,91.82 625.45,86.36 643.64,80.91 661.82,75.45 680.00,70.00" fill="none" stroke="#4267a4" stroke-width="3"/>
+<polyline points="80.00,250.00 98.18,244.55 116.36,239.09 134.55,233.64 152.73,228.18 170.91,222.73 189.09,217.27 207.27,211.82 225.45,206.36 243.64,206.36 261.82,206.36 280.00,206.36 298.18,206.36 316.36,206.36 334.55,206.36 352.73,206.36 370.91,206.36 389.09,206.36 407.27,206.36 425.45,206.36 443.64,206.36 461.82,206.36 480.00,206.36 498.18,206.36 516.36,206.36 534.55,206.36 552.73,206.36 570.91,206.36 589.09,206.36 607.27,206.36 625.45,206.36 643.64,206.36 661.82,206.36 680.00,206.36" fill="none" stroke="#24834b" stroke-width="3"/>
+<text x="76.00" y="270">0</text>
+<text x="48" y="254.00">0</text>
+<text x="221.45" y="270">8</text>
+<text x="48" y="210.36">8</text>
+<text x="366.91" y="270">16</text>
+<text x="48" y="166.73">16</text>
+<text x="512.36" y="270">24</text>
+<text x="48" y="123.09">24</text>
+<text x="676.00" y="270">33</text>
+<text x="48" y="74.00">33</text>
+<text x="280" y="295">Fitting sets, including the raw empty seed</text>
+<text x="20" y="320">Logical retained objects only; payload accounting is unchanged.</text></g></svg>

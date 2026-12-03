@@ -148,7 +148,7 @@ export class MemoryObjectCache {
       const oldest = this.entries.keys().next().value as
         | string
         | undefined;
-      if (!oldest) {
+      if (oldest === undefined) {
         return;
       }
       this.delete(oldest);
