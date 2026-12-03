@@ -171,13 +171,43 @@ deduplicate, cancel or serialise persistent requests.
 This adds local bookkeeping and at most one memory lookup for an invalidated
 read, without extra persistent calls. A resulting miss can require the normal
 authorised remote read. It does not coordinate other cache instances or direct
-adapter mutations, order pending persistent writes, or make clearing
-linearizable. Reads begun during an unfinished adapter write are outside this
-guarantee. It is not a durable-logout mechanism.
+adapter mutations or make clearing linearizable. Reads begun during an
+unfinished persistent mutation are outside this guarantee. It is not a
+durable-logout mechanism. Admitted mutation ordering is a separate rule below.
 
 The [hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
 records deterministic schedules, exact work counts, raw evidence and encrypted
 native-browser coverage. It does not measure CPU time, heap or latency.
+
+## Persistent mutation ordering
+
+Within one `TieredObjectCache`, admitted persistent sets and deletes for the
+same key start after earlier same-key mutations settle. An admitted `clearAll`
+or `destroy` waits for all earlier admitted mutations, and later mutations
+wait for that cleanup. Unrelated keys remain independently runnable before
+a cleanup barrier. Memory updates and pending-read invalidation remain
+immediate; `clearMemory` and changed policy are not persistent barriers.
+
+Admission keeps the existing policy and fallback checks. Already admitted
+work still attempts its adapter call after an earlier operation disables
+persistence; future operations follow the existing fallback. Set, delete
+and clear failures retain memory-only fallback. Destroy still attempts
+configured persistence after fallback and still rejects on failure.
+Failed predecessors do not poison admitted successors.
+
+This adds promise scheduling and active-key bookkeeping, which is removed
+after settlement. Conflicting work can wait indefinitely behind a hung
+operation. Cleanup can retain a dependency snapshot until its slowest
+predecessor settles, and pending work can grow with caller concurrency.
+Resident cache limits do not bound that backlog. Cache-entry objects passed
+to `set` must remain stable until it settles; no new input copy is made.
+
+Adapters must report accurate completion promises. Other tiered instances,
+direct adapter calls, cross-tab writes, reads begun during unfinished
+mutations and durable logout remain outside this guarantee. See the
+[mutation-ordering qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/ordered-persistent-cache-mutations/README.md)
+for controlled outcomes, unchanged call/copy counts, native encryption cases
+and rejection criteria. It establishes no latency or heap benefit.
 
 ## Diagnostics
 

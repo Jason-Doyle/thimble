@@ -235,12 +235,34 @@ eligible memory value or misses; it cannot return or install the old
 persistent snapshot. Unrelated-key operations and no-op policy assignments
 do not invalidate it.
 
-This rule starts when the cache operation begins. It does not order pending
-adapter writes, cover reads begun during those writes, or establish
+This read-invalidation rule starts when the cache operation begins. It does
+not cover reads begun during unfinished persistent mutations or establish
 cross-instance consistency or linearizable clearing. It leaves network HEAD
 publication and offline fallback rules unchanged. The
 [hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
 records local schedules and storage/copy counts, not a latency benefit.
+
+### Persistent-cache mutation ordering
+
+Admitted persistent sets/deletes within one tiered cache wait for earlier
+same-key mutations to settle. An admitted `clearAll` or `destroy` waits for
+all earlier admitted mutations, and later mutations wait for that cleanup.
+Unrelated keys remain independently runnable before cleanup. Immediate
+memory updates and read invalidation are unchanged; `clearMemory` and
+changed policy do not become persistence barriers.
+
+Already admitted work still attempts its adapter call after an earlier
+failure disables persistence. Future admissions retain existing fallback;
+destroy still attempts configured persistence and still rejects on failure.
+Failed predecessors do not poison later admitted work.
+
+This requires accurate adapter completion promises and stable set inputs
+until settlement. A hung operation can block conflicting work; cleanup
+dependency snapshots and caller concurrency can retain pending work beyond
+resident-cache limits. There is no cross-instance or direct-adapter ordering,
+read linearizability during mutations, cancellation or durable-logout claim.
+See [persistent mutation ordering](BROWSER-CACHE.md#persistent-mutation-ordering)
+and the [local qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/ordered-persistent-cache-mutations/README.md).
 
 ### Memory-cache admission
 

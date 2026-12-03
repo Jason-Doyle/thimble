@@ -103,9 +103,17 @@ content within the scope and key version.
 
 Pending persistent reads cannot undo an intervening mutation made through the
 same tiered cache instance. Invalidated reads use current eligible memory or
-miss instead of installing an old snapshot. This does not order pending
-adapter writes or coordinate different instances. See
+miss instead of installing an old snapshot. This does not coordinate
+different instances or cover reads begun during unfinished mutations. See
 [browser cache concurrency](BROWSER-CACHE.md#concurrent-reads-and-local-invalidation).
+
+The same tiered cache orders admitted persistent mutations by key and uses
+whole-cache cleanup barriers. Unrelated keys can proceed independently;
+immediate memory updates are unchanged. Conflicting work waits for complete
+adapter promises, including failures. Hung operations and caller concurrency
+can retain pending work beyond resident-cache limits. This is not
+cross-instance ordering or read linearizability. See
+[persistent mutation ordering](BROWSER-CACHE.md#persistent-mutation-ordering).
 
 Public result copies add local work proportional to the JSON returned.
 Individual point results do not require new whole-page copies, and queries

@@ -63,7 +63,8 @@ The [persistent-cache hydration qualification](https://github.com/Jason-Doyle/th
 examines old read fills overlapping local mutations, invalidation and policy
 changes. It records storage calls, memory work and logical clone-input bytes,
 plus encrypted native-browser controls. It does not establish cross-instance
-consistency, pending-write ordering or production latency.
+consistency, and that hydration experiment does not qualify pending-write
+ordering or production latency.
 
 The [memory-admission qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/oversized-memory-admission/README.md)
 examines oversized objects displacing hot memory entries. It checks same-key
@@ -78,6 +79,16 @@ data-state failures, publishes exact key visits and preserves custom-subclass
 fallback controls. Built-in clear scans a resident-key snapshot; it can do
 more work for a small or empty scope sharing a larger root. No physical heap,
 garbage-collection timing or latency benefit is established.
+
+The [persistent-mutation qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/ordered-persistent-cache-mutations/README.md)
+examines same-key mutations and whole-cache cleanup completing out of order.
+It publishes invocation/completion events, exact states and cold returns,
+unchanged adapter/copy counts and five-way unrelated-key overlap. Separate
+native cases use encrypted IndexedDB and deliberately delayed WebCrypto.
+Ordering is limited to admitted mutations in one tiered instance; blocking,
+pending-work retention and input-reference requirements remain real costs.
+It does not establish read linearizability, cross-tab consistency, latency,
+throughput or heap benefits.
 
 Enable the opt-in bounded mutation-batch path with:
 
