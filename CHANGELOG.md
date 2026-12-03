@@ -6,6 +6,15 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Ordered admitted persistent-cache mutations within each tiered cache.
+  Same-key operations wait for predecessors; all-cache clear and destruction
+  wait for earlier work and fence later admitted mutations. Unrelated keys
+  remain independently runnable, with immediate memory updates and existing
+  failure behaviour. This adds promise scheduling and pending-work retention,
+  not cross-instance ordering, read linearizability or durable logout.
+  Public options and stored formats are unchanged. Each admitted mutation makes
+  one adapter call; no entry clone or retry is added.
+
 - Removed unbounded historical-key tracking from recognised concrete built-in
   memory namespace chains. Scoped clearing snapshots resident keys and now
   includes values written by same-namespace peer or previous wrappers while
@@ -21,8 +30,8 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 - Prevented pending persistent-cache reads from restoring memory values
   invalidated by an intervening local write, delete, clear or policy change.
   Invalidated reads use current memory or return a miss. Unrelated keys and
-  storage calls are unchanged; this does not order pending adapter writes or
-  provide cross-instance consistency.
+  storage calls are unchanged; this read-invalidation rule does not provide
+  cross-instance consistency or cover reads begun during unfinished mutations.
 
 - Isolated mutable browser read results from shared immutable-object reads.
   Point reads, scans and queries return independent nested document values.

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="700" viewBox="0 0 760 700" role="img" aria-labelledby="title description">
+<title id="title">Persistent mutation outcome correctness</title>
+<desc id="description">Correct outcomes out of 24 trials per arm and recipe. Baseline is upper red; candidate is lower green. The ten conflicts fail only under newest-ready-first release in the baseline.</desc>
+<rect width="760" height="700" fill="white"/><g font-family="sans-serif" font-size="12" fill="#18202a">
+<text x="16" y="27" font-size="18">Expected persistent, memory and read outcomes</text>
+<text x="16" y="51">Baseline (upper, red); candidate (lower, green). Both ready-release orders included.</text>
+<text x="16" y="97">late-set-newer-set</text><rect x="215" y="84" width="180" height="12" fill="#b34735"/><text x="402" y="94">12/24</text><rect x="215" y="99" width="360" height="12" fill="#287c67"/><text x="582" y="109">24/24</text>
+<text x="16" y="133">late-set-delete</text><rect x="215" y="120" width="180" height="12" fill="#b34735"/><text x="402" y="130">12/24</text><rect x="215" y="135" width="360" height="12" fill="#287c67"/><text x="582" y="145">24/24</text>
+<text x="16" y="169">late-set-clear</text><rect x="215" y="156" width="180" height="12" fill="#b34735"/><text x="402" y="166">12/24</text><rect x="215" y="171" width="360" height="12" fill="#287c67"/><text x="582" y="181">24/24</text>
+<text x="16" y="205">late-set-destroy</text><rect x="215" y="192" width="180" height="12" fill="#b34735"/><text x="402" y="202">12/24</text><rect x="215" y="207" width="360" height="12" fill="#287c67"/><text x="582" y="217">24/24</text>
+<text x="16" y="241">late-delete-set</text><rect x="215" y="228" width="180" height="12" fill="#b34735"/><text x="402" y="238">12/24</text><rect x="215" y="243" width="360" height="12" fill="#287c67"/><text x="582" y="253">24/24</text>
+<text x="16" y="277">late-clear-set</text><rect x="215" y="264" width="180" height="12" fill="#b34735"/><text x="402" y="274">12/24</text><rect x="215" y="279" width="360" height="12" fill="#287c67"/><text x="582" y="289">24/24</text>
+<text x="16" y="313">late-destroy-set</text><rect x="215" y="300" width="180" height="12" fill="#b34735"/><text x="402" y="310">12/24</text><rect x="215" y="315" width="360" height="12" fill="#287c67"/><text x="582" y="325">24/24</text>
+<text x="16" y="349">cascading-sets</text><rect x="215" y="336" width="180" height="12" fill="#b34735"/><text x="402" y="346">12/24</text><rect x="215" y="351" width="360" height="12" fill="#287c67"/><text x="582" y="361">24/24</text>
+<text x="16" y="385">multi-key-clear</text><rect x="215" y="372" width="180" height="12" fill="#b34735"/><text x="402" y="382">12/24</text><rect x="215" y="387" width="360" height="12" fill="#287c67"/><text x="582" y="397">24/24</text>
+<text x="16" y="421">barrier-chain</text><rect x="215" y="408" width="180" height="12" fill="#b34735"/><text x="402" y="418">12/24</text><rect x="215" y="423" width="360" height="12" fill="#287c67"/><text x="582" y="433">24/24</text>
+<text x="16" y="457">unrelated-overlap</text><rect x="215" y="444" width="360" height="12" fill="#b34735"/><text x="582" y="454">24/24</text><rect x="215" y="459" width="360" height="12" fill="#287c67"/><text x="582" y="469">24/24</text>
+<text x="16" y="493">sequential-lifecycle</text><rect x="215" y="480" width="360" height="12" fill="#b34735"/><text x="582" y="490">24/24</text><rect x="215" y="495" width="360" height="12" fill="#287c67"/><text x="582" y="505">24/24</text>
+<text x="16" y="529">disabled-policy</text><rect x="215" y="516" width="360" height="12" fill="#b34735"/><text x="582" y="526">24/24</text><rect x="215" y="531" width="360" height="12" fill="#287c67"/><text x="582" y="541">24/24</text>
+<text x="16" y="565">write-failure</text><rect x="215" y="552" width="360" height="12" fill="#b34735"/><text x="582" y="562">24/24</text><rect x="215" y="567" width="360" height="12" fill="#287c67"/><text x="582" y="577">24/24</text>
+<text x="16" y="601">destroy-failure</text><rect x="215" y="588" width="360" height="12" fill="#b34735"/><text x="582" y="598">24/24</text><rect x="215" y="603" width="360" height="12" fill="#287c67"/><text x="582" y="613">24/24</text>
+<text x="16" y="637">memory-only</text><rect x="215" y="624" width="360" height="12" fill="#b34735"/><text x="582" y="634">24/24</text><rect x="215" y="639" width="360" height="12" fill="#287c67"/><text x="582" y="649">24/24</text>
+<text x="16" y="683">Source: paired raw event/state rows. Controlled correctness schedules, not latency measurements.</text>
+</g></svg>

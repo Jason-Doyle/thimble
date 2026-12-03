@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "kind": "Derived local qualification observations, not comparative raw rows",
+  "experiment": "P14: ordered persistent cache mutations",
+  "baseline": "44e0442d3fd1e19da97175b6e8929c377410b29b",
+  "sourceCommit": "c727304a0e83bcefde722b321de6e0109ad674ee",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.2",
+    "sharedHost": true,
+    "runtimeUpgraded": false,
+    "browsers": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    }
+  },
+  "matrix": {
+    "file": "local-2026-12-03.json",
+    "sha256": "89ef192ab56c16bf0f1fef7f9adfc0bb265249f42acbb4a18ae3015a4fa43fbb",
+    "bytes": 6455670,
+    "captureContext": "Actual detached checkout of the published frozen source; owning branch restored afterwards",
+    "attempts": 1,
+    "complete": true,
+    "rows": 768,
+    "matchedPairs": 384,
+    "sourceInputs": 79,
+    "baselineCorrectOutcomes": 264,
+    "candidateCorrectOutcomes": 384,
+    "baselineStrictlyOrdered": 72,
+    "candidateStrictlyOrdered": 384,
+    "declaredReverseOrderConflictsPerArm": 120,
+    "adapterCallsPerArmIncludingVerification": 1392,
+    "successfulActionClonesPerArm": 768,
+    "logicalCloneInputBytesPerArm": 115584,
+    "unrelatedHeldAdapterStartsPerTrial": 5,
+    "candidateMaximumTrackedKeyQueues": 5,
+    "candidateQuiescentKeys": 0,
+    "candidateQuiescentBarrier": false
+  },
+  "observations": [
+    {
+      "name": "Initial exact historical-cache reproduction before production edits",
+      "report": "p14-exact-baseline.json",
+      "reportSha256": "cbc3ee96b7f9913b60debf043c60903bfa25d6fe5b9b13d9fbaf9cd0dec5f33c",
+      "reportBytes": 74199,
+      "total": 37,
+      "passed": 23,
+      "failed": 14,
+      "expectedFailure": true,
+      "method": "Vitest load override substitutes the exact baseline cache module only; qualification fixtures and other source/dependencies are shared"
+    },
+    {
+      "name": "Initial candidate focused and existing controls",
+      "report": "p14-candidate-and-controls.json",
+      "reportSha256": "ecb59c0baf4ff54797b6a04ce42ca4c7bc9aba97add5e5aee63c071321b71091",
+      "reportBytes": 95457,
+      "total": 312,
+      "passed": 312,
+      "failed": 0
+    },
+    {
+      "name": "Exact historical-cache suite after diagnostic field rename",
+      "report": "p14-exact-baseline-final.json",
+      "reportSha256": "b17a3347b0ff7b5cff18a6d6700ee05db9984231b7e9a29a548b0ff9a7399f23",
+      "reportBytes": 74172,
+      "total": 37,
+      "passed": 23,
+      "failed": 14,
+      "expectedFailure": true,
+      "difference": "Renamed startedBeforeRelease to startedAtFinalDrain; no scheduling or gate change"
+    },
+    {
+      "name": "Candidate focused and existing controls after diagnostic field rename",
+      "report": "p14-candidate-and-controls-final.json",
+      "reportSha256": "24a6a10cb017fcb919fa78d326d3bec3c612646193fe2cbe16c2bd8a9187950d",
+      "reportBytes": 95418,
+      "total": 312,
+      "passed": 312,
+      "failed": 0
+    },
+    {
+      "name": "First native qualification attempt with ineligible unrelated HEAD fixture keys",
+      "report": "p14-native-browsers.json",
+      "reportSha256": "9915def47ba7e290d4a70358471f2864c399569e0e7440b9a3a6a9fe1f46ca87",
+      "reportBytes": 206626,
+      "startTime": "2026-12-03T06:13:06.969Z",
+      "total": 48,
+      "passed": 42,
+      "failed": 6,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": {
+        "chromium": { "total": 16, "passed": 14, "failed": 2 },
+        "firefox": { "total": 16, "passed": 14, "failed": 2 },
+        "webkit": { "total": 16, "passed": 14, "failed": 2 }
+      },
+      "cause": "multi-key-clear and unrelated-overlap used lower-case other-N/head.json entries, which the locations policy correctly rejected; each engine reported both fixture failures",
+      "correction": "Changed only the two unrelated-key templates to HEAD.json for HEAD-shaped entries; runtime code, protocol gates and matrix dimensions unchanged",
+      "retainedLocalFailureAttachments": 12,
+      "qualifyingResult": false
+    },
+    {
+      "name": "Exact historical-cache suite after policy-eligible fixture correction",
+      "report": "p14-baseline-policy-fixture.json",
+      "reportSha256": "bdaee5e3ef76098ef756a31859803527e3d3c870416149c711d5ea20159e00fe",
+      "reportBytes": 74188,
+      "total": 37,
+      "passed": 23,
+      "failed": 14,
+      "expectedFailure": true
+    },
+    {
+      "name": "Candidate focused and existing controls after policy-eligible fixture correction",
+      "report": "p14-candidate-policy-fixture.json",
+      "reportSha256": "d9bbfe6a3412317f31b36095c975b1e133cdc3ed29b368aa1cafedc93faa0e4c",
+      "reportBytes": 95425,
+      "total": 312,
+      "passed": 312,
+      "failed": 0,
+      "files": [
+        { "name": "browser-cache-failure.test.ts", "passed": 3 },
+        { "name": "browser-cache-hydration.test.ts", "passed": 31 },
+        { "name": "browser-cache-limits.test.ts", "passed": 26 },
+        { "name": "browser-cache-mutations.test.ts", "passed": 37 },
+        { "name": "browser-client.test.ts", "passed": 43 },
+        { "name": "browser-connect.test.ts", "passed": 16 },
+        { "name": "browser-head-publication.test.ts", "passed": 30 },
+        { "name": "browser-memory-admission.test.ts", "passed": 21 },
+        { "name": "browser-memory-namespace.test.ts", "passed": 33 },
+        { "name": "browser-read-ownership.test.ts", "passed": 72 }
+      ]
+    },
+    {
+      "name": "Corrected native encrypted-IndexedDB and delayed-WebCrypto qualification",
+      "report": "p14-native-policy-fixture.json",
+      "reportSha256": "3162aed4d769544b8598e2da898c8ca7403bd4adb7214b642bcfaa7a06cea92d",
+      "reportBytes": 53447,
+      "startTime": "2026-12-03T06:16:15.519Z",
+      "total": 48,
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": {
+        "chromium": { "total": 16, "passed": 16, "failed": 0 },
+        "firefox": { "total": 16, "passed": 16, "failed": 0 },
+        "webkit": { "total": 16, "passed": 16, "failed": 0 }
+      },
+      "coverage": {
+        "gatedActualEncryptedIndexedDb": 36,
+        "actualLateWebCrypto": 12,
+        "boundedAdapter": 24,
+        "unboundedAdapter": 24
+      },
+      "qualifyingResult": true,
+      "limits": "Both policies run in each engine. Gated cases inspect decrypted state, encrypted row shape and device-key lifecycle. Late-WebCrypto cases hold the first encryption and verify that the later same-key adapter call has not started. Windows WebKit does not qualify Apple Safari."
+    }
+  ],
+  "additionalChecks": {
+    "rootStudioAndWorkerTypes": "passed",
+    "collectorAndNativeFixtureTypes": "passed",
+    "packageBuild": "passed",
+    "packageExportsAndConsumer": "passed",
+    "canonicalDocumentation": "passed: 50 Markdown files and 47 website routes",
+    "websiteRepositoryLinks": "passed: two tests"
+  },
+  "runnerReportRetention": "All eight runner reports and the twelve first-attempt failure attachments remain local because they contain machine-local paths. Exact report digests and observed counts are recorded here. These derived observations do not replace the comparative raw rows or independent reproduction.",
+  "limits": "Per-tiered-instance admitted mutations only. Adapters must return accurate completion promises and set inputs must remain stable until settlement. Conflicting work can block indefinitely and pending work can grow with caller concurrency. No read linearizability, cross-instance coordination, durable logout, latency, throughput, heap, allocation-size or provider-cost benefit is established."
+}
