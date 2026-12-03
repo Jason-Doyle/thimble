@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P12: oversized memory-cache admission",
+  "baseline": "8691d8623689c16c9ac4cc7e10df57b7a8fb2175",
+  "scope": "MemoryObjectCache admission only; no dependency, public option, interface, byte-accounting formula, TTL, persistent-cache policy, storage format, cloud, infrastructure, CI workflow or shared-host runtime change",
+  "hypothesis": "Removing an existing same-key value, then rejecting an entry larger than the entire memory byte budget before cloning or insertion, preserves unrelated resident objects without changing the returned application value or persistent operations",
+  "discovery": "With an eight-entry, 512-byte memory cache, two hot objects occupied 142 accounted bytes. Inserting a 1024-character object removed both hot objects and itself, leaving zero entries and recording three evictions.",
+  "rules": [
+    "An entry whose existing accounted size exceeds maxBytes is not admitted to memory",
+    "An oversized replacement removes its previous same-key value rather than preserving stale data",
+    "Oversized rejection preserves all unrelated resident values and their relative LRU order",
+    "An entry exactly equal to the byte budget remains admissible; ordinary byte- and entry-pressure eviction remains unchanged",
+    "Memory rejection does not reject the application result, skip normal persistent operations, disable persistence or change cache-policy eligibility",
+    "Rejected entries are not cloned into memory and do not count as memory evictions; removing an old same-key value retains the existing explicit-deletion accounting",
+    "Retain the existing byte-accounting formula and do not claim a physical memory cap, changed object-size limits, general latency improvements or a production frequency"
+  ],
+  "matrix": {
+    "maxBytes": [512, 2048],
+    "payloads": ["ascii", "multibyte"],
+    "cachePolicies": ["content", "locations"],
+    "replicates": 3,
+    "scenarios": [
+      "oversized-new",
+      "oversized-replacement",
+      "repeated-oversized",
+      "oversized-after-hit",
+      "oversized-key",
+      "oversized-etag",
+      "one-byte-over",
+      "persistent-hydration",
+      "persistent-failure",
+      "shared-namespaces",
+      "exact-byte-fit",
+      "ordinary-byte-pressure",
+      "ordinary-entry-pressure",
+      "warm-hit-copy",
+      "replacement-only",
+      "disabled-policy"
+    ],
+    "defectScenarios": [
+      "oversized-new",
+      "oversized-replacement",
+      "repeated-oversized",
+      "oversized-after-hit",
+      "oversized-key",
+      "oversized-etag",
+      "one-byte-over",
+      "persistent-hydration",
+      "persistent-failure",
+      "shared-namespaces"
+    ],
+    "ordinaryWorkControls": [
+      "exact-byte-fit",
+      "ordinary-byte-pressure",
+      "ordinary-entry-pressure",
+      "warm-hit-copy",
+      "disabled-policy"
+    ],
+    "trialsPerArm": 384,
+    "transport": "No network; fresh memory and counting snapshotting persistent adapter per trial; native encrypted IndexedDB and connection-factory integration qualified separately",
+    "ordering": "Alternate baseline/candidate order by scenario, byte budget, payload, policy and replicate; complete every operation before the next trial",
+    "measurement": "Record returned values, exact retained keys/value digests and LRU order, accounted resident bytes, evictions, persistent operations, memory operations and production structuredClone calls/logical UTF-8 input bytes; take primary counters before verification probes",
+    "timers": "Diagnostic only; no latency, throughput, heap, allocation-size or provider-cost inference"
+  },
+  "hardGates": [
+    "Every candidate trial preserves the declared result, resident values, LRU order, byte budget and persistence state",
+    "The baseline loses unrelated resident entries in all ten defect schedules; all six safety controls pass both arms",
+    "Matched trials perform identical persistent operations and return identical application/persistent values",
+    "Ordinary exact-fit, byte-pressure, entry-pressure, warm-copy and disabled-policy controls have identical memory operations, clone counts/bytes and cache metrics",
+    "No rejected oversized input is cloned into memory; same-key stale values are removed and unrelated values are preserved",
+    "Repeated rejection does not add resident objects or persistent work beyond the declared calls; rejected admission does not increment eviction counts",
+    "A later fitting admission still evicts the correct LRU object after rejection; warm returned objects remain caller-owned",
+    "Both policies preserve ordinary persistent writes, oversized persistent hydration and memory-only fallback after persistent failure",
+    "Shared-memory namespaces retain their isolation and unrelated cached objects; connection-factory integration qualifies both layouts and both policies",
+    "Chromium, Firefox and WebKit qualify new-key/replacement/exact-fit/shared-memory cases, encrypted IndexedDB hydration and connection-factory integration under both cache policies",
+    "Focused tests, related existing cache/client/connection/publication tests, types, package and documentation qualification pass without runtime or CI configuration changes",
+    "Publish this protocol before production edits; commit and push source and collector before comparative capture; retain every capture and row without overwriting evidence"
+  ],
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "correctnessAndWorkingSetRetention": 35,
+      "boundedStorageAndLocalWork": 20,
+      "reproducibleEvidence": 20,
+      "compatibilityAndScope": 15,
+      "operationalSimplicity": 10
+    },
+    "benefitCriterion": "Stop an entry that cannot be retained from evicting unrelated memory residents, without adding persistence or ordinary-path work",
+    "claimBoundary": "Logical memory-cache admission and clone work, not physical heap savings, production hit-rate or latency improvements, persistent-cache limits, auxiliary namespace-key retention or logout guarantees"
+  },
+  "limits": {
+    "network": false,
+    "maximumPersistentCalls": 10000,
+    "maximumRunMinutes": 5,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://isaacs.github.io/node-lru-cache/",
+    "https://github.com/isaacs/node-lru-cache/blob/main/src/index.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/8691d8623689c16c9ac4cc7e10df57b7a8fb2175/src/browser/cache.ts"
+  ]
+}
