@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "Derived qualification observations, not raw comparative data",
+  "experiment": "P11: mutation-aware persistent-cache hydration",
+  "baseline": "78de91f319ec27af0709db7b225cb6c6c4fa40aa",
+  "sourceFreeze": "8b4a78a6504a495cb0553367284b31c4b3f16088",
+  "observations": [
+    {
+      "phase": "Initial exact-baseline focused suite",
+      "cases": 30,
+      "passed": 12,
+      "failed": 18,
+      "reportSha256": "6f4c285cbb727628d378232cf2370bb83f75ee54255602f29c2098524a59a583"
+    },
+    {
+      "phase": "Initial candidate focused suite",
+      "cases": 30,
+      "passed": 30,
+      "failed": 0,
+      "reportSha256": "e8d223b7ec761e9390806d1ac5704f4e68a1fb06d2e860cd4799e87523603a36"
+    },
+    {
+      "phase": "Final exact-baseline focused suite",
+      "cases": 31,
+      "passed": 12,
+      "failed": 19,
+      "reportSha256": "4e2ba697a5174b2d5a1975914f3ae959d706b0dd270cbef7a599347f2cc14e0d"
+    },
+    {
+      "phase": "Final candidate and related suites",
+      "cases": 221,
+      "focused": 31,
+      "existingRelated": 190,
+      "files": 7,
+      "passed": 221,
+      "failed": 0,
+      "reportSha256": "391766c47f00c914341ea9ef8eb95b4ced1e0e3fc588da13c7906ed0ad650ff7"
+    },
+    {
+      "phase": "Native encrypted IndexedDB and client integration",
+      "passed": 36,
+      "skipped": 0,
+      "failed": 0,
+      "flaky": 0,
+      "browsers": ["Chromium", "Firefox", "WebKit"],
+      "directCacheCases": 24,
+      "clientCases": 12,
+      "reportSha256": "b82917399dd8d8b7b416be8ee39b4f1cb18b4d74f3c1f5aed1a9205e00488994"
+    },
+    {
+      "phase": "First complete matrix, superseded for replay qualification",
+      "raw": "local-2026-12-03.json",
+      "rawSha256": "aef478620e6f1d3b6433d1c327e19133b4bc2d2779c62ddb75745a4d8357bba5",
+      "sourceFreeze": "8932cf5f95faee9d92ae44917cb9722f85fa83e1",
+      "trials": 648,
+      "allDataGatesPass": true,
+      "limitation": "Collector preflight required a matching live branch tip, preventing detached reproduction after branch advancement"
+    },
+    {
+      "phase": "Qualified detached replay",
+      "raw": "local-2026-12-03-replay.json",
+      "rawSha256": "a62b60b6acaa20b202fa96db29315d4d2175f90542a2d1e922be0e3f2009c32c",
+      "trials": 648,
+      "baselineCorrect": 144,
+      "candidateCorrect": 324,
+      "failingBaselineTrialsCorrected": 180,
+      "allPairGatesPass": true,
+      "earlierCapturesRetained": 1,
+      "allRowsIdenticalToFirstCapture": true
+    }
+  ],
+  "otherSuccessfulChecks": [
+    "npm run check",
+    "npx tsc -p benchmarks\\mutation-aware-cache-hydration\\tsconfig.json",
+    "npm run build:package",
+    "npm run verify:package",
+    "npm run verify:docs"
+  ],
+  "limits": [
+    "Counters describe structural cache work, not heap, CPU or latency",
+    "Read invalidation applies within one instance when the operation begins",
+    "Pending adapter-write ordering, external mutations and linearizable clears are not qualified",
+    "Native IndexedDB/client cases do not measure HTTP or provider transport",
+    "Normal repository CI remains required"
+  ]
+}

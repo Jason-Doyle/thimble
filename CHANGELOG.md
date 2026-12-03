@@ -6,6 +6,12 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Prevented pending persistent-cache reads from restoring memory values
+  invalidated by an intervening local write, delete, clear or policy change.
+  Invalidated reads use current memory or return a miss. Unrelated keys and
+  storage calls are unchanged; this does not order pending adapter writes or
+  provide cross-instance consistency.
+
 - Isolated mutable browser read results from shared immutable-object reads.
   Point reads, scans and queries return independent nested document values.
   Queries copy documents after filtering and limits, and projections copy

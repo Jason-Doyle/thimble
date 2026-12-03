@@ -59,6 +59,12 @@ APIs, including a delayed cache write. It records actual transport work,
 successful deep-copy calls and their logical JSON input bytes. These are
 structural measurements, not CPU, heap-allocation or latency measurements.
 
+The [persistent-cache hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
+examines old read fills overlapping local mutations, invalidation and policy
+changes. It records storage calls, memory work and logical clone-input bytes,
+plus encrypted native-browser controls. It does not establish cross-instance
+consistency, pending-write ordering or production latency.
+
 Enable the opt-in bounded mutation-batch path with:
 
 ```powershell

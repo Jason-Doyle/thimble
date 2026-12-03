@@ -101,6 +101,12 @@ encryption. Private scopes use a versioned AES-256-GCM data key.
 Immutable pages do not need revalidation. Their object key identifies their
 content within the scope and key version.
 
+Pending persistent reads cannot undo an intervening mutation made through the
+same tiered cache instance. Invalidated reads use current eligible memory or
+miss instead of installing an old snapshot. This does not order pending
+adapter writes or coordinate different instances. See
+[browser cache concurrency](BROWSER-CACHE.md#concurrent-reads-and-local-invalidation).
+
 Public result copies add local work proportional to the JSON returned.
 Individual point results do not require new whole-page copies, and queries
 do not copy unreturned candidate documents as outputs. Existing cache-entry
