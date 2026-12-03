@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="760" viewBox="0 0 900 760" role="img" aria-labelledby="title description">
+<title id="title">P10 incorrect trials by scenario</title><desc id="description">Incorrect baseline and candidate trials; eighteen trials per arm and scenario. Lower is better. Raw JSON is the source of truth.</desc>
+<rect width="900" height="760" fill="white"/><g font-family="sans-serif" font-size="13" fill="#17212b">
+<text x="20" y="28" font-size="20">Incorrect trials by scenario (lower is better)</text>
+<text x="20" y="52" fill="#b34430">Baseline: upper bar</text><text x="210" y="52" fill="#166534">Candidate: lower bar</text>
+<text x="20" y="100">get/get</text><rect x="300" y="86" width="414" height="12" fill="#b34430"/><text x="724" y="97">18/18</text><rect x="300" y="103" width="0" height="12" fill="#166534"/><text x="310" y="114">0/18</text>
+<text x="20" y="148">get/scan</text><rect x="300" y="134" width="414" height="12" fill="#b34430"/><text x="724" y="145">18/18</text><rect x="300" y="151" width="0" height="12" fill="#166534"/><text x="310" y="162">0/18</text>
+<text x="20" y="196">scan/scan</text><rect x="300" y="182" width="414" height="12" fill="#b34430"/><text x="724" y="193">18/18</text><rect x="300" y="199" width="0" height="12" fill="#166534"/><text x="310" y="210">0/18</text>
+<text x="20" y="244">query/query</text><rect x="300" y="230" width="414" height="12" fill="#b34430"/><text x="724" y="241">18/18</text><rect x="300" y="247" width="0" height="12" fill="#166534"/><text x="310" y="258">0/18</text>
+<text x="20" y="292">get/point-query</text><rect x="300" y="278" width="414" height="12" fill="#b34430"/><text x="724" y="289">18/18</text><rect x="300" y="295" width="0" height="12" fill="#166534"/><text x="310" y="306">0/18</text>
+<text x="20" y="340">index-query/index-query</text><rect x="300" y="326" width="414" height="12" fill="#b34430"/><text x="724" y="337">18/18</text><rect x="300" y="343" width="0" height="12" fill="#166534"/><text x="310" y="354">0/18</text>
+<text x="20" y="388">get/get-late-cache-write</text><rect x="300" y="374" width="414" height="12" fill="#b34430"/><text x="724" y="385">18/18</text><rect x="300" y="391" width="0" height="12" fill="#166534"/><text x="310" y="402">0/18</text>
+<text x="20" y="436">projected-query/projected-query</text><rect x="300" y="422" width="0" height="12" fill="#b34430"/><text x="310" y="433">0/18</text><rect x="300" y="439" width="0" height="12" fill="#166534"/><text x="310" y="450">0/18</text>
+<text x="20" y="484">covering-query/covering-query</text><rect x="300" y="470" width="414" height="12" fill="#b34430"/><text x="724" y="481">18/18</text><rect x="300" y="487" width="414" height="12" fill="#166534"/><text x="724" y="498">18/18</text>
+<text x="20" y="532">bundle-get/bundle-get</text><rect x="300" y="518" width="184" height="12" fill="#b34430"/><text x="494" y="529">8/18</text><rect x="300" y="535" width="184" height="12" fill="#166534"/><text x="494" y="546">8/18</text>
+<text x="20" y="580">distinct-get</text><rect x="300" y="566" width="23" height="12" fill="#b34430"/><text x="333" y="577">1/18</text><rect x="300" y="583" width="23" height="12" fill="#166534"/><text x="333" y="594">1/18</text>
+<text x="20" y="628">missing-get</text><rect x="300" y="614" width="0" height="12" fill="#b34430"/><text x="310" y="625">0/18</text><rect x="300" y="631" width="0" height="12" fill="#166534"/><text x="310" y="642">0/18</text>
+<text x="20" y="676">single-get</text><rect x="300" y="662" width="0" height="12" fill="#b34430"/><text x="310" y="673">0/18</text><rect x="300" y="679" width="0" height="12" fill="#166534"/><text x="310" y="690">0/18</text>
+<text x="20" y="740">Controlled local correctness trials; no latency or heap-allocation inference.</text></g></svg>

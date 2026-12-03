@@ -100,14 +100,14 @@ const defects = new Set(Object.keys(scenarios).slice(0, 7));
 const fixtures = { trie: await createOwnershipFixture("trie"), snapshot: await createOwnershipFixture("snapshot") };
 type Fixture = typeof fixtures.trie;
 type Result = { documents: JsonDocument[]; plan: string; indexName: string | null; scannedDocuments: number | null };
-type RequestRecord = { key: string; kind: "object" | "bundle"; phase: string; status: number; bytes: number };
+type RequestRecord = { trialId: string; key: string; kind: "object" | "bundle"; phase: string; status: number; bytes: number };
 type Copy = { category: string; id: string | null; bytes: number };
 type Transport = {
-  fixture: Fixture; requests: RequestRecord[]; phase: string; heldKey: string;
+  id: string; fixture: Fixture; requests: RequestRecord[]; phase: string; heldKey: string;
   entered: ReturnType<typeof deferred>; release: ReturnType<typeof deferred>; errors: string[];
 };
 type Row = {
-  layout: Layout; policy: CachePolicy; scenario: string; replicate: number; arm: "baseline" | "candidate";
+  trialId: string; layout: Layout; policy: CachePolicy; scenario: string; replicate: number; arm: "baseline" | "candidate";
   expected: ReturnType<typeof observe>[]; onCompletion: ReturnType<typeof observe>[];
   afterMutation: ReturnType<typeof observe>[]; aliases: Array<{ id: string; document: boolean; nested: boolean }>;
   firstCompleted: number | null; mutationBeforeSecondCacheWrite: boolean;
@@ -128,18 +128,24 @@ for (const fixture of Object.values(fixtures)) {
 }
 let active: Transport | undefined;
 let totalRequests = 0;
+const transportViolations: Array<{ expected: string | null; received: string }> = [];
 const server = createServer(async (request, response) => {
   if (request.url === "/health") { response.end("ready"); return; }
   const trial = active;
   try {
+    const received = String(request.headers["x-p10-trial"] ?? "");
+    if (!trial || received !== trial.id) {
+      transportViolations.push({ expected: trial?.id ?? null, received });
+    }
     assert.ok(trial, "No active trial");
+    assert.equal(received, trial.id, "Late or mismatched trial request");
     assert.equal(request.method, "GET");
     assert.ok(++totalRequests <= protocol.limits.maximumHttpRequests, "HTTP request cap exceeded");
     const url = new URL(request.url!, "http://127.0.0.1");
     const bundle = url.pathname.startsWith("/p10-bundles/");
     assert.ok(bundle || url.pathname.startsWith("/p10-objects/"));
     const key = bundle ? "bundle" : decodeURIComponent(url.pathname.slice("/p10-objects/".length));
-    const record: RequestRecord = { key, kind: bundle ? "bundle" : "object", phase: trial.phase, status: 0, bytes: 0 };
+    const record: RequestRecord = { trialId: trial.id, key, kind: bundle ? "bundle" : "object", phase: trial.phase, status: 0, bytes: 0 };
     trial.requests.push(record);
     if (key === trial.heldKey) { trial.entered.resolve(); await trial.release.promise; }
     const frame = bundle ? { bytes: bundles.get(trial.fixture.layout)!, etag: '"bundle"' } : frames.get(key);
@@ -166,7 +172,8 @@ const startedAt = new Date().toISOString();
 const deadline = performance.now() + protocol.limits.maximumRunMinutes * 60_000;
 const boundedFetch: typeof fetch = (input, init) => {
   assert.equal(new URL(String(input)).origin, origin);
-  return fetch(input, { ...init, signal: AbortSignal.timeout(Math.max(1, Math.min(5_000, Math.floor(deadline - performance.now())))) });
+  const timeout = AbortSignal.timeout(Math.max(1, Math.min(5_000, Math.floor(deadline - performance.now()))));
+  return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
 };
 const rows: Row[] = [];
 let fatal: string | null = null;
@@ -181,6 +188,7 @@ try {
             assert.ok(performance.now() < deadline, "Local time cap exceeded");
             assert.ok(totalRequests < protocol.limits.maximumHttpRequests, "HTTP request cap reached");
             rows.push(await runTrial(layout, policy, scenario, replicate, arm));
+            if (rows.length % 78 === 0) console.error(`Captured ${rows.length}/${protocol.matrix.trialsPerArm * 2} trials`);
           }
         }
       }
@@ -218,7 +226,8 @@ const summary = Object.keys(scenarios).map((scenario) => ({
     return [arm, { trials: selected.length, correct: selected.filter((row) => row.correct).length }];
   })),
 }));
-const complete = fatal === null && rows.length === protocol.matrix.trialsPerArm * 2 && sourceUnchanged;
+const complete = fatal === null && rows.length === protocol.matrix.trialsPerArm * 2 &&
+  sourceUnchanged && transportViolations.length === 0;
 const artifact = {
   schemaVersion: 1, experiment: protocol.experiment, startedAt, finishedAt: new Date().toISOString(),
   protocolSha256: sha(protocolText), baseline: protocol.baseline, baselineClientSha256: sha(baselineSource.replace(/\r\n/g, "\n")),
@@ -228,7 +237,7 @@ const artifact = {
     targetBytes: jsonBytes(fixture.target), siblingBytes: jsonBytes(fixture.sibling), pageBytes: fixture.pageBytes,
     targetKey: fixture.targetKey, indexKey: fixture.indexKey,
   })),
-  complete, fatal, totalRequests, primaryRequests: rows.reduce((sum, row) => sum + primary(row).length, 0),
+  complete, fatal, transportViolations, totalRequests, primaryRequests: rows.reduce((sum, row) => sum + primary(row).length, 0),
   copyMeasurement: "Successful structuredClone input calls and UTF-8 JSON bytes; excludes JSON measurement work and is not heap allocation or CPU measurement",
   documentFingerprints: "SHA-256 of stableStringify(document), independent of object property insertion order",
   summary, pairs, rows,
@@ -270,10 +279,10 @@ async function runTrial(layout: Layout, policy: CachePolicy, scenario: string, r
   const cache = new TieredObjectCache(new MemoryObjectCache(), false, policy);
   const barriers = new Map<string, { count: number; ready: ReturnType<typeof deferred> }>();
   const get = cache.get.bind(cache);
-  let closing = false;
+  let gating = true;
   cache.get = async (key) => {
     const entry = await get(key);
-    if (closing || entry || key === fixture.head.key) return entry;
+    if (!gating || entry || key === fixture.head.key) return entry;
     let barrier = barriers.get(key);
     if (!barrier) { barrier = { count: 0, ready: deferred() }; barriers.set(key, barrier); }
     const count = key === fixture.indexKey ? Math.min(arrivals, 2) : arrivals;
@@ -292,19 +301,25 @@ async function runTrial(layout: Layout, policy: CachePolicy, scenario: string, r
     return set(entry);
   };
   const trial: Transport = {
-    fixture, requests: [], phase: "primary", heldKey: bundle ? "bundle" : covered ? fixture.indexKey : fixture.targetKey,
+    id: String(rows.length), fixture, requests: [], phase: "primary", heldKey: bundle ? "bundle" : covered ? fixture.indexKey : fixture.targetKey,
     entered: deferred(), release: deferred(), errors: [],
   };
   active = trial;
+  const cancellation = new AbortController();
+  const trialFetch: typeof fetch = (input, init) => {
+    const headers = new Headers(init?.headers);
+    headers.set("x-p10-trial", trial.id);
+    return boundedFetch(input, { ...init, headers, signal: cancellation.signal });
+  };
   const Client = arm === "baseline" ? baseline.ThimbleClient : ThimbleClient;
   const client = new Client({
     cache, headTtlMs: 10_000, collectionLayouts: { notes: layout }, collectionIndexes,
     channelName: `p10-${rows.length}`,
-    reader: new EnvelopeJsonObjectReader(new HttpByteObjectReader(`${origin}/p10-objects`, boundedFetch)),
-    ...(bundle ? { bundleReader: new HttpPointReadBundleReader(`${origin}/p10-bundles`, "p10", boundedFetch) } : {}),
+    reader: new EnvelopeJsonObjectReader(new HttpByteObjectReader(`${origin}/p10-objects`, trialFetch)),
+    ...(bundle ? { bundleReader: new HttpPointReadBundleReader(`${origin}/p10-bundles`, "p10", trialFetch) } : {}),
   });
   const row: Row = {
-    layout, policy, scenario, replicate, arm, expected: operations.map((operation) => observe(expected(fixture, operation))),
+    trialId: trial.id, layout, policy, scenario, replicate, arm, expected: operations.map((operation) => observe(expected(fixture, operation))),
     onCompletion: [], afterMutation: [], aliases: [], firstCompleted: null, mutationBeforeSecondCacheWrite: false,
     initialValuesMatch: false, independent: false, mutable: false, cacheRetained: false,
     copies: [], requests: trial.requests, metrics: null, metricsMatch: false, correct: false, elapsedMs: 0, error: null,
@@ -332,6 +347,7 @@ async function runTrial(layout: Layout, policy: CachePolicy, scenario: string, r
     return result;
   }));
   const settled = Promise.allSettled(pending);
+  let verification: Promise<JsonDocument | null> | undefined;
   try {
     await bounded(trial.entered.promise, "Immutable transport did not reach its gate");
     trial.release.resolve();
@@ -369,16 +385,19 @@ async function runTrial(layout: Layout, policy: CachePolicy, scenario: string, r
       row.metrics.bundleReads === requests.filter((request) => request.kind === "bundle").length &&
       row.metrics.bundleBytes === requests.filter((request) => request.kind === "bundle").reduce((sum, request) => sum + request.bytes, 0);
     trial.phase = "verification";
-    row.cacheRetained = isDeepStrictEqual(await bounded(client.get("notes", fixture.target.id), "Verification read stalled"), fixture.target);
+    gating = false;
+    verification = client.get("notes", fixture.target.id);
+    row.cacheRetained = isDeepStrictEqual(await bounded(verification, "Verification read stalled"), fixture.target);
     assert.equal(trial.errors.length, 0, trial.errors.join("; "));
     row.correct = row.initialValuesMatch && row.independent && row.mutable && row.cacheRetained && row.metricsMatch;
   } catch (error) { row.error = message(error); }
   finally {
     globalThis.structuredClone = originalClone;
-    closing = true;
+    gating = false;
     trial.release.resolve(); writeRelease.resolve();
     for (const barrier of barriers.values()) barrier.ready.resolve();
-    try { await bounded(settled, "Pending reads did not drain"); }
+    cancellation.abort();
+    try { await bounded(Promise.allSettled([settled, ...(verification ? [verification] : [])]), "Pending reads did not drain"); }
     catch (error) { row.error = [row.error, message(error)].filter(Boolean).join("; "); row.correct = false; }
     client.close();
     await cache.destroy();
