@@ -162,6 +162,15 @@ non-extractable device key. Clearing cached objects retains that shared key so
 another tab cannot create entries that a newly generated key cannot decrypt.
 Logout-time key rotation requires cross-tab coordination.
 
+Failed-decryption cleanup in the concrete built-in cache compares the current
+known metadata and encrypted bytes with the failed snapshot inside the same
+readwrite transaction as any delete. Changed committed rows survive, without
+retrying the read. This adds a failure-path lookup, storage-result copy and
+potentially longer object-store lock. Subclasses, delete overrides and
+non-binary original snapshots retain unconditional cleanup and remain unprotected. See
+[failed-decryption cleanup](BROWSER-CACHE.md#failed-decryption-cleanup)
+for eligibility and consistency limits.
+
 Every cache key is namespaced by authority URL and scope ID, including custom
 cache implementations. Reusing one cache object across users or tenants
 cannot return another scope's decoded values.

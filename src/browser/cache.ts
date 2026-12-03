@@ -436,7 +436,16 @@ export class IndexedDbObjectCache implements PersistentObjectCache {
         value.ciphertext,
       );
     } catch {
-      await this.delete(key);
+      if (
+        Object.getPrototypeOf(this) === IndexedDbObjectCache.prototype &&
+        this.delete === indexedDbObjectCacheDelete &&
+        isCacheBinary(value.iv) &&
+        isCacheBinary(value.ciphertext)
+      ) {
+        await this.deleteObserved(key, value);
+      } else {
+        await this.delete(key);
+      }
       return null;
     }
     const {
@@ -607,6 +616,33 @@ export class IndexedDbObjectCache implements PersistentObjectCache {
     await transactionToPromise(transaction);
   }
 
+  private async deleteObserved(
+    key: string,
+    observed: PersistedCacheEntry,
+  ): Promise<void> {
+    const database = await this.database();
+    const transaction = database.transaction("objects", "readwrite");
+    const completed = transactionToPromise(transaction);
+    const store = transaction.objectStore("objects");
+    const cacheKey = this.cacheKey(key);
+    const request = store.get(cacheKey);
+    request.onsuccess = () => {
+      const current = request.result as PersistedCacheEntry | undefined;
+      // The comparison and delete must stay inside the same live transaction.
+      if (
+        current &&
+        persistedCacheMetadataKeys.every((field) =>
+          Object.is(current[field], observed[field])
+        ) &&
+        sameCacheBinary(current.iv, observed.iv) &&
+        sameCacheBinary(current.ciphertext, observed.ciphertext)
+      ) {
+        store.delete(cacheKey);
+      }
+    };
+    await completed;
+  }
+
   async clear(): Promise<void> {
     const database = await this.database();
     const transaction = database.transaction("objects", "readwrite");
@@ -734,6 +770,26 @@ export class IndexedDbObjectCache implements PersistentObjectCache {
 
   private deviceKeyId(): string {
     return `${this.namespace}:device-cache-key`;
+  }
+}
+
+const indexedDbObjectCacheDelete = IndexedDbObjectCache.prototype.delete;
+const persistedCacheMetadataKeys = [
+  "cacheKey", "namespace", "key", "etag", "cachedAt", "checkedAt", "immutable",
+] as const;
+
+function isCacheBinary(value: unknown): value is BufferSource {
+  return value instanceof ArrayBuffer || ArrayBuffer.isView(value);
+}
+
+function sameCacheBinary(first: unknown, second: unknown): boolean {
+  if (!isCacheBinary(first) || !isCacheBinary(second)) {
+    return false;
+  }
+  try {
+    return indexedDB.cmp(first, second) === 0;
+  } catch {
+    return false;
   }
 }
 

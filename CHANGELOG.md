@@ -6,6 +6,14 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Guarded failed-decryption cleanup against deleting a changed committed
+  persistent-cache row. Eligible concrete built-in reads compare known
+  metadata and encrypted bytes in the same transaction as any delete.
+  Unchanged corrupt data is still removed; successful reads, ordinary misses,
+  public deletion and stored formats are unchanged. Cleanup adds a failure-path
+  lookup and result/comparison work. Subclasses, delete overrides and non-binary
+  original snapshots retain unconditional cleanup and its replacement races.
+
 - Ordered admitted persistent-cache mutations within each tiered cache.
   Same-key operations wait for predecessors; all-cache clear and destruction
   wait for earlier work and fence later admitted mutations. Unrelated keys
