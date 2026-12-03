@@ -71,6 +71,14 @@ removal, LRU order, exact byte boundaries, both policies and persistent
 hydration. Retention and logical copy counts are local structural evidence,
 not measured production hit rates, physical heap savings or latency benefits.
 
+The [memory-namespace qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/memory-namespace-bookkeeping/README.md)
+examines historical key retention after misses, rejected writes and eviction,
+plus shared same-scope clearing. It separates resource-contract failures from
+data-state failures, publishes exact key visits and preserves custom-subclass
+fallback controls. Built-in clear scans a resident-key snapshot; it can do
+more work for a small or empty scope sharing a larger root. No physical heap,
+garbage-collection timing or latency benefit is established.
+
 Enable the opt-in bounded mutation-batch path with:
 
 ```powershell

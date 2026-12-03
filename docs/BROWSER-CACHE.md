@@ -55,6 +55,40 @@ The [admission qualification](https://github.com/Jason-Doyle/thimble/blob/main/b
 records retained working sets, storage calls and logical copy work. It does
 not establish production hit rates, heap savings or latency improvements.
 
+## Memory namespace bookkeeping and clearing
+
+The built-in memory namespace path keeps no separate per-key access or write
+history. Misses, oversized rejections, eviction and direct root clearing
+therefore leave no historical-key index to grow beyond resident limits.
+Namespace metadata uses a private weak association with recognised concrete
+built-in cache instances.
+
+Clearing snapshots the shared root's resident key names once, then deletes
+matching encoded namespace keys. This includes objects written by another
+wrapper in the same namespace, even if the clearing wrapper is new. Other
+namespaces, unrelated raw keys and nested siblings remain untouched. Reuse
+after clear is supported.
+
+The snapshot and prefix checks cost work proportional to the whole root's
+resident count, including other scopes. Clearing an empty namespace can cost
+more than the previous empty-wrapper cleanup. New key names introduced by
+deletion hooks after capture are not visited; replacements at captured keys
+can still be deleted. Pending fills in other tiered instances can restore
+values later. This does not provide cross-instance fencing or durable logout.
+
+Unrecognised delegates, including `MemoryObjectCache` or
+`NamespacedMemoryObjectCache` subclasses and instances from another module
+copy, retain delegated tracked-key cleanup. Their history can remain
+unbounded. This avoids scanning unused base storage when custom methods use
+another backing store. Failed custom deletion retains tracking for retry.
+
+The byte budget does not account for weak capabilities, live wrapper count,
+temporary snapshots or custom history. The
+[namespace qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/memory-namespace-bookkeeping/README.md)
+records logical key retention, bounded visits, compatibility controls and the
+intentional same-namespace clearing change. It does not measure physical
+heap, garbage-collection timing or production latency.
+
 ## Eviction and byte accounting
 
 After a successful bounded write, that namespace's persisted objects satisfy

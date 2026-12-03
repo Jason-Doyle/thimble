@@ -6,6 +6,13 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Removed unbounded historical-key tracking from recognised concrete built-in
+  memory namespace chains. Scoped clearing snapshots resident keys and now
+  includes values written by same-namespace peer or previous wrappers while
+  preserving other scopes. Unrecognised custom subclasses and module copies
+  retain delegated tracked-key cleanup and its potentially unbounded history.
+  Public options, limits, persistent operations and stored formats are unchanged.
+
 - Rejected oversized memory-cache entries before cloning or insertion, rather
   than evicting unrelated residents to make room for an object that cannot fit.
   Oversized replacements still remove their old same-key value. Returned

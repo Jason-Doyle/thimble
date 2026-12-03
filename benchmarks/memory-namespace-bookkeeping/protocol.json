@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P13: bounded built-in memory namespace bookkeeping",
+  "baseline": "fee8add0b7f55befbc0f0e92cf009b5514c47f73",
+  "scope": "Concrete built-in MemoryObjectCache and NamespacedMemoryObjectCache chains; preserve unknown-subclass delegated compatibility; no dependency, public option/method, cache limit, byte formula, persistent policy, wire/storage format, cloud, infrastructure, CI workflow or shared-host runtime change",
+  "hypothesis": "Weakly associate concrete built-in cache instances with private prefix-clear capabilities, then clear a snapshot of resident keys instead of retaining every historical namespace key",
+  "discovery": "A namespace retained 1000 distinct missed keys and performed 1000 delete calls during clear while its delegate held zero objects. A fresh wrapper also left an existing object written by another wrapper in the same namespace.",
+  "rules": [
+    "Concrete built-in namespace chains retain no per-key access/write history outside resident entries",
+    "Built-in namespace clear snapshots the root's resident keys once, then deletes keys matching the complete encoded namespace prefix",
+    "Clearing a built-in namespace includes resident objects written by peers or an earlier wrapper in that same namespace; this intentionally strengthens the previous wrapper-history-based cleanup",
+    "Other namespaces, raw unrelated keys, nested sibling namespaces, values, LRU order, byte accounting and eviction metrics are preserved",
+    "Keys introduced reentrantly after the snapshot are outside that clear; the snapshot bounds visits even when deletion invokes caller hooks",
+    "Weak capabilities must not strongly root their instance keys; garbage-collection eligibility follows WeakMap semantics, with no measured reclamation-time or heap claim",
+    "Do not register internal-storage clear capabilities for unknown subclasses: wrappers around them keep delegated tracked-key cleanup, including failed-delete retry behaviour",
+    "The custom-subclass compatibility path can retain historical keys and is explicitly outside the bounded-history guarantee",
+    "No persistent operation, tiered invalidation rule, public result ownership rule, default cache limit or future cache reuse contract changes",
+    "This is resident memory cleanup, not cross-instance in-flight-read fencing, cross-tab coordination, durable logout or persistent-write ordering"
+  ],
+  "matrix": {
+    "maxEntries": [4, 16],
+    "maxBytesPerEntryLimit": 256,
+    "historyLengths": [128, 512],
+    "namespaces": ["ascii", "delimiter-unicode"],
+    "replicates": 3,
+    "scenarios": [
+      "miss-history",
+      "churn-history",
+      "oversized-history",
+      "other-scope-eviction",
+      "root-clear-history",
+      "nested-misses",
+      "nested-churn",
+      "same-namespace-peer",
+      "recreated-wrapper",
+      "ordinary-hot",
+      "ordinary-lru",
+      "scope-isolation",
+      "prefix-collision",
+      "explicit-delete",
+      "custom-delegate",
+      "custom-delete-failure"
+    ],
+    "historicalRetentionScenarios": [
+      "miss-history", "churn-history", "oversized-history",
+      "other-scope-eviction", "root-clear-history",
+      "nested-misses", "nested-churn"
+    ],
+    "namespaceSemanticsScenarios": ["same-namespace-peer", "recreated-wrapper"],
+    "ordinaryWorkControls": ["ordinary-hot", "ordinary-lru"],
+    "customCompatibilityControls": ["custom-delegate", "custom-delete-failure"],
+    "trialsPerArm": 384,
+    "transport": "No network or persistence in the memory matrix; tiered persistent-operation and connection-factory integration qualified separately under both cache policies",
+    "ordering": "Fresh cache per trial; alternate baseline/candidate order by scenario, entry limit, history length, namespace encoding and replicate; complete each trial before the next",
+    "measurement": "Record all trial counter rows, exact resident keys/value digests and LRU order, return-value and operation-sequence digests, before/after historical-key counts, root/legacy iterator visits, memory calls, clone calls/logical input bytes, metrics and declared expected states; aggregate long deterministic operation traces by exact counts plus sequence digests rather than publishing repeated input values",
+    "timers": "Diagnostic only; no latency, throughput, heap, allocation-size, garbage-collection timing or production-frequency inference"
+  },
+  "hardGates": [
+    "Every candidate trial meets the declared resident-state, return-value, bookkeeping, isolation and failure/retry contract",
+    "Baseline reproduces historical retention in all seven declared history schedules and fails the two declared same-namespace cleanup schedules; seven safety controls preserve their declared behaviour in both arms",
+    "Default candidate namespace wrappers retain zero historical keys after each phase, including misses, eviction, oversized rejection, direct root clearing and nested chains",
+    "Default clear captures no more than the root resident count at clear start and forwards deletes only for matching captured keys; no additional memory gets, sets or structured clones occur during clear",
+    "Ordinary hot/LRU controls preserve exact root-memory operation sequence digests, copy work, returned values, retained values/order, accounting and eviction metrics",
+    "Outside the two intentionally changed namespace-cleanup schedules, matched arms preserve application results and final resident values/order",
+    "Unknown MemoryObjectCache and NamespacedMemoryObjectCache subclasses preserve actual delegated storage/method calls rather than scanning unused base storage; failed custom deletion preserves retry behaviour",
+    "Snapshot reentrancy, namespace-prefix collisions, nested custom delegates, multiple same-scope wrappers and reuse after clear pass focused controls",
+    "Tiered clearMemory, changed policy, clearAll and destroy preserve expected persistent-operation counts, unrelated scopes and normal invalidation under content and locations policies",
+    "Chromium, Firefox and WebKit qualify six direct history/namespace/custom schedules, eight tiered lifecycle/policy cases and four both-layout/policy factory cases per engine",
+    "Existing cache, admission, hydration, ownership, client, connection and publication tests, types, package and documentation qualification pass without runtime or CI configuration changes",
+    "Publish this protocol before production edits; commit and push source and collector before comparative capture; retain every capture/row without overwriting evidence"
+  ],
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "boundedBookkeepingAndClearWork": 35,
+      "correctnessAndCompatibility": 25,
+      "reproducibleEvidence": 20,
+      "scopeAndSimplicity": 20
+    },
+    "benefitCriterion": "Remove unbounded historical key retention and history-proportional clear work from default built-in memory namespaces, while retaining custom-delegate compatibility and documenting namespace-wide cleanup semantics",
+    "claimBoundary": "Logical key retention and resident-key visit bounds only; custom-subclass fallback history, physical heap, GC timing, production latency, persistent cleanup and cross-client pending operations remain outside the guarantee"
+  },
+  "limits": {
+    "network": false,
+    "maximumRootMemoryCalls": 2000000,
+    "maximumRunMinutes": 5,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap",
+    "https://github.com/Jason-Doyle/thimble/blob/fee8add0b7f55befbc0f0e92cf009b5514c47f73/src/browser/cache.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/fee8add0b7f55befbc0f0e92cf009b5514c47f73/src/browser/connect.ts"
+  ]
+}

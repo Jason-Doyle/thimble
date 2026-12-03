@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "kind": "Derived local qualification observations, not comparative raw rows",
+  "experiment": "P13: bounded built-in memory namespace bookkeeping",
+  "baseline": "fee8add0b7f55befbc0f0e92cf009b5514c47f73",
+  "sourceCommit": "f755744322f0cdf979a01bd93f08dd163808bd11",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.2",
+    "sharedHost": true,
+    "runtimeUpgraded": false
+  },
+  "matrix": {
+    "file": "local-2026-12-03.json",
+    "sha256": "7fbc3f89f30a24278b8b5f344bb0da2c9a3722d43a09f7b2a0342ec5cf589594",
+    "bytes": 3520396,
+    "captureContext": "Actual detached checkout of the published frozen source; owning branch restored afterwards",
+    "attempts": 1,
+    "complete": true,
+    "rows": 768,
+    "matchedPairs": 384,
+    "sourceInputs": 78,
+    "baselineQualified": 168,
+    "baselineResourceContractFailures": 168,
+    "baselineNamespaceCleanupFailures": 48,
+    "baselineDataCorrect": 336,
+    "candidateQualified": 384,
+    "candidateFailed": 0,
+    "candidateDataCorrect": 384,
+    "candidateBuiltInTrialsWithZeroHistory": 336,
+    "customCompatibilityTrialsPerArm": 48
+  },
+  "observations": [
+    {
+      "name": "Initial exact historical-cache reproduction before production edits",
+      "report": "p13-exact-baseline.json",
+      "reportSha256": "8be5e44f8edb65dd08ff96309286a812f1f10c884821ee3300f4bdcce4f2e53d",
+      "total": 32,
+      "passed": 18,
+      "failed": 14,
+      "expectedFailure": true,
+      "method": "Vitest load override substitutes the baseline cache module only; current qualification fixtures and other source/dependencies are unchanged"
+    },
+    {
+      "name": "Expanded exact historical-cache focused suite",
+      "report": "p13-exact-baseline-default-limit.json",
+      "reportSha256": "1b327d8b017b922c4f28f0ce75f88e65f34e4a72859d4e5bb8ee1219ca34d9d5",
+      "total": 33,
+      "passed": 18,
+      "failed": 15,
+      "expectedFailure": true,
+      "difference": "Adds the default 512-entry root case: baseline clear forwards 3072 deletes after 2048 misses and 1024 fitting writes"
+    },
+    {
+      "name": "Candidate focused suite",
+      "report": "p13-candidate-focused.json",
+      "reportSha256": "0790f4406e3aa1f700a5eda33995753342f93a55088f8f996eb509f853137025",
+      "total": 33,
+      "passed": 33,
+      "failed": 0,
+      "defaultLimitObservation": "Clear forwards 512 deletes after the same 2048 misses and 1024 fitting writes"
+    },
+    {
+      "name": "Candidate focused and existing controls",
+      "report": "p13-candidate-and-controls.json",
+      "reportSha256": "9d9df84762ba29c27381c1226df66b95f153a8eb090876263f875042ef97ce9c",
+      "total": 275,
+      "passed": 275,
+      "failed": 0,
+      "files": [
+        { "name": "browser-memory-namespace.test.ts", "passed": 33 },
+        { "name": "browser-memory-admission.test.ts", "passed": 21 },
+        { "name": "browser-cache-hydration.test.ts", "passed": 31 },
+        { "name": "browser-cache-failure.test.ts", "passed": 3 },
+        { "name": "browser-cache-limits.test.ts", "passed": 26 },
+        { "name": "browser-client.test.ts", "passed": 43 },
+        { "name": "browser-connect.test.ts", "passed": 16 },
+        { "name": "browser-head-publication.test.ts", "passed": 30 },
+        { "name": "browser-read-ownership.test.ts", "passed": 72 }
+      ]
+    },
+    {
+      "name": "Native browser qualification",
+      "report": "p13-native-browsers.json",
+      "reportSha256": "9eed2abdb145bcdbd13320cce36e686bd5c6668f755b0ce2e582646574aaa8a5",
+      "startTime": "2026-12-03T05:22:51.460Z",
+      "total": 54,
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": { "chromium": 18, "firefox": 18, "webkit": 18 },
+      "coverage": {
+        "directHistoryNamespaceCustom": 18,
+        "tieredLifecycleAndPolicy": 24,
+        "connectionFactory": 12
+      },
+      "limits": "Lifecycle persistence uses a counting fixture. Factory cases configure both layouts and policies and test shared same-scope clearing and unrelated-scope isolation, not database read throughput. Windows WebKit does not qualify Apple Safari."
+    }
+  ],
+  "additionalChecks": {
+    "rootStudioAndWorkerTypes": "passed",
+    "collectorTypes": "passed",
+    "packageBuild": "passed",
+    "packageExportsAndConsumer": "passed",
+    "canonicalDocumentation": "passed: 50 Markdown files and 47 website routes",
+    "websiteRepositoryLinks": "passed: two tests"
+  },
+  "runnerReportRetention": "All runner reports remain local because they contain machine-local paths. This file records exact digests and observed counts, including both historical reproductions; it is not a replacement for comparative raw evidence or independent reproduction.",
+  "limits": "Unknown custom subclasses and other module instances retain potentially unbounded tracking. No latency, throughput, physical heap, allocation-size, GC timing, production-frequency, provider-cost or cross-tab guarantee is established."
+}

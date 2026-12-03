@@ -61,6 +61,11 @@ export interface PersistentObjectCache {
   destroy(): Promise<void>;
 }
 
+const memoryNamespaceClearers = new WeakMap<
+  MemoryObjectCache,
+  (prefix: string) => void
+>();
+
 export class MemoryObjectCache {
   private readonly entries = new Map<
     string,
@@ -72,7 +77,18 @@ export class MemoryObjectCache {
   constructor(
     private readonly maxEntries = 512,
     private readonly maxBytes = 16 * 1024 * 1024,
-  ) {}
+  ) {
+    // Subclasses may replace storage without using this map.
+    if (new.target === MemoryObjectCache) {
+      memoryNamespaceClearers.set(this, (prefix) => {
+        for (const key of [...this.entries.keys()]) {
+          if (key.startsWith(prefix)) {
+            this.delete(key);
+          }
+        }
+      });
+    }
+  }
 
   get(key: string): CachedJsonObject | null {
     const cached = this.entries.get(key);
@@ -142,8 +158,9 @@ export class MemoryObjectCache {
 }
 
 export class NamespacedMemoryObjectCache extends MemoryObjectCache {
-  private readonly keys = new Set<string>();
+  private readonly keys: Set<string> | undefined;
   private readonly prefix: string;
+  private readonly clearDelegate: ((prefix: string) => void) | undefined;
 
   constructor(
     namespace: string,
@@ -151,32 +168,34 @@ export class NamespacedMemoryObjectCache extends MemoryObjectCache {
   ) {
     super();
     this.prefix = cacheNamespacePrefix(namespace);
+    this.clearDelegate = memoryNamespaceClearers.get(delegate);
+    this.keys = this.clearDelegate ? undefined : new Set<string>();
+    if (new.target === NamespacedMemoryObjectCache) {
+      memoryNamespaceClearers.set(this, (prefix) => this.clearPrefix(prefix));
+    }
   }
 
   override get(key: string): CachedJsonObject | null {
     const namespacedKey = this.key(key);
-    this.keys.add(namespacedKey);
+    this.keys?.add(namespacedKey);
     const entry = this.delegate.get(namespacedKey);
     return entry ? { ...entry, key } : null;
   }
 
   override set(entry: CachedJsonObject): void {
     const key = this.key(entry.key);
-    this.keys.add(key);
+    this.keys?.add(key);
     this.delegate.set({ ...entry, key });
   }
 
   override delete(key: string): void {
     const namespacedKey = this.key(key);
-    this.keys.delete(namespacedKey);
+    this.keys?.delete(namespacedKey);
     this.delegate.delete(namespacedKey);
   }
 
   override clear(): void {
-    for (const key of this.keys) {
-      this.delegate.delete(key);
-    }
-    this.keys.clear();
+    this.clearPrefix("");
   }
 
   override stats(): {
@@ -189,6 +208,32 @@ export class NamespacedMemoryObjectCache extends MemoryObjectCache {
 
   private key(key: string): string {
     return `${this.prefix}${key}`;
+  }
+
+  private clearPrefix(suffix: string): void {
+    const prefix = `${this.prefix}${suffix}`;
+    if (this.clearDelegate) {
+      this.clearDelegate(prefix);
+      return;
+    }
+    const keys = this.keys;
+    if (!keys) {
+      return;
+    }
+    for (const key of keys) {
+      if (!suffix || key.startsWith(prefix)) {
+        this.delegate.delete(key);
+      }
+    }
+    if (!suffix) {
+      keys.clear();
+    } else {
+      for (const key of keys) {
+        if (key.startsWith(prefix)) {
+          keys.delete(key);
+        }
+      }
+    }
   }
 }
 

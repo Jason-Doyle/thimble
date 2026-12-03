@@ -165,6 +165,15 @@ exact-fit and ordinary LRU eviction still apply. The limit covers accounted
 entry data, not physical heap or auxiliary key bookkeeping. See
 [memory admission](BROWSER-CACHE.md#memory-admission).
 
+Recognised concrete built-in memory namespace chains retain no per-key
+access/write history. Scoped clear snapshots the shared root's resident keys
+and removes all matching namespace entries, including values created by peer
+or earlier wrappers. The scan covers other scopes' resident keys without
+deleting them. Unknown subclasses and other module instances retain
+potentially unbounded delegated key tracking. See
+[memory namespace bookkeeping](BROWSER-CACHE.md#memory-namespace-bookkeeping-and-clearing)
+for snapshot costs and the limits of same-scope cleanup.
+
 Applications can opt into [persistent namespace budgets](BROWSER-CACHE.md).
 Budget eviction and insertion share one IndexedDB transaction, retain the
 device key, and do not update recency on successful cache hits. Quota recovery
