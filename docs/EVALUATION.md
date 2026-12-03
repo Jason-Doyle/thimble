@@ -53,6 +53,12 @@ examines delayed 200/304 responses overlapping newer cached writes in both
 layouts. It changes neither TTLs nor configuration and makes no cloud-latency
 or cross-client consistency claim.
 
+The [read-result ownership qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/caller-owned-read-results/README.md)
+examines nested mutations across shared object reads in point, scan and query
+APIs, including a delayed cache write. It records actual transport work,
+successful deep-copy calls and their logical JSON input bytes. These are
+structural measurements, not CPU, heap-allocation or latency measurements.
+
 Enable the opt-in bounded mutation-batch path with:
 
 ```powershell

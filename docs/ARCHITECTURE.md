@@ -92,12 +92,20 @@ encryption. Private scopes use a versioned AES-256-GCM data key.
 12. Snapshot HEAD points to one immutable collection snapshot.
 13. The browser coalesces concurrent reads of the same immutable object and
     overlapping cold point-read bundles for the same document within one client
-    lifecycle. Bundle callers receive independently mutable document values.
+    lifecycle. Public point reads, scans and queries return independently
+    mutable document values, including nested objects and arrays.
 14. It re-evaluates the complete predicate, orders, limits, and returns the
-    query plan with the documents.
+    query plan with the documents. Full documents are copied after selection;
+    explicit projections copy their selected fields instead.
 
 Immutable pages do not need revalidation. Their object key identifies their
 content within the scope and key version.
+
+Public result copies add local work proportional to the JSON returned.
+Individual point results do not require new whole-page copies, and queries
+do not copy unreturned candidate documents as outputs. Existing cache-entry
+copies remain separate. The [read ownership qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/caller-owned-read-results/README.md)
+records copy counts and limitations; it does not measure CPU time or heap use.
 
 Individual object reads remain TDB1 envelopes that the browser decrypts.
 Bounded read bundles are assembled by the trusted authority and carry decoded

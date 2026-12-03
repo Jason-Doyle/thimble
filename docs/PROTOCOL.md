@@ -226,6 +226,34 @@ require cache invalidation; a TTL alone does not remove a higher cached revision
 The [local correctness qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/monotonic-head-publication/README.md)
 records controlled response/write schedules, lifecycle controls and limitations.
 
+## Browser read result ownership
+
+`ThimbleClient.get`, `scan` and `queryDocuments` return independently mutable
+JSON documents. Changing one result's nested objects or arrays does not change
+another caller's result or the client's shared read and cache values. This
+also applies when one caller finishes before another caller's cache write.
+
+Typed collection wrappers consume these owned values before application schema
+parsing. Custom parsers and transformations remain responsible for objects
+they create or return.
+
+Private loaders can share immutable values. Full query documents are copied
+after filtering, ordering and limits; projections copy selected fields.
+Point-read bundles retain one document copy per returned document. This does
+not add transport requests or a new response cache.
+
+Copies add local allocation and CPU work proportional to the returned JSON.
+They do not require new whole-page copies for individual document outputs;
+existing cache-entry copies remain separate. Large full-document scans and
+high caller concurrency still require application-level sizing.
+
+Output ownership does not establish a newer authority revision, transactions
+or cross-client isolation. Backend engine methods and the standalone query
+evaluator retain their existing input/output ownership. The
+[local qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/caller-owned-read-results/README.md)
+records nested-mutation controls and logical copy volumes, without claiming
+measured CPU, heap or latency improvements.
+
 ## Bounded point-read bundle
 
 Version 3.1 authorities with `readBundles: true` or

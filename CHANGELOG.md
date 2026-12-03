@@ -6,6 +6,12 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Isolated mutable browser read results from shared immutable-object reads.
+  Point reads, scans and queries return independent nested document values.
+  Queries copy documents after filtering and limits, and projections copy
+  selected fields. Bundle results retain one document copy per caller.
+  Shared transport, public options and stored formats are unchanged.
+
 - Guarded Trie and Snapshot HEAD cache publication against delayed 200/304
   responses replacing newer visible revisions or restoring obsolete validators.
   Individual HEAD responses are validated before insertion. Client-local
