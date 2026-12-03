@@ -6,6 +6,16 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Coordinated custom-persistent namespace wrappers sharing the same immediate
+  delegate object and encoded namespace within one loaded module. Registry
+  updates no longer lose settled peer writes; complete same-key mutations and
+  namespace cleanup preserve order. Failed cleanup drains started deletes
+  before releasing its barrier. Idle bookkeeping is removed. Registry
+  contention, queued references and cleanup-error delay are costs. Distinct
+  delegate identities, module copies, tabs, direct writes, reads and shared
+  memory remain uncoordinated. Public options, formats and the default
+  IndexedDB path are unchanged.
+
 - Guarded failed-decryption cleanup against deleting a changed committed
   persistent-cache row. Eligible concrete built-in reads compare known
   metadata and encrypted bytes in the same transaction as any delete.

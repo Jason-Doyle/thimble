@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P16: shared custom-persistent namespace coordination",
+  "baseline": "e615fda1ef8c091070e9c2970fa86ffe7b32e887",
+  "scope": "NamespacedPersistentObjectCache wrappers from one loaded module sharing the exact same immediate delegate object and encoded namespace; no cross-tab, different-module-copy, distinct-delegate-identity, direct-delegate, read-linearizability, shared-memory-fencing or durable-logout guarantee",
+  "hypothesis": "Shared active-only per-namespace coordination can preserve registry membership and completed persistent state across cooperating wrappers, without serialising unrelated payload keys or foreign namespaces",
+  "discovery": "All 12 discovery cases lost one of two registry members after concurrent distinct-key writes through separate wrappers sharing one delegate. After both writes completed, a later clear left one readable orphan. Map and real-WebCrypto/fake-IndexedDB delegates reproduced this under both policies with three replicates; foreign namespace data and error counters remained correct.",
+  "rules": [
+    "Serialise registry read-modify-write work across wrappers sharing one immediate delegate object and encoded namespace",
+    "Order complete same-key set/delete operations after their earlier same-key predecessors; namespace clear/destroy waits for earlier mutations and later mutations wait for the cleanup",
+    "Unrelated payload keys and foreign encoded namespaces remain independently runnable while a payload operation is held",
+    "Cleanup waits for every already-started child delete to settle even after a failure, retains the registry on failure and rejects with the first observed original reason; a synchronous throw stops further child starts but still drains earlier starts",
+    "Failed predecessors do not poison later admitted work; preserve set/delete/clear fallback, destroy rejection and per-tiered-instance policy/admission behaviour",
+    "Keep the existing registry key, sorted string-array value, namespace encoding, payload values, method calls, options and formats; no retry, new input copy, public test hook, dependency or storage schema",
+    "Coordinate active work only; release idle namespace/key/barrier state and delegate associations without retaining historical namespaces or keys",
+    "Preserve immediate tiered memory changes and read invalidation; reads are not gated by the new scheduler",
+    "Cache-entry inputs must remain stable until set settles, delegates must return accurate completion promises and must not await recursive mutations into the same coordination domain",
+    "The built-in default IndexedDB path is unchanged; bounded custom IndexedDB delegates remain rejected",
+    "Do not infer cross-context protection from object identity; distinct delegate objects over one backing store remain explicitly uncoordinated",
+    "Do not repair arbitrary malformed registry records, reserve a new key namespace or change the existing internal registry-key collision boundary"
+  ],
+  "matrix": {
+    "policies": ["content", "locations"],
+    "shapes": ["head", "branch"],
+    "callers": [2, 4],
+    "replicates": 3,
+    "scenarios": [
+      "concurrent-distinct-sets",
+      "concurrent-distinct-deletes",
+      "late-set-delete",
+      "late-delete-set",
+      "late-set-clear",
+      "late-set-destroy",
+      "late-clear-set",
+      "late-destroy-set",
+      "cross-wrapper-barrier-chain",
+      "independent-key-progress",
+      "foreign-namespace-progress",
+      "sequential-reuse",
+      "registry-failure",
+      "payload-failure",
+      "cleanup-failure",
+      "split-delegate-control"
+    ],
+    "orderingRecipes": [
+      "concurrent-distinct-sets", "concurrent-distinct-deletes",
+      "late-set-delete", "late-delete-set", "late-set-clear", "late-set-destroy",
+      "late-clear-set", "late-destroy-set", "cross-wrapper-barrier-chain",
+      "cleanup-failure"
+    ],
+    "controls": [
+      "independent-key-progress", "foreign-namespace-progress", "sequential-reuse",
+      "registry-failure", "payload-failure", "split-delegate-control"
+    ],
+    "trialsPerArm": 384,
+    "memory": { "maxEntries": 64, "maxBytes": 1048576 },
+    "transport": "No network or actual persistence in the comparative matrix; a clone-owning asynchronous map delegate records primitive snapshot reads and committed writes/deletes. Real encrypted IndexedDB and the connection factory are qualified separately in native browsers.",
+    "ordering": "Fresh delegates and wrappers per trial. Alternate baseline/candidate order by every dimension. Hold selected primitive payload operations before commit, admit subsequent logical operations, drain 128 promise microtask turns, then release the held operation and await all logical and started primitive work. Independence controls must complete the unrelated work before release instead of relying on the turn count.",
+    "expectedState": "Compare registry and payload state with a separate admission-order logical model, including intentional partial-write tracking after failures. Capture post-settlement cold reads after clearing every participating memory instance. The split-identity control deliberately retains its uncoordinated lost-membership outcome and does not qualify race protection.",
+    "measurement": "Record logical admissions/outcomes, every primitive start/read snapshot/commit/failure/finish, gate/release checkpoints, immediate memory/copy work and metrics, actual and expected full logical stores, cold returns, active coordination snapshots, call counts and pair gates. Exclude fixture cloning and inspection from memory-tier clone counts.",
+    "baselineExpectation": "The historical module must reproduce lost registry membership in every concurrent-distinct-sets trial. Other historical outcomes are reported as observed; do not relabel an already-correct ordering recipe as a measured improvement.",
+    "timers": "Diagnostic deadlines only. Fixed microtask checkpoints describe controlled schedules, not elapsed-time measurements. No latency, throughput, heap, GC timing, provider-cost or production-frequency inference."
+  },
+  "hardGates": [
+    "All candidate trials satisfy their declared persistent registry/payload, immediate memory, cold-return, failure/reuse and isolation contracts",
+    "Historical concurrent-distinct-sets reproduces missing registry members after all writes settle, then leaves readable data after a fresh wrapper clears that namespace",
+    "All primitive events replay independently to the recorded store; reads return their captured snapshots and every started primitive eventually finishes",
+    "Ordinary sequential set/get/delete and factory controls retain exact primitive call counts and memory-tier copy work; changed cleanup work is reported rather than assumed equal",
+    "Same-key work and namespace barriers preserve admission order across cooperating wrappers; independent-key and foreign-namespace payload work completes before the held operation is released",
+    "Cleanup failure cannot let an old pending child delete remove a later cooperating replacement; preserve rejection reason, retryable registry tracking and later progress",
+    "Active coordination records do not exceed admitted unsettled work and are absent at quiescence, including after 1000 distinct namespace lifecycles and failure recovery",
+    "Focused tests cover direct wrappers, empty/special/Unicode keys, malformed-registry compatibility, synchronously throwing delegates, post-commit promise delay, disabled policy, memory-only use and unchanged default/bounded-delegate factory behaviour",
+    "Each of Chromium, Firefox and WebKit passes eight selected real encrypted-IndexedDB schedules under both policies plus both-policy connection-factory integration",
+    "Existing mutation ordering, corrupt cleanup, hydration, namespace, memory admission, ownership, failure, client, connection and publication controls, types, package and canonical documentation pass; full exact-head normal CI remains required",
+    "Publish this protocol before production edits. Commit and push source/collector before an actual detached comparative capture. Preserve every raw capture, CSV and graph without overwrite."
+  ],
+  "native": {
+    "scenarios": [
+      "concurrent-distinct-sets", "late-set-delete", "late-delete-set",
+      "late-set-clear", "late-clear-set", "independent-key-progress",
+      "foreign-namespace-progress", "cleanup-failure"
+    ],
+    "policies": ["content", "locations"],
+    "callers": 2,
+    "shape": "head",
+    "engines": ["chromium", "firefox", "webkit"],
+    "encryptedSchedules": 48,
+    "connectionFactoryCases": 6,
+    "total": 54,
+    "boundary": "Unbounded custom IndexedDB delegates, fresh unique databases, same loaded cache module and delegate identity. Windows WebKit does not qualify Apple Safari."
+  },
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "namespaceCorrectness": 40,
+      "concurrencyAndFailureCompatibility": 25,
+      "reproducibleEvidence": 20,
+      "scopeAndSimplicity": 15
+    },
+    "benefitCriterion": "Prevent settled cooperating writes from becoming untracked and preserve scoped cleanup ordering, without global payload serialisation or new storage calls on ordinary operations",
+    "claimBoundary": "Custom persistent wrappers with identical immediate delegate identity only. Shared registry head-of-line blocking, pending entry retention and failure-drain delay are real costs. No cross-tab consistency, cancellation, input ownership, durable logout, arbitrary-record repair or measured speed benefit."
+  },
+  "limits": {
+    "network": false,
+    "maximumPrimitiveCalls": 50000,
+    "maximumRunMinutes": 5,
+    "operationDeadlineMilliseconds": 5000,
+    "microtaskCheckpointTurns": 128,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API",
+    "https://github.com/Jason-Doyle/thimble/blob/e615fda1ef8c091070e9c2970fa86ffe7b32e887/src/browser/cache.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/e615fda1ef8c091070e9c2970fa86ffe7b32e887/src/browser/connect.ts"
+  ]
+}

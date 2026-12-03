@@ -85,10 +85,20 @@ examines same-key mutations and whole-cache cleanup completing out of order.
 It publishes invocation/completion events, exact states and cold returns,
 unchanged adapter/copy counts and five-way unrelated-key overlap. Separate
 native cases use encrypted IndexedDB and deliberately delayed WebCrypto.
-Ordering is limited to admitted mutations in one tiered instance; blocking,
+That experiment covers admitted mutations in one tiered instance; blocking,
 pending-work retention and input-reference requirements remain real costs.
 It does not establish read linearizability, cross-tab consistency, latency,
 throughput or heap benefits.
+
+The [shared-custom-namespace qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/shared-persistent-namespace-ordering/README.md)
+examines lost registry membership and cleanup ordering across wrappers sharing
+one immediate delegate object and encoded namespace. It publishes paired
+primitive read/commit/failure ledgers, logical and cold states, copy work,
+active-only bookkeeping observations and independent replay. Separate native
+cases use encrypted IndexedDB and the connection factory. Different delegate
+identities deliberately retain their uncoordinated outcome. Shared registry
+contention, pending references and failure-drain delay are costs; no cross-tab,
+read-consistency, latency, throughput or heap benefit is established.
 
 The [failed-decryption cleanup qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/conditional-corrupt-cache-cleanup/README.md)
 examines stale corrupt snapshots deleting committed replacements. It uses

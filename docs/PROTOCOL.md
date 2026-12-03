@@ -259,10 +259,30 @@ Failed predecessors do not poison later admitted work.
 This requires accurate adapter completion promises and stable set inputs
 until settlement. A hung operation can block conflicting work; cleanup
 dependency snapshots and caller concurrency can retain pending work beyond
-resident-cache limits. There is no cross-instance or direct-adapter ordering,
+resident-cache limits. This tiered rule alone provides no cross-instance or
+direct-adapter ordering,
 read linearizability during mutations, cancellation or durable-logout claim.
 See [persistent mutation ordering](BROWSER-CACHE.md#persistent-mutation-ordering)
 and the [local qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/ordered-persistent-cache-mutations/README.md).
+
+### Shared custom-persistent namespaces
+
+Wrappers from one loaded module sharing the same immediate custom delegate
+object and encoded namespace serialise registry updates and complete
+same-key mutations. Namespace clear/destruction waits for earlier mutations
+and fences later ones; other payload keys and foreign namespaces can proceed
+before a barrier. Failed cleanup drains started deletes, retains tracking
+and preserves its first observed original rejection reason. A synchronous
+throw stops further child starts.
+
+This adds active-only promise bookkeeping, registry contention, queued input
+references and possible cleanup-error delay. Inputs must remain stable until
+settlement. Accurate delegate completion promises and non-reentrant mutation
+behaviour are required. Other delegate identities/module copies, tabs,
+direct writes, reads and shared-memory invalidation remain outside the
+guarantee. No registry format, encoding, API or default IndexedDB path changes.
+See [shared custom-persistent namespaces](BROWSER-CACHE.md#shared-custom-persistent-namespaces)
+and the [qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/shared-persistent-namespace-ordering/README.md).
 
 ### Failed-decryption cleanup
 

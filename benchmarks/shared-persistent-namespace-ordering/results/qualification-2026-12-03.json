@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "403d027b79913b9f949f5b58259a3d4d447f4ae6",
+  "baseline": "e615fda1ef8c091070e9c2970fa86ffe7b32e887",
+  "protocolSha256": "f4d0e787a6da4079bca804102fec1ba23d161dfbdf8be3a83138046d5fe1c6ce",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.2",
+    "engines": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    }
+  },
+  "frozenInputs": 81,
+  "comparative": {
+    "file": "local-2026-12-03.json",
+    "bytes": 23427381,
+    "sha256": "bf44d97e73b4476830fcce24503112152994e1ac5d80cb0f0ec85023af3d154a",
+    "rows": 768,
+    "pairs": 384,
+    "primitiveCalls": 9552,
+    "gates": {
+      "sourceUnchanged": true,
+      "allCandidateContracts": true,
+      "baselinePrimaryReproduced": true,
+      "scopeBoundaryRetained": true,
+      "pairedMemoryAndOutcomes": true,
+      "withinLimits": true
+    },
+    "baselineCorrect": 120,
+    "candidateCorrect": 384
+  },
+  "independentReplay": {
+    "complete": true,
+    "sourceCommit": "403d027b79913b9f949f5b58259a3d4d447f4ae6",
+    "inputs": 81,
+    "rows": 768,
+    "baselineCorrect": 120,
+    "candidateCorrect": 384,
+    "primitives": 9552,
+    "reads": 4800,
+    "commits": 4608,
+    "failures": 144,
+    "pairs": 384
+  },
+  "focused": [
+    {
+      "file": "p16-exact-baseline-initial.json",
+      "role": "historical initial focused negative comparison",
+      "bytes": 414860,
+      "sha256": "6ab211635947682326fe35d6bfe15c6e6dc3a09d8595fa1f03d1ff4629e8ee13",
+      "files": 1,
+      "total": 44,
+      "passed": 14,
+      "failed": 30,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p16-candidate-focused-initial.json",
+      "role": "candidate initial focused cases",
+      "bytes": 13966,
+      "sha256": "4ab605fd7908cbb0fb2add6f5ac58ded958d732a77b68af0808bc3164ac01a65",
+      "files": 1,
+      "total": 44,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p16-candidate-controls-initial.json",
+      "role": "superseded factory clone assertions",
+      "bytes": 152313,
+      "sha256": "201f99c4f01eeacefc5b249bf40758077ad9f8168de974a0d9813ee1d6327942",
+      "files": 12,
+      "total": 496,
+      "passed": 494,
+      "failed": 2,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p16-exact-baseline.json",
+      "role": "historical final focused negative comparison",
+      "bytes": 1568172,
+      "sha256": "5128f5541a7d6c110e68724f2e45a6ed58a74a69c5649d0022c9ae1f7b267c5c",
+      "files": 1,
+      "total": 142,
+      "passed": 44,
+      "failed": 98,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p16-candidate-controls.json",
+      "role": "candidate final focused and existing controls",
+      "bytes": 151671,
+      "sha256": "a58408e2c9ad30f2c0d2406b6b90e24785fc67a7c8d165e294be7874c91ab908",
+      "files": 12,
+      "total": 496,
+      "passed": 496,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    }
+  ],
+  "native": {
+    "file": "native-2026-12-03.json",
+    "bytes": 1351798,
+    "sha256": "ccc306bef92dac7859d2b1fb427d107896b53fc1722642c873ed799083147b23",
+    "cases": 54,
+    "stats": {
+      "startTime": "2026-12-03T18:39:32.736Z",
+      "duration": 35190.18,
+      "expected": 54,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "nativeInvocations": [
+    {
+      "sourceCommit": "403d027b79913b9f949f5b58259a3d4d447f4ae6",
+      "startedAt": "2026-12-03T18:37:58.4845713+00:00",
+      "finishedAt": "2026-12-03T18:38:02.9044402+00:00",
+      "exitCode": 1,
+      "command": "npx --no-install playwright test tests\\e2e\\cache-shared-namespace.spec.ts --reporter=json",
+      "cleanup": {
+        "invocation": "p16-native-empty-selection",
+        "ownedEntries": 3,
+        "timestampsMatched": true,
+        "noReparsePoints": true,
+        "listenersStopped": true,
+        "keyRead": false,
+        "generatedPathsRemoved": true
+      },
+      "report": {
+        "file": "p16-native-empty-selection.json",
+        "bytes": 2953,
+        "sha256": "f4c3960b46f7f8ecec25f1ecf6252dc0c92f54e8e70dcecc48c52b14dcb6dd2a"
+      }
+    },
+    {
+      "sourceCommit": "403d027b79913b9f949f5b58259a3d4d447f4ae6",
+      "startedAt": "2026-12-03T18:39:31.6332708+00:00",
+      "finishedAt": "2026-12-03T18:40:07.9689785+00:00",
+      "exitCode": 0,
+      "command": "npx --no-install playwright test cache-shared-namespace\\.spec\\.ts --reporter=json",
+      "cleanup": {
+        "invocation": "p16-native",
+        "ownedEntries": 3,
+        "timestampsMatched": true,
+        "noReparsePoints": true,
+        "listenersStopped": true,
+        "keyRead": false,
+        "generatedPathsRemoved": true
+      },
+      "report": {
+        "file": "p16-native.json",
+        "bytes": 920493,
+        "sha256": "0d4412c3cabdf4b6b38e438ba62861383ad7591cb8ede0a0f013da4ae530da45"
+      }
+    }
+  ],
+  "packedCleanup": {
+    "sourceCommit": "403d027b79913b9f949f5b58259a3d4d447f4ae6",
+    "packedModuleSha256": "bb607ad6bdcdda522974b7345c994ebc726407213fe2ace310ea0c6cc09af89c",
+    "cases": [
+      {
+        "reason": "error",
+        "correct": true,
+        "stoppedAtSynchronousThrow": true,
+        "drainedEarlierDelete": true,
+        "peerBlockedUntilDrain": true,
+        "exactOriginalReason": true,
+        "laterKeyPreserved": true,
+        "replacementSurvived": true,
+        "trackingRetained": true,
+        "coordinatorReleased": true,
+        "startedDeletes": [
+          "7:cleanup:a-held",
+          "7:cleanup:b-fail"
+        ]
+      },
+      {
+        "reason": "undefined",
+        "correct": true,
+        "stoppedAtSynchronousThrow": true,
+        "drainedEarlierDelete": true,
+        "peerBlockedUntilDrain": true,
+        "exactOriginalReason": true,
+        "laterKeyPreserved": true,
+        "replacementSurvived": true,
+        "trackingRetained": true,
+        "coordinatorReleased": true,
+        "startedDeletes": [
+          "7:cleanup:a-held",
+          "7:cleanup:b-fail"
+        ]
+      }
+    ]
+  },
+  "retainedLocalRunnerReports": 7,
+  "retainedLogs": [
+    {
+      "file": "p16-candidate-controls-initial.log",
+      "bytes": 141,
+      "sha256": "eed4272c4f1cfe1844a6c7c1f60ca35e56dc505625b40df954aaab4b86fc3b22"
+    },
+    {
+      "file": "p16-candidate-controls.log",
+      "bytes": 133,
+      "sha256": "b74f5ac7fa6531d39cee1e1cb491c715f2772193673750ae5caa79e280457ce7"
+    },
+    {
+      "file": "p16-candidate-focused-initial.log",
+      "bytes": 140,
+      "sha256": "1cf4dcbf1128257e1d448f0e4c40804093949400d5637672702692aa34314115"
+    },
+    {
+      "file": "p16-capture.log",
+      "bytes": 8431,
+      "sha256": "2e032d3d2c00b9970af3edf159d6cb492f44ab0f64429b29c5263ca23587a07c"
+    },
+    {
+      "file": "p16-docs.log",
+      "bytes": 786,
+      "sha256": "9ede4de839dd31ac7547303b57bfe47582e741fd773317cfffc6fd512c32270b"
+    },
+    {
+      "file": "p16-exact-baseline-initial.log",
+      "bytes": 137,
+      "sha256": "50d3a08a54ad76abe74f68a84179cafcdd13ce81dea8b5221bb4825401a44faf"
+    },
+    {
+      "file": "p16-exact-baseline.log",
+      "bytes": 129,
+      "sha256": "5d501e46c4c3c1473c193c99419b1cdd1476133064706910a99cefe89d956137"
+    },
+    {
+      "file": "p16-fixture-types-initial.log",
+      "bytes": 286,
+      "sha256": "4165c0835e11c29e076d1b09568f665f93ef771e337a7d93ea13fca140c617e3"
+    },
+    {
+      "file": "p16-frozen-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "p16-independent-replay.log",
+      "bytes": 218,
+      "sha256": "d2f9bc060213583130492b4b6e324627ca52e1489737bb2e7613152ac33008e9"
+    },
+    {
+      "file": "p16-native-empty-selection.log",
+      "bytes": 170,
+      "sha256": "98287cabe76633920bea2ca26647127556c9d0e1e95b2cd9be23d44bda426cc5"
+    },
+    {
+      "file": "p16-native.log",
+      "bytes": 7519,
+      "sha256": "3246c00cce06290adb4ca16a19a3e9d32beac3bf2f5d29d07a61bbbd5cb6e1c9"
+    },
+    {
+      "file": "p16-package.log",
+      "bytes": 1196,
+      "sha256": "837d1a92db3509f854f7801ebea9de3361104a3f150fc4ce8737922083cd575c"
+    }
+  ],
+  "checks": {
+    "productionRootCollectorNativeTypes": "passed",
+    "packageAndIsolatedConsumers": "passed",
+    "rootStudioWorkerAndCanonicalDocs": "passed",
+    "repositoryLinks": "passed",
+    "exactPublicationHeadCiAndCodeql": "Required before merge; consult pull-request checks"
+  }
+}

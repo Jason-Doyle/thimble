@@ -111,9 +111,19 @@ The same tiered cache orders admitted persistent mutations by key and uses
 whole-cache cleanup barriers. Unrelated keys can proceed independently;
 immediate memory updates are unchanged. Conflicting work waits for complete
 adapter promises, including failures. Hung operations and caller concurrency
-can retain pending work beyond resident-cache limits. This is not
-cross-instance ordering or read linearizability. See
+can retain pending work beyond resident-cache limits. That tiered rule alone
+does not provide cross-instance ordering or read linearizability. See
 [persistent mutation ordering](BROWSER-CACHE.md#persistent-mutation-ordering).
+
+Custom-persistent wrappers from one loaded module also coordinate when they
+share the exact immediate delegate object and encoded namespace. Registry
+updates are serialised; complete same-key work and namespace cleanup barriers
+preserve mutation order. Failed cleanup drains started deletes before releasing
+its barrier. Idle coordination state is removed. Registry contention, pending
+references and error-drain delay are real costs. Different delegate identities,
+module copies, tabs, direct writes, reads and shared memory remain outside
+this rule; the default IndexedDB path is unchanged. See
+[shared custom-persistent namespaces](BROWSER-CACHE.md#shared-custom-persistent-namespaces).
 
 Public result copies add local work proportional to the JSON returned.
 Individual point results do not require new whole-page copies, and queries
