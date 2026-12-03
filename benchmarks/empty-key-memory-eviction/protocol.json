@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P17: empty-key memory eviction",
+  "baseline": "7184ef9b760b86200210ea521c2bd9615db18b57",
+  "scope": "MemoryObjectCache eviction exhaustion guard only; empty strings remain supported keys. No public option, interface, constructor validation, accounting formula, capacity default, persistent-cache policy, object format, dependency, infrastructure, CI workflow or shared-host runtime change.",
+  "hypothesis": "Distinguishing an empty-string eldest key from an exhausted iterator restores entry/byte budgets and LRU order without changing ordinary nonempty-key eviction, accepted-entry cloning or namespace routing.",
+  "discovery": "The exact merged module exceeds its declared budget in all 12 empty-oldest cases: two pressure modes, direct/namespaced shared roots and three replicates. All 12 corresponding nonempty-oldest controls pass. MemoryObjectCache is exported publicly; its set/get/delete already accept the empty string. Factory-generated encoded keys are nonempty, but a shared root can contain an unrelated raw empty key.",
+  "rules": [
+    "An empty string is a valid resident and eviction candidate, not an exhausted-iterator sentinel.",
+    "After each completed operation with the selected positive finite limits, retained entry count and accounted bytes remain within both limits and resident values/order match LRU admission.",
+    "An accepted set removes its previous same-key value, clones once, inserts as most recent and evicts eldest entries until both budgets hold.",
+    "Retain oversized rejection before cloning, same-key oversized removal, exact-fit acceptance, hit-driven recency, explicit-deletion accounting and cumulative eviction counters.",
+    "Preserve virtual delete dispatch, shared root/global-budget semantics and encoded namespace isolation; clearing a namespace may not remove unrelated raw keys merely because they are empty.",
+    "Input and returned values retain existing ownership. Do not add a clone, copy, scan, key rejection or persistent operation to the eviction guard.",
+    "Correct eviction can turn a former invalid over-budget memory hit into a persistent or authorised remote read. Qualify fallback and report this cost rather than requiring identical read counts across changed resident sets.",
+    "The scope is direct exported memory caches and shared roots containing raw empty keys. Ordinary encoded factory keys are nonempty; do not imply an observed standard-workload frequency or a physical heap bound.",
+    "Do not fix invalid/non-finite constructor limits, arbitrary subclass storage/deletion behaviour, cache policy, read/mutation ordering, cross-instance consistency or durable logout."
+  ],
+  "matrix": {
+    "scenarios": [
+      "empty-oldest-pressure",
+      "empty-oldest-burst",
+      "empty-becomes-oldest",
+      "empty-hit-then-pressure",
+      "empty-replacement-then-pressure",
+      "shared-namespaces-pressure",
+      "namespace-clear-reuse",
+      "oversized-replacement",
+      "ordinary-oldest-pressure",
+      "empty-without-pressure",
+      "delete-empty-before-pressure",
+      "clear-reuse",
+      "oversized-new",
+      "exact-byte-fit",
+      "same-key-replacement",
+      "namespaced-empty-logical-key"
+    ],
+    "ordinaryControls": [
+      "oversized-replacement", "ordinary-oldest-pressure", "empty-without-pressure",
+      "delete-empty-before-pressure", "clear-reuse", "oversized-new",
+      "exact-byte-fit", "same-key-replacement", "namespaced-empty-logical-key"
+    ],
+    "pressure": ["entries", "bytes"],
+    "payloads": ["ascii", "multibyte"],
+    "capacities": [1, 8],
+    "replicates": 3,
+    "entryBytes": 256,
+    "entryPressure": { "maxEntries": "capacity", "maxBytes": 16384 },
+    "bytePressure": { "maxEntries": 128, "maxBytes": "capacity * entryBytes" },
+    "burst": "One raw empty seed, followed by four capacity units of distinct fitting entries. Non-target limits do not bind in this recipe.",
+    "trialsPerArm": 384,
+    "transport": "No network, persistence, IndexedDB or WebCrypto in the comparative matrix. Fresh concrete memory roots and namespace wrappers per trial. Native memory/factory qualification and targeted tiered-persistence controls are separate.",
+    "ordering": "Complete each synchronous operation before the next. Alternate historical/candidate order by scenario, pressure mode, payload, capacity and replicate. Use the complete exact historical cache module with no runtime imports.",
+    "measurement": "Capture all declared commands, root call/return and successful clone events, exact values/LRU order, accounted bytes and evictions after every command, independent expected states/returns, primary clone work and later verification probes. Fixture copying and inspection do not count as production memory clones.",
+    "reference": "Use an array-ordered LRU model with explicit oldest removal, independent of production iterator sentinels. An independent verifier must reconstruct recipes and replay the recorded root/clone events without importing the fixtures or collector.",
+    "baselineExpectation": "Every empty-oldest-pressure trial must reproduce a budget violation. Report all other historical outcomes as observed; do not describe an already-correct state/control as a measured repair.",
+    "graphs": [
+      "Declared contract passes per recipe from all paired raw rows.",
+      "Resident-object growth for the preselected empty-oldest-burst/entries/ascii/capacity-8/replicate-0 pair, with the eight-entry budget shown. This is logical retention, not heap or timing."
+    ],
+    "timers": "Diagnostic run limits only; no latency, throughput, heap, allocation-size, GC timing, provider-cost or production-frequency inference."
+  },
+  "hardGates": [
+    "All candidate command states, resident values, LRU order, budgets, byte accounting, eviction counters, returns and ownership controls satisfy the declared reference.",
+    "All historical empty-oldest-pressure rows exceed their selected budget; ordinary declared controls retain exact states, returns, root events, metrics and clone work.",
+    "Both arms perform equal accepted-set clone work. Differences from new eviction delete calls and legitimately changed memory hits are reported explicitly.",
+    "Every root call/return and clone event replays independently to captured states. Verify all pairs, source digests, CSV cells and both graphs.",
+    "Both entry and byte pressure, capacity one, raw/encoded empty keys, hit/replacement recency, multibyte payload accounting, exact fit, oversized rejection/removal, clear/reuse and virtual deletion are covered.",
+    "A 1000-write focused burst remains within budgets without a raw empty eldest blocking progress.",
+    "Tiered controls under content/locations preserve persistent writes and correct post-eviction hydration or existing memory-only fallback. Disabled policy and memory-only use remain correct.",
+    "Each of Chromium, Firefox and WebKit qualifies four selected memory recipes under both pressure modes and shared-root connection-factory cases with/without a raw empty seed under both policies.",
+    "Existing memory admission/namespace, ownership, persistent ordering/corrupt cleanup/shared-wrapper, client/factory and publication controls, types, package and canonical documentation pass. Exact-publication-head normal CI and CodeQL remain mandatory.",
+    "Publish this protocol before production edits. Commit and push source/collector before an actual detached comparative capture. Preserve every raw capture, CSV and graph without overwrite."
+  ],
+  "native": {
+    "scenarios": [
+      "empty-oldest-pressure", "shared-namespaces-pressure",
+      "empty-without-pressure", "namespaced-empty-logical-key"
+    ],
+    "pressure": ["entries", "bytes"],
+    "payload": "multibyte",
+    "capacity": 8,
+    "factoryPolicies": ["content", "locations"],
+    "factoryRawEmptySeed": [true, false],
+    "engines": ["chromium", "firefox", "webkit"],
+    "memoryCases": 24,
+    "factoryCases": 12,
+    "total": 36,
+    "boundary": "Factory cases use a shared memory root and persistentCache:false. This is memory-LRU qualification, not a new encrypted-IndexedDB experiment. Windows WebKit does not qualify Apple Safari."
+  },
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "budgetCorrectnessAndFit": 40,
+      "compatibilityAndWork": 25,
+      "reproducibleEvidence": 20,
+      "scopeAndSimplicity": 15
+    },
+    "benefitCriterion": "Restore the existing logical memory-budget contract for a supported key with a minimal guard correction and no new option, format, policy or input copy.",
+    "claimBoundary": "A raw empty resident is a narrow, reproducible public-cache input boundary. Correct eviction can add misses/fallback reads and deletion work. Normal factory-generated keys are nonempty. No general production impact, speedup, heap cap or new logout guarantee is established."
+  },
+  "limits": {
+    "network": false,
+    "maximumRootCalls": 50000,
+    "maximumRunMinutes": 5,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/keys",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols",
+    "https://github.com/Jason-Doyle/thimble/blob/7184ef9b760b86200210ea521c2bd9615db18b57/src/browser/cache.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/7184ef9b760b86200210ea521c2bd9615db18b57/src/index.ts"
+  ]
+}
