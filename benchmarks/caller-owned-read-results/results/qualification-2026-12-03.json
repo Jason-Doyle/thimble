@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "kind": "Derived qualification observations; comparative raw files retain individual trial records",
+  "baseline": "243aa545bb8bed7d77dc2851eb018628c4671850",
+  "initialSourceFreeze": "da97a462ca609f38b0a573217e490b3ccd31768a",
+  "qualifiedCollectorFreeze": "6332e5ee19655275038ecad58e7a13a355259b56",
+  "candidateClientSha256": "7ef11506e8126ad651e7296bdf66200357070795c6fbb8839750984365a0fe6d",
+  "productionUnchangedBetweenCaptures": true,
+  "observations": [
+    {
+      "name": "Initial focused fixture setup",
+      "qualified": false,
+      "registered": 68,
+      "executed": 0,
+      "reason": "Required fixture deletion policy was omitted; corrected before production edits. Type checking also identified a missing explicit query document type.",
+      "reportSha256": "f2870544b148e0dbd29d7a81c8cfcf89ae9634673f56ad33e5be1cca7d9db169"
+    },
+    {
+      "name": "Corrected initial exact-baseline focused suite",
+      "passed": 22,
+      "failed": 46,
+      "total": 68,
+      "reportSha256": "c0ecbdbeade8bd1d966dbff30067ef3ae417f70f759f69bb194e702aae338ba4"
+    },
+    {
+      "name": "Final exact-baseline focused suite",
+      "passed": 24,
+      "failed": 48,
+      "total": 72,
+      "reason": "Bundle point-query and projected-point-query controls expanded the earlier suite",
+      "reportSha256": "75dae8633615df5fe8977fd4149c07c3b4c64b0184dc0fdfde626f81dc036d67"
+    },
+    {
+      "name": "Final candidate focused suite",
+      "passed": 72,
+      "failed": 0,
+      "total": 72,
+      "reportSha256": "3a5960d114eea49c6fe34f02726b2e806d4df63869b61ad0679d29214e0774c2"
+    },
+    {
+      "name": "Existing related unit controls",
+      "passed": 200,
+      "failed": 0,
+      "files": 13,
+      "command": "npx vitest run browser-client browser-connect browser-cache browser-head-publication remote-reader read-bundle query secondary-index collection mutation-batch",
+      "reportSha256": "6a180dc4f5a94a1a3998fc90a01981eaaa9c83ad7f6ec7fbb56a95bb4e1d8be1"
+    },
+    {
+      "name": "Native actual-HTTP ownership qualification",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "browsers": ["chromium", "firefox", "webkit"],
+      "apis": ["get/get", "bounded-query/bounded-query"],
+      "layouts": ["trie", "snapshot"],
+      "cachePolicies": ["content", "locations"],
+      "encryptedIndexedDb": true,
+      "webLocks": true,
+      "command": "npx playwright test 'read-ownership\\.spec\\.ts'",
+      "reportSha256": "67bd063b184485ab4f45af3f8b8cf3a6034bd35c3db22e2c1ee26c1d0aa364ce"
+    },
+    {
+      "name": "Rejected first comparative capture",
+      "qualified": false,
+      "raw": "local-2026-12-02.json",
+      "sourceFreeze": "da97a462ca609f38b0a573217e490b3ccd31768a",
+      "rows": 468,
+      "baselineCorrect": 81,
+      "candidateCorrect": 207,
+      "verificationTimeoutsPerArm": 24,
+      "additionalMetricOnlyControlFailuresPerArm": 3,
+      "reason": "Multi-caller barriers incorrectly gated solo verification; undrained verification requests affected later accounting",
+      "rawSha256": "aa19dbca4e3210e48941a11bba75b73a459d290247a60d8d3bf58d2a3009a469"
+    },
+    {
+      "name": "Qualified comparative capture",
+      "qualified": true,
+      "raw": "local-2026-12-03.json",
+      "sourceFreeze": "6332e5ee19655275038ecad58e7a13a355259b56",
+      "rows": 468,
+      "baselineCorrect": 108,
+      "candidateCorrect": 234,
+      "trialsPerArm": 234,
+      "matchedTransportAndCopyPairs": 234,
+      "runtimeErrors": 0,
+      "attributionViolations": 0,
+      "primaryRequestsPerArm": 888,
+      "primaryResponseBytesPerArm": 14631864,
+      "allTrialRequests": 2412,
+      "rawSha256": "638b33ba0977c1f5b502a4e8d31ff3ff2f9874aca21f35cd6acc463db2a80c1d"
+    }
+  ],
+  "otherSuccessfulChecks": [
+    "npm run check",
+    "npx tsc -p benchmarks\\caller-owned-read-results\\tsconfig.json",
+    "npm run build:package",
+    "npm run verify:package",
+    "npm run verify:docs"
+  ],
+  "claimBoundary": "Local browser-client JSON result ownership and logical structuredClone input volume; no measured CPU, heap, latency, throughput or provider-cost benefit"
+}

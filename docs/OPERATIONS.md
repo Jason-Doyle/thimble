@@ -156,6 +156,19 @@ The initial supported limits are 20 unique documents and 1 MiB of JSON. Do not
 raise them without measuring authority memory, provider request limits, and
 contention with representative payloads.
 
+## Browser read result size
+
+Browser point reads, scans and queries return independently mutable documents.
+Full results require a deep copy of each returned document. Query limits and
+explicit projections can reduce public result-copy work; they do not
+necessarily reduce the underlying immutable-page read or cache-entry copies.
+
+Large full-collection scans, large document bodies and high concurrent caller
+counts can make local allocation and CPU work significant. Use representative
+browser payloads to measure those costs before increasing result sizes. The
+[local ownership qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/caller-owned-read-results/README.md)
+records logical copy counts and bytes, not heap or CPU measurements.
+
 ## Observability
 
 Node and Worker authorities can opt into bounded request records with the
