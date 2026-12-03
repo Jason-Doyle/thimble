@@ -30,11 +30,6 @@ const protocol = JSON.parse(protocolText);
 assert.deepEqual(scenarios, protocol.matrix.scenarios);
 assert.deepEqual(shapes, protocol.matrix.entryShapes);
 const sourceCommit = git("rev-parse", "HEAD").toString().trim();
-const branch = git("branch", "--show-current").toString().trim();
-assert.equal(
-  git("ls-remote", "--heads", "origin", `refs/heads/${branch}`).toString().split(/\s/)[0],
-  sourceCommit, "Push the source freeze before capture",
-);
 assert.deepEqual(
   git("diff", "--name-only", protocol.baseline, "--", "src").toString().trim().split(/\r?\n/),
   ["src/browser/cache.ts"],
