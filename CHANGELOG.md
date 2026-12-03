@@ -6,6 +6,13 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Fixed an empty raw memory-cache key blocking LRU eviction when eldest.
+  Entry/byte budgets now evict it normally; empty keys remain supported.
+  Direct raw caches and shared roots containing such a key are affected.
+  Factory-generated encoded keys are nonempty. Correct enforcement can add
+  eviction work and later cache misses. Public options, accounting, defaults
+  and persistent-cache policy are unchanged.
+
 - Coordinated custom-persistent namespace wrappers sharing the same immediate
   delegate object and encoded namespace within one loaded module. Registry
   updates no longer lose settled peer writes; complete same-key mutations and

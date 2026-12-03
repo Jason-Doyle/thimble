@@ -312,6 +312,12 @@ fitting entries and ordinary capacity eviction retain their existing
 behaviour. This does not impose a protocol object-size limit. See
 [memory admission](BROWSER-CACHE.md#memory-admission) for accounting and limits.
 
+An empty raw string key remains eligible for normal LRU eviction and cannot
+block entry- or byte-budget enforcement. Encoded factory memory keys are
+nonempty, including an encoded empty logical key. Direct raw-cache/shared-root
+use and possible extra reads after correct eviction are described in
+[empty-key memory eviction](BROWSER-CACHE.md#empty-key-memory-eviction).
+
 ### Memory namespace clearing
 
 Recognised concrete built-in memory namespaces keep no separate history of

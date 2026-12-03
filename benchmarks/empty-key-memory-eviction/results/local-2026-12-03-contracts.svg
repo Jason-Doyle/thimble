@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700" role="img">
+<title>Memory LRU contract passes</title><desc>All 24 paired trials per recipe; raw logical-cache contracts, not timings.</desc>
+<rect width="800" height="700" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Memory LRU contract passes (24 per recipe)</text>
+<text x="320" y="52" fill="#4267a4">Baseline</text><text x="420" y="52" fill="#24834b">Candidate</text>
+<text x="20" y="88">empty-oldest-pressure</text>
+<rect x="320" y="75" width="0" height="8" fill="#4267a4"/>
+<rect x="320" y="85" width="288" height="8" fill="#24834b"/>
+<text x="620" y="88">0 / 24</text>
+<text x="20" y="124">empty-oldest-burst</text>
+<rect x="320" y="111" width="0" height="8" fill="#4267a4"/>
+<rect x="320" y="121" width="288" height="8" fill="#24834b"/>
+<text x="620" y="124">0 / 24</text>
+<text x="20" y="160">empty-becomes-oldest</text>
+<rect x="320" y="147" width="0" height="8" fill="#4267a4"/>
+<rect x="320" y="157" width="288" height="8" fill="#24834b"/>
+<text x="620" y="160">0 / 24</text>
+<text x="20" y="196">empty-hit-then-pressure</text>
+<rect x="320" y="183" width="0" height="8" fill="#4267a4"/>
+<rect x="320" y="193" width="288" height="8" fill="#24834b"/>
+<text x="620" y="196">0 / 24</text>
+<text x="20" y="232">empty-replacement-then-pressure</text>
+<rect x="320" y="219" width="0" height="8" fill="#4267a4"/>
+<rect x="320" y="229" width="288" height="8" fill="#24834b"/>
+<text x="620" y="232">0 / 24</text>
+<text x="20" y="268">shared-namespaces-pressure</text>
+<rect x="320" y="255" width="0" height="8" fill="#4267a4"/>
+<rect x="320" y="265" width="288" height="8" fill="#24834b"/>
+<text x="620" y="268">0 / 24</text>
+<text x="20" y="304">namespace-clear-reuse</text>
+<rect x="320" y="291" width="0" height="8" fill="#4267a4"/>
+<rect x="320" y="301" width="288" height="8" fill="#24834b"/>
+<text x="620" y="304">0 / 24</text>
+<text x="20" y="340">oversized-replacement</text>
+<rect x="320" y="327" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="337" width="288" height="8" fill="#24834b"/>
+<text x="620" y="340">24 / 24</text>
+<text x="20" y="376">ordinary-oldest-pressure</text>
+<rect x="320" y="363" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="373" width="288" height="8" fill="#24834b"/>
+<text x="620" y="376">24 / 24</text>
+<text x="20" y="412">empty-without-pressure</text>
+<rect x="320" y="399" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="409" width="288" height="8" fill="#24834b"/>
+<text x="620" y="412">24 / 24</text>
+<text x="20" y="448">delete-empty-before-pressure</text>
+<rect x="320" y="435" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="445" width="288" height="8" fill="#24834b"/>
+<text x="620" y="448">24 / 24</text>
+<text x="20" y="484">clear-reuse</text>
+<rect x="320" y="471" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="481" width="288" height="8" fill="#24834b"/>
+<text x="620" y="484">24 / 24</text>
+<text x="20" y="520">oversized-new</text>
+<rect x="320" y="507" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="517" width="288" height="8" fill="#24834b"/>
+<text x="620" y="520">24 / 24</text>
+<text x="20" y="556">exact-byte-fit</text>
+<rect x="320" y="543" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="553" width="288" height="8" fill="#24834b"/>
+<text x="620" y="556">24 / 24</text>
+<text x="20" y="592">same-key-replacement</text>
+<rect x="320" y="579" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="589" width="288" height="8" fill="#24834b"/>
+<text x="620" y="592">24 / 24</text>
+<text x="20" y="628">namespaced-empty-logical-key</text>
+<rect x="320" y="615" width="288" height="8" fill="#4267a4"/>
+<rect x="320" y="625" width="288" height="8" fill="#24834b"/>
+<text x="620" y="628">24 / 24</text>
+<text x="20" y="682">Three deterministic replicates; no production-frequency or physical-heap inference.</text></g></svg>

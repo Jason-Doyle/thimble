@@ -192,6 +192,12 @@ exact-fit and ordinary LRU eviction still apply. The limit covers accounted
 entry data, not physical heap or auxiliary key bookkeeping. See
 [memory admission](BROWSER-CACHE.md#memory-admission).
 
+An empty raw memory key participates in normal LRU eviction and cannot stop
+budget enforcement. Factory keys have nonempty namespace prefixes; this
+boundary concerns direct raw-cache use or a shared root with a raw empty
+resident. Correct eviction can add misses and fallback reads. See
+[empty-key memory eviction](BROWSER-CACHE.md#empty-key-memory-eviction).
+
 Recognised concrete built-in memory namespace chains retain no per-key
 access/write history. Scoped clear snapshots the shared root's resident keys
 and removes all matching namespace entries, including values created by peer
