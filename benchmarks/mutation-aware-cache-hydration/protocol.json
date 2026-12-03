@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P11: mutation-aware persistent-cache hydration",
+  "baseline": "78de91f319ec27af0709db7b225cb6c6c4fa40aa",
+  "scope": "One TieredObjectCache instance; local correctness and structural storage/copy accounting; no cloud, dependencies, shared-host runtime upgrade, infrastructure, CI workflow, public option, TTL, wire or stored-format changes",
+  "hypothesis": "Tracking only active persistent reads can prevent their old results from replacing newer memory values or undoing local invalidation, without serialising storage or retaining per-key history",
+  "discovery": "Before production edits, a gated persistent read captured revision 1, a completed cache.set published revision 2 to memory and persistence, then the released read returned revision 1 and restored it in memory while persistence retained revision 2",
+  "rules": [
+    "An accepted same-key set or delete invalidates persistent reads that began before that mutation",
+    "Changed policy, clearMemory, clearAll and destroy invalidate all earlier persistent reads, including a policy round trip",
+    "An invalidated read returns a currently eligible memory entry if available, otherwise a cache miss; it never returns or promotes its old persistent result",
+    "Unrelated-key writes/deletes and a no-op policy assignment do not invalidate valid reads",
+    "Overlapping reads remain concurrent; older completion cleanup cannot remove a newer read generation",
+    "Track only active reads and release bookkeeping after success, miss, failure and invalidation; do not retain historical key versions",
+    "Preserve best-effort persistent failure handling, mutable copies, cache policies, existing interfaces and future cache reuse",
+    "Do not claim coordination with other cache instances, external delegate mutations, cross-tab linearizability, or ordering/draining of pending persistent writes"
+  ],
+  "matrix": {
+    "entryShapes": ["head", "branch", "index"],
+    "cachePolicies": ["content", "locations"],
+    "replicates": 3,
+    "scenarios": [
+      "set",
+      "refresh",
+      "miss-then-set",
+      "delete",
+      "clear-memory",
+      "clear-all",
+      "destroy",
+      "policy-round-trip",
+      "four-readers-set",
+      "replacement-read",
+      "split-readers-set",
+      "unchanged-hit",
+      "unchanged-miss",
+      "unrelated-set",
+      "unrelated-delete",
+      "same-policy",
+      "warm-hit",
+      "disabled-policy"
+    ],
+    "defectScenarios": [
+      "set", "refresh", "delete", "clear-memory", "clear-all",
+      "destroy", "policy-round-trip", "four-readers-set",
+      "replacement-read", "split-readers-set"
+    ],
+    "trialsPerArm": 324,
+    "transport": "No network; counting, snapshotting persistent adapter with explicit completion gates; native encrypted IndexedDB qualified separately",
+    "ordering": "Fresh cache per trial; alternate baseline/candidate order by case and replicate; release every gate and drain every operation before advancing",
+    "controls": "A stale miss may remain a miss or use the newer memory value, but cannot change that value; seven other positive-control scenarios must preserve exact results and work",
+    "measurement": "Record all persistent calls, memory operations, successful structuredClone calls and logical UTF-8 JSON input bytes; take primary counters before direct-memory verification",
+    "timers": "Diagnostic only; no latency, throughput, heap, allocation-size or provider-cost inference"
+  },
+  "hardGates": [
+    "Every candidate trial returns the declared values and preserves expected retained memory and persistent contents",
+    "The baseline reproduces unsafe hydration in all ten defect schedules; all eight safety controls pass both arms",
+    "Matched trials have identical persistent get/set/delete/clear/destroy calls; no added storage retries or serialisation",
+    "Ordinary unchanged, unrelated-key, same-policy, warm and disabled-policy controls add no memory operations or structuredClone calls/bytes",
+    "Invalidated reads add at most one memory lookup per pending result and never copy or promote the invalidated persistent value",
+    "Active-read bookkeeping is bounded by active distinct keys, drains after every trial/failure, handles overlapping readers and old/new generation cleanup, and retains no sequential key history",
+    "Set-then-eviction, uncacheable writes, persistent failures, failed cleanup, cache reuse, result ownership and existing client lifecycle/authorisation controls pass",
+    "Client integration preserves a newer accepted bundle while an older persisted HEAD read completes, for both layouts and both cache policies",
+    "Native Chromium, Firefox and WebKit qualify encrypted IndexedDB races for set, clearAll, destroy and policy round trip under content and locations policies, plus both-layout client integration",
+    "Existing related cache, client, connection and publication tests, types, package and documentation qualification pass without runtime or CI configuration changes",
+    "Publish protocol before production edits; commit and push source and collector before comparative capture; retain all attempts and rows without overwriting evidence"
+  ],
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "correctnessAndInvalidation": 35,
+      "boundedStorageAndLocalWork": 20,
+      "reproducibleEvidence": 20,
+      "compatibilityAndScope": 15,
+      "operationalSimplicity": 10
+    },
+    "benefitCriterion": "Eliminate reproduced read-fill rollback/resurrection while preserving unrelated-key and ordinary-path controls",
+    "claimBoundary": "Local pending-read invalidation and memory hydration, not global consistency, persistent-write ordering, durable logout, cancellation, production frequency or general performance improvement"
+  },
+  "limits": {
+    "network": false,
+    "maximumPersistentCalls": 10000,
+    "maximumRunMinutes": 5,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates",
+    "https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/get",
+    "https://github.com/Jason-Doyle/thimble/blob/78de91f319ec27af0709db7b225cb6c6c4fa40aa/src/browser/cache.ts"
+  ]
+}

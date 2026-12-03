@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="780" viewBox="0 0 700 780" role="img" aria-labelledby="title description">
+<title id="title">Incorrect cache-hydration trials by schedule</title>
+<desc id="description">Eighteen trials per arm and schedule. Upper red bars are baseline; lower green bars are candidate. Exact counts appear beside bars.</desc>
+<rect width="700" height="780" fill="white"/><g font-family="sans-serif" font-size="12" fill="#18202a">
+<text x="16" y="27" font-size="18">Incorrect cache-hydration trials</text>
+<text x="16" y="51">Baseline (upper, red); candidate (lower, green). Lower is better.</text>
+<text x="16" y="97">set</text><rect x="215" y="84" width="360" height="12" fill="#b34735"/><text x="582" y="94">18</text><rect x="215" y="99" width="0" height="12" fill="#287c67"/><text x="222" y="109">0</text>
+<text x="16" y="133">refresh</text><rect x="215" y="120" width="360" height="12" fill="#b34735"/><text x="582" y="130">18</text><rect x="215" y="135" width="0" height="12" fill="#287c67"/><text x="222" y="145">0</text>
+<text x="16" y="169">miss-then-set</text><rect x="215" y="156" width="0" height="12" fill="#b34735"/><text x="222" y="166">0</text><rect x="215" y="171" width="0" height="12" fill="#287c67"/><text x="222" y="181">0</text>
+<text x="16" y="205">delete</text><rect x="215" y="192" width="360" height="12" fill="#b34735"/><text x="582" y="202">18</text><rect x="215" y="207" width="0" height="12" fill="#287c67"/><text x="222" y="217">0</text>
+<text x="16" y="241">clear-memory</text><rect x="215" y="228" width="360" height="12" fill="#b34735"/><text x="582" y="238">18</text><rect x="215" y="243" width="0" height="12" fill="#287c67"/><text x="222" y="253">0</text>
+<text x="16" y="277">clear-all</text><rect x="215" y="264" width="360" height="12" fill="#b34735"/><text x="582" y="274">18</text><rect x="215" y="279" width="0" height="12" fill="#287c67"/><text x="222" y="289">0</text>
+<text x="16" y="313">destroy</text><rect x="215" y="300" width="360" height="12" fill="#b34735"/><text x="582" y="310">18</text><rect x="215" y="315" width="0" height="12" fill="#287c67"/><text x="222" y="325">0</text>
+<text x="16" y="349">policy-round-trip</text><rect x="215" y="336" width="360" height="12" fill="#b34735"/><text x="582" y="346">18</text><rect x="215" y="351" width="0" height="12" fill="#287c67"/><text x="222" y="361">0</text>
+<text x="16" y="385">four-readers-set</text><rect x="215" y="372" width="360" height="12" fill="#b34735"/><text x="582" y="382">18</text><rect x="215" y="387" width="0" height="12" fill="#287c67"/><text x="222" y="397">0</text>
+<text x="16" y="421">replacement-read</text><rect x="215" y="408" width="360" height="12" fill="#b34735"/><text x="582" y="418">18</text><rect x="215" y="423" width="0" height="12" fill="#287c67"/><text x="222" y="433">0</text>
+<text x="16" y="457">split-readers-set</text><rect x="215" y="444" width="360" height="12" fill="#b34735"/><text x="582" y="454">18</text><rect x="215" y="459" width="0" height="12" fill="#287c67"/><text x="222" y="469">0</text>
+<text x="16" y="493">unchanged-hit</text><rect x="215" y="480" width="0" height="12" fill="#b34735"/><text x="222" y="490">0</text><rect x="215" y="495" width="0" height="12" fill="#287c67"/><text x="222" y="505">0</text>
+<text x="16" y="529">unchanged-miss</text><rect x="215" y="516" width="0" height="12" fill="#b34735"/><text x="222" y="526">0</text><rect x="215" y="531" width="0" height="12" fill="#287c67"/><text x="222" y="541">0</text>
+<text x="16" y="565">unrelated-set</text><rect x="215" y="552" width="0" height="12" fill="#b34735"/><text x="222" y="562">0</text><rect x="215" y="567" width="0" height="12" fill="#287c67"/><text x="222" y="577">0</text>
+<text x="16" y="601">unrelated-delete</text><rect x="215" y="588" width="0" height="12" fill="#b34735"/><text x="222" y="598">0</text><rect x="215" y="603" width="0" height="12" fill="#287c67"/><text x="222" y="613">0</text>
+<text x="16" y="637">same-policy</text><rect x="215" y="624" width="0" height="12" fill="#b34735"/><text x="222" y="634">0</text><rect x="215" y="639" width="0" height="12" fill="#287c67"/><text x="222" y="649">0</text>
+<text x="16" y="673">warm-hit</text><rect x="215" y="660" width="0" height="12" fill="#b34735"/><text x="222" y="670">0</text><rect x="215" y="675" width="0" height="12" fill="#287c67"/><text x="222" y="685">0</text>
+<text x="16" y="709">disabled-policy</text><rect x="215" y="696" width="0" height="12" fill="#b34735"/><text x="222" y="706">0</text><rect x="215" y="711" width="0" height="12" fill="#287c67"/><text x="222" y="721">0</text>
+<text x="16" y="759">Source: paired raw trial rows. Structural local qualification, not a latency result.</text>
+</g></svg>

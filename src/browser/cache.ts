@@ -727,6 +727,7 @@ export class TieredObjectCache {
   private writes = 0;
   private persistentErrors = 0;
   private persistentAvailable = true;
+  private readonly pendingReads = new Map<string, { readers: number }>();
 
   constructor(
     private readonly memory: MemoryObjectCache,
@@ -742,6 +743,7 @@ export class TieredObjectCache {
       return;
     }
     this.policy = policy;
+    this.pendingReads.clear();
     this.memory.clear();
   }
 
@@ -757,28 +759,48 @@ export class TieredObjectCache {
       return memoryEntry;
     }
 
-    let persisted: CachedJsonObject | null = null;
-    if (this.persistentAvailable && this.persistent) {
+    if (!this.persistentAvailable || !this.persistent) {
+      this.misses += 1;
+      return null;
+    }
+
+    const pending = this.pendingReads.get(key) ?? { readers: 0 };
+    pending.readers += 1;
+    this.pendingReads.set(key, pending);
+    try {
+      let persisted: CachedJsonObject | null = null;
       try {
         persisted = await this.persistent.get(key);
       } catch {
         this.disablePersistent();
       }
-    }
-    if (persisted && this.isCacheable(persisted)) {
-      this.indexedDbHits += 1;
-      this.memory.set(persisted);
-      return persisted;
-    }
+      if (this.pendingReads.get(key) !== pending) {
+        const current = this.memory.get(key);
+        if (current && this.isCacheable(current)) {
+          this.memoryHits += 1;
+          return current;
+        }
+      } else if (persisted && this.isCacheable(persisted)) {
+        this.indexedDbHits += 1;
+        this.memory.set(persisted);
+        return persisted;
+      }
 
-    this.misses += 1;
-    return null;
+      this.misses += 1;
+      return null;
+    } finally {
+      pending.readers -= 1;
+      if (pending.readers === 0 && this.pendingReads.get(key) === pending) {
+        this.pendingReads.delete(key);
+      }
+    }
   }
 
   async set(entry: CachedJsonObject): Promise<void> {
     if (!this.isCacheable(entry)) {
       return;
     }
+    this.pendingReads.delete(entry.key);
     this.writes += 1;
     this.memory.set(entry);
     if (this.persistentAvailable && this.persistent) {
@@ -791,6 +813,7 @@ export class TieredObjectCache {
   }
 
   async delete(key: string): Promise<void> {
+    this.pendingReads.delete(key);
     this.memory.delete(key);
     if (this.persistentAvailable && this.persistent) {
       try {
@@ -802,10 +825,12 @@ export class TieredObjectCache {
   }
 
   clearMemory(): void {
+    this.pendingReads.clear();
     this.memory.clear();
   }
 
   async clearAll(): Promise<void> {
+    this.pendingReads.clear();
     this.memory.clear();
     if (this.persistentAvailable && this.persistent) {
       try {
@@ -817,6 +842,7 @@ export class TieredObjectCache {
   }
 
   async destroy(): Promise<void> {
+    this.pendingReads.clear();
     this.memory.clear();
     try {
       if (this.persistent) {

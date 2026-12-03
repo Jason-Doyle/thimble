@@ -226,6 +226,22 @@ require cache invalidation; a TTL alone does not remove a higher cached revision
 The [local correctness qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/monotonic-head-publication/README.md)
 records controlled response/write schedules, lifecycle controls and limitations.
 
+### Persistent-cache hydration
+
+Within one tiered cache instance, an accepted same-key set/delete fences
+earlier pending persistent reads. Changed policy, memory/all-cache clearing
+and destruction fence all earlier reads. An invalidated read uses a current
+eligible memory value or misses; it cannot return or install the old
+persistent snapshot. Unrelated-key operations and no-op policy assignments
+do not invalidate it.
+
+This rule starts when the cache operation begins. It does not order pending
+adapter writes, cover reads begun during those writes, or establish
+cross-instance consistency or linearizable clearing. It leaves network HEAD
+publication and offline fallback rules unchanged. The
+[hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
+records local schedules and storage/copy counts, not a latency benefit.
+
 ## Browser read result ownership
 
 `ThimbleClient.get`, `scan` and `queryDocuments` return independently mutable

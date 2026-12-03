@@ -98,6 +98,30 @@ Applications control any persistence request and handle its denial. Browser
 storage estimates are approximate, and even an available cache does not
 guarantee that a complete document path is retained for offline use.
 
+## Concurrent reads and local invalidation
+
+Within one `TieredObjectCache`, accepted same-key writes and deletes invalidate
+persistent reads already pending when the operation begins. A changed policy,
+`clearMemory`, `clearAll` or `destroy` invalidates all such reads. Even a policy
+round trip cannot restore an old read's eligibility.
+
+An invalidated read returns the current eligible memory entry, or a cache miss
+if none remains. It never returns or installs its earlier persistent snapshot.
+Unrelated-key operations, rejected writes and assigning the same policy do not
+invalidate a valid read. Guards track active reads only; they do not
+deduplicate, cancel or serialise persistent requests.
+
+This adds local bookkeeping and at most one memory lookup for an invalidated
+read, without extra persistent calls. A resulting miss can require the normal
+authorised remote read. It does not coordinate other cache instances or direct
+adapter mutations, order pending persistent writes, or make clearing
+linearizable. Reads begun during an unfinished adapter write are outside this
+guarantee. It is not a durable-logout mechanism.
+
+The [hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
+records deterministic schedules, exact work counts, raw evidence and encrypted
+native-browser coverage. It does not measure CPU time, heap or latency.
+
 ## Diagnostics
 
 Read `db.metrics().cache` or `connection.cache.metrics()`:
@@ -112,6 +136,8 @@ Read `db.metrics().cache` or `connection.cache.metrics()`:
 | `persistentErrors` | Persistent-operation failures observed by the tiered cache. |
 
 Built-in adapter counters are per instance, not aggregated across tabs.
+Discarded persistent results do not count as IndexedDB hits. A replacement
+memory value counts as a memory hit; otherwise the invalidated read is a miss.
 `resetMetrics()` resets the new counters but does not re-enable persistence
 after a failure. A new connection creates a new cache instance.
 
