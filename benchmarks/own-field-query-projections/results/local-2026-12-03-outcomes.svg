@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" role="img">
+<title>All outcomes by family</title><desc>Every 648-row family/arm split into correct, incorrect and thrown outcomes.</desc>
+<rect width="1000" height="330" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">All outcomes (648 trials per family and arm)</text>
+<text x="220" y="55" fill="#24834b">Correct</text><text x="330" y="55" fill="#bd4141">Incorrect</text><text x="450" y="55" fill="#b87719">Threw</text>
+<text x="20" y="100">query/baseline</text>
+<rect data-family="query" data-arm="baseline" data-bucket="correct" data-count="558" x="220.00" y="85" width="482.22" height="22" fill="#24834b"/>
+<rect data-family="query" data-arm="baseline" data-bucket="incorrect" data-count="54" x="702.22" y="85" width="46.67" height="22" fill="#bd4141"/>
+<rect data-family="query" data-arm="baseline" data-bucket="threw" data-count="36" x="748.89" y="85" width="31.11" height="22" fill="#b87719"/>
+<text x="800" y="100">558 correct</text>
+<text x="20" y="148">query/candidate</text>
+<rect data-family="query" data-arm="candidate" data-bucket="correct" data-count="648" x="220.00" y="133" width="560.00" height="22" fill="#24834b"/>
+<rect data-family="query" data-arm="candidate" data-bucket="incorrect" data-count="0" x="780.00" y="133" width="0.00" height="22" fill="#bd4141"/>
+<rect data-family="query" data-arm="candidate" data-bucket="threw" data-count="0" x="780.00" y="133" width="0.00" height="22" fill="#b87719"/>
+<text x="800" y="148">648 correct</text>
+<text x="20" y="196">projection/baseline</text>
+<rect data-family="projection" data-arm="baseline" data-bucket="correct" data-count="360" x="220.00" y="181" width="311.11" height="22" fill="#24834b"/>
+<rect data-family="projection" data-arm="baseline" data-bucket="incorrect" data-count="0" x="531.11" y="181" width="0.00" height="22" fill="#bd4141"/>
+<rect data-family="projection" data-arm="baseline" data-bucket="threw" data-count="288" x="531.11" y="181" width="248.89" height="22" fill="#b87719"/>
+<text x="800" y="196">360 correct</text>
+<text x="20" y="244">projection/candidate</text>
+<rect data-family="projection" data-arm="candidate" data-bucket="correct" data-count="648" x="220.00" y="229" width="560.00" height="22" fill="#24834b"/>
+<rect data-family="projection" data-arm="candidate" data-bucket="incorrect" data-count="0" x="780.00" y="229" width="0.00" height="22" fill="#bd4141"/>
+<rect data-family="projection" data-arm="candidate" data-bucket="threw" data-count="0" x="780.00" y="229" width="0.00" height="22" fill="#b87719"/>
+<text x="800" y="244">648 correct</text>
+<text x="20" y="310">Full fixed matrix, including unchanged ordinary-field and all-present controls.</text></g></svg>

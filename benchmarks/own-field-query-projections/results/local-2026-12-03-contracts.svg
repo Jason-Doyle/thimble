@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570" role="img">
+<title>Own-field contracts by recipe</title><desc>All 108 trials per recipe and arm; logical results, not timings.</desc>
+<rect width="1000" height="570" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Own-field contracts (108 trials per recipe and arm)</text>
+<text x="350" y="53" fill="#4267a4">Baseline</text><text x="460" y="53" fill="#24834b">Candidate</text>
+<text x="20" y="86">eq-object</text>
+<rect data-arm="baseline" data-recipe="eq-object" data-pass="96" x="300" y="73" width="373.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="eq-object" data-pass="108" x="300" y="83" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="86">96 / 108</text>
+<text x="20" y="122">ne-object</text>
+<rect data-arm="baseline" data-recipe="ne-object" data-pass="96" x="300" y="109" width="373.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="ne-object" data-pass="108" x="300" y="119" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="122">96 / 108</text>
+<text x="20" y="158">in-object</text>
+<rect data-arm="baseline" data-recipe="in-object" data-pass="96" x="300" y="145" width="373.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="in-object" data-pass="108" x="300" y="155" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="158">96 / 108</text>
+<text x="20" y="194">and-not</text>
+<rect data-arm="baseline" data-recipe="and-not" data-pass="96" x="300" y="181" width="373.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="and-not" data-pass="108" x="300" y="191" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="194">96 / 108</text>
+<text x="20" y="230">order-asc</text>
+<rect data-arm="baseline" data-recipe="order-asc" data-pass="90" x="300" y="217" width="350.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="order-asc" data-pass="108" x="300" y="227" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="230">90 / 108</text>
+<text x="20" y="266">order-desc</text>
+<rect data-arm="baseline" data-recipe="order-desc" data-pass="84" x="300" y="253" width="326.67" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="order-desc" data-pass="108" x="300" y="263" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="266">84 / 108</text>
+<text x="20" y="302">collection-projection</text>
+<rect data-arm="baseline" data-recipe="collection-projection" data-pass="60" x="300" y="289" width="233.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="collection-projection" data-pass="108" x="300" y="299" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="302">60 / 108</text>
+<text x="20" y="338">browser-point-projection</text>
+<rect data-arm="baseline" data-recipe="browser-point-projection" data-pass="60" x="300" y="325" width="233.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="browser-point-projection" data-pass="108" x="300" y="335" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="338">60 / 108</text>
+<text x="20" y="374">browser-scan-projection</text>
+<rect data-arm="baseline" data-recipe="browser-scan-projection" data-pass="60" x="300" y="361" width="233.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="browser-scan-projection" data-pass="108" x="300" y="371" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="374">60 / 108</text>
+<text x="20" y="410">covering-build-roundtrip</text>
+<rect data-arm="baseline" data-recipe="covering-build-roundtrip" data-pass="60" x="300" y="397" width="233.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="covering-build-roundtrip" data-pass="108" x="300" y="407" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="410">60 / 108</text>
+<text x="20" y="446">covering-update</text>
+<rect data-arm="baseline" data-recipe="covering-update" data-pass="60" x="300" y="433" width="233.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="covering-update" data-pass="108" x="300" y="443" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="446">60 / 108</text>
+<text x="20" y="482">covered-browser-projection</text>
+<rect data-arm="baseline" data-recipe="covered-browser-projection" data-pass="60" x="300" y="469" width="233.33" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="covered-browser-projection" data-pass="108" x="300" y="479" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="482">60 / 108</text>
+<text x="20" y="548">Three deterministic replicates; no production-frequency or performance inference.</text></g></svg>

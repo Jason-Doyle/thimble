@@ -129,6 +129,21 @@ Supported expressions:
 ID equality uses a direct document read. On a cold cache miss, an authority
 with read bundles enabled can satisfy it with one bounded browser request.
 
+## Document fields
+
+Query comparisons, ordering and projections use a document's own fields.
+Missing fields are distinct from `null`; missing ordering values sort last
+ascending and first descending, with the existing ID tie-breaker. An absent
+field is not supplied from `Object.prototype`. Genuine own shadowing values,
+such as an optional `toString` JSON field, remain data.
+
+Selected missing fields are omitted as own properties. Projection schemas
+must accept that omission when a field is optional. Returned records still
+have ordinary JavaScript prototypes; use `Object.hasOwn` rather than `in`
+to check whether a result contains a data field. Index/projection names still
+reject `__proto__`, `prototype` and `constructor`; this does not change the
+separate query-field validation.
+
 ## Local predicates
 
 An arbitrary JavaScript predicate can only run after documents are loaded:

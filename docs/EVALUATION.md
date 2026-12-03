@@ -59,6 +59,14 @@ APIs, including a delayed cache write. It records actual transport work,
 successful deep-copy calls and their logical JSON input bytes. These are
 structural measurements, not CPU, heap-allocation or latency measurements.
 
+The [own-field query/projection qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/own-field-query-projections/README.md)
+examines missing prototype-name fields causing false matches or clone/sort
+exceptions. It publishes the exact historical/candidate source graphs,
+complete paired outcomes and copy/read ledgers, unchanged ordinary controls,
+and native-browser observations. Corrected operations can complete work that
+previously threw; extra ownership checks have unmeasured CPU cost. No new
+format, planner, security guarantee or performance benefit is established.
+
 The [persistent-cache hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
 examines old read fills overlapping local mutations, invalidation and policy
 changes. It records storage calls, memory work and logical clone-input bytes,
