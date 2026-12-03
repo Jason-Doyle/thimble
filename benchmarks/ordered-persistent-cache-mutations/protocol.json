@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P14: ordered persistent cache mutations",
+  "baseline": "44e0442d3fd1e19da97175b6e8929c377410b29b",
+  "scope": "Persistent mutations admitted by one TieredObjectCache; no cross-instance or direct-adapter ordering, read linearizability, public option, dependency, format, policy, limit, infrastructure, CI workflow or host runtime change",
+  "hypothesis": "Serialise admitted same-key persistent mutations and use whole-cache cleanup barriers, while keeping unrelated keys concurrent and immediate memory updates unchanged",
+  "discovery": "Under both policies an older held set completed after a newer set or delete and restored v1 instead of v2 or a miss. Actual WebCrypto with fake IndexedDB also reproduced v1 overwriting v2 because encryption precedes transaction creation.",
+  "rules": [
+    "Admitted set/delete operations for one key start after earlier same-key mutations and the preceding admitted cleanup barrier settle",
+    "An admitted clearAll/destroy waits for earlier admitted mutations, and later admitted mutations wait for that cleanup to settle",
+    "Unrelated keys remain independently runnable before a cleanup barrier",
+    "Memory updates and pending-read invalidation remain immediate at invocation; clearMemory and changed policy do not become persistent barriers",
+    "Already admitted mutations still attempt their adapter calls if an earlier operation disables persistence; future admissions preserve existing memory-only fallback",
+    "Set/delete/clear failures retain fallback and metrics; destroy failures still reject; failed predecessors must not poison later admitted work",
+    "Keep no historical per-key queue entries after settlement; key-queue entries track outstanding admitted keys and barriers can retain dependency snapshots until their slowest predecessor settles",
+    "Do not add retries, persistence calls, copies, cancellation, timeouts, public configuration, tombstones, IndexedDB schema changes or cross-instance coordination",
+    "Caller-owned cache entries must remain stable until set settles, as with the existing asynchronous adapter path; no new input snapshot guarantee",
+    "Reads begun during unfinished persistent mutations, direct adapter use, other cache instances, inaccurate adapter completion promises and durable logout remain outside the guarantee"
+  ],
+  "matrix": {
+    "policies": ["content", "locations"],
+    "shapes": ["head", "branch"],
+    "releaseOrders": ["oldest-ready-first", "newest-ready-first"],
+    "replicates": 3,
+    "unrelatedKeys": 4,
+    "scenarios": [
+      "late-set-newer-set",
+      "late-set-delete",
+      "late-set-clear",
+      "late-set-destroy",
+      "late-delete-set",
+      "late-clear-set",
+      "late-destroy-set",
+      "cascading-sets",
+      "multi-key-clear",
+      "barrier-chain",
+      "unrelated-overlap",
+      "sequential-lifecycle",
+      "disabled-policy",
+      "write-failure",
+      "destroy-failure",
+      "memory-only"
+    ],
+    "conflictingScenarios": [
+      "late-set-newer-set", "late-set-delete", "late-set-clear",
+      "late-set-destroy", "late-delete-set", "late-clear-set",
+      "late-destroy-set", "cascading-sets", "multi-key-clear", "barrier-chain"
+    ],
+    "safetyControls": [
+      "unrelated-overlap", "sequential-lifecycle", "disabled-policy",
+      "write-failure", "destroy-failure", "memory-only"
+    ],
+    "trialsPerArm": 384,
+    "memory": { "maxEntries": 64, "maxBytes": 1048576 },
+    "transport": "No network or actual persistence in the comparative matrix; deterministic gated adapter snapshots and operation completion events; encrypted IndexedDB integration qualified separately",
+    "ordering": "Fresh cache per trial; alternate baseline/candidate order by scenario, policy, shape, release order and replicate; release the selected ready adapter operation and await its completion before the next release",
+    "measurement": "Record every admission, adapter start/completion/failure and settlement; expected invocation-order state; actual persistent and immediate-memory values/digests; cold post-settlement read; memory calls/copies; adapter counts; overlap; queue observations and final cleanup; source inventories and every pair gate",
+    "baselineExpectation": "All controls and oldest-ready-first schedules preserve declared outcomes; newest-ready-first exposes ten conflicting recipes, 120 trials per arm; baseline expected 264/384 and candidate 384/384",
+    "timers": "Diagnostic deadlines only; no latency, throughput, heap, GC timing, production-frequency or provider-cost inference"
+  },
+  "hardGates": [
+    "Every candidate trial matches invocation-ordered persistent state, immediate memory, declared cold read, errors, fallback and reuse contract",
+    "Baseline reproduces all 120 declared newest-ready-first conflicts; all benign/control trials remain correct",
+    "Every admitted mutation makes exactly one matching adapter attempt; action memory operation digests, clone work and metrics match across arms",
+    "Unrelated-overlap reaches five concurrently started held adapter operations in both arms; same-key work and cleanup barriers are correctly ordered in the candidate",
+    "Failure controls preserve admitted later work, fallback, destroy rejection and unpoisoned queue cleanup",
+    "Candidate queue entries and barrier clear at quiescence, do not exceed outstanding admitted work during trials, and retain no history after 1000 sequential distinct-key operations",
+    "Focused tests cover post-commit promise delay, empty/special/Unicode keys, cleanup chains, reuse and existing read invalidation",
+    "Chromium, Firefox and WebKit each pass twelve gated real encrypted-IndexedDB cases plus four late-WebCrypto cases under both policies, using selected bounded/unbounded adapters",
+    "Existing namespace, admission, hydration, ownership, client, connection and publication controls, types, package and canonical documentation pass; full normal CI remains required",
+    "Publish this protocol before production edits; commit and push source/collector before detached comparative capture; retain all captures without overwrite"
+  ],
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "mutationCorrectness": 40,
+      "concurrencyAndFailureCompatibility": 25,
+      "reproducibleEvidence": 20,
+      "scopeAndSimplicity": 15
+    },
+    "benefitCriterion": "Prevent older admitted persistent mutations from overwriting or removing newer state after all operations settle, without globally serialising unrelated keys",
+    "claimBoundary": "Per-tiered-instance admitted mutation ordering only; same-key and cleanup head-of-line blocking, pending work retention and promise scheduling are real costs; no read linearizability, cross-tab coordination, durability or measured speed benefit"
+  },
+  "limits": {
+    "network": false,
+    "maximumAdapterCalls": 50000,
+    "maximumRunMinutes": 5,
+    "operationDeadlineMilliseconds": 5000,
+    "overwriteEvidence": false
+  },
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction",
+    "https://github.com/Jason-Doyle/thimble/blob/44e0442d3fd1e19da97175b6e8929c377410b29b/src/browser/cache.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/44e0442d3fd1e19da97175b6e8929c377410b29b/docs/BROWSER-CACHE.md"
+  ]
+}
