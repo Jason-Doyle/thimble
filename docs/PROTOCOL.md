@@ -252,6 +252,21 @@ fitting entries and ordinary capacity eviction retain their existing
 behaviour. This does not impose a protocol object-size limit. See
 [memory admission](BROWSER-CACHE.md#memory-admission) for accounting and limits.
 
+### Memory namespace clearing
+
+Recognised concrete built-in memory namespaces keep no separate history of
+accessed keys. Clear captures root resident key names and deletes those
+matching the complete encoded namespace prefix, including objects written by
+same-namespace peer or previous wrappers. Other scopes and unrelated raw keys
+are preserved. The namespace encoding is unchanged.
+
+New key names introduced after capture are outside that clear; replacements
+at captured keys can still be removed. Other instances' pending fills are not
+fenced. Unknown custom subclasses and other module instances retain delegated
+tracked-key cleanup, which can remain unbounded. See
+[memory namespace clearing](BROWSER-CACHE.md#memory-namespace-bookkeeping-and-clearing)
+for scan costs, compatibility boundaries and qualification.
+
 ## Browser read result ownership
 
 `ThimbleClient.get`, `scan` and `queryDocuments` return independently mutable
