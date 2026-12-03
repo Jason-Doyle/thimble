@@ -20,7 +20,7 @@ can return the newer memory value while this stale cleanup removes its
 persistent copy. Mutation ordering within a tiered instance does not cover
 cleanup performed inside a persistent read.
 
-Only [`src/browser/cache.ts`](https://github.com/Jason-Doyle/thimble/blob/10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38/src/browser/cache.ts)
+Only [`src/browser/cache.ts`](https://github.com/Jason-Doyle/thimble/blob/7f9d98193a61483a2f4372e0250f6633c8869ac7/src/browser/cache.ts)
 changes in production: 57 insertions and one deletion.
 
 For an eligible failed snapshot, one `objects` readwrite transaction looks
@@ -28,7 +28,9 @@ up the same scoped key and compares all known metadata: `key`, `etag`,
 `cachedAt`, `checkedAt`, `immutable`, `namespace` and `cacheKey`. It also
 compares IV and ciphertext bytes, including binary views. The lookup success
 handler issues any matching delete synchronously, without an intervening
-await. The read waits for transaction completion.
+await. The read waits for transaction completion. Cleanup resolves the
+adapter's current database connection, preserving close/reopen behaviour
+when the original read connection closed during decryption.
 
 [MDN's transaction guidance](https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction)
 describes transaction activity and scheduling. A lookup and later independent
@@ -89,9 +91,23 @@ retention. Production code, prospective rules and dimensions did not change.
 
 The corrected source and collector were pushed at
 `10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38` before a second detached
-capture under a new filename. All 79 inventoried inputs matched committed
-blobs and remained unchanged. Both captures, CSV files and graphs are retained
-without overwrite. Only the corrected capture qualifies.
+capture under a new filename. Its corrected ledger passes independent replay,
+but that source was subsequently superseded by a compatibility correction.
+
+An additional focused case found that reusing the original read connection
+could fail if the adapter closed and reopened while decryption was pending.
+Before correction, it recorded one persistent error and disabled persistence.
+The helper now resolves the current connection before its conditional
+transaction, as public deletion already does. The focused case and 12 added
+native close/reopen controls pass. Protocol and matrix dimensions did not
+change.
+
+Final source was pushed at
+`7f9d98193a61483a2f4372e0250f6633c8869ac7` before a third detached
+capture. All 79 inventoried inputs matched committed blobs and remained
+unchanged in each capture. All three raw captures, CSV files and graphs remain
+retained without overwrite. The final current-connection capture qualifies
+the production revision assessed here.
 
 Raw rows retain encrypted binary identity, known metadata, all before/after
 states, expected states, pending and cold returns, memory traces and digests,
@@ -140,7 +156,7 @@ Each recipe has 24 trials per arm.
 | cache-miss | 24/24 | 24/24 | 24/24 | 24/24 |
 | Total | 192/384 | 384/384 | 264/384 | 384/384 |
 
-![Qualified snapshot, cleanup and cold outcomes](results/local-2026-12-03-corrected-outcomes.svg)
+![Qualified snapshot, cleanup and cold outcomes](results/local-2026-12-03-connection-outcomes.svg)
 
 Passing the 48 legacy-exception trials demonstrates delegated compatibility,
 not race protection. Their newer rows are still deleted, and their declared
@@ -210,33 +226,41 @@ in both arms.
 | Initial exact historical-cache suite before production edits | 19 passed, 21 expected failures, 40 total |
 | Expanded exact historical-cache suite | 19 passed, 22 expected failures, 41 total |
 | New absolute miss-ledger assertion before its harness fix | Both selected cases failed; 39 unrelated cases skipped |
-| Final exact historical-cache suite | 19 passed, 22 expected failures, 41 total |
-| Final candidate focused suite and existing controls | 41 plus 312 passed; 353 total |
-| Native qualification, both attempts | 54 passed each time; 18 per engine; no failures, skips or flaky cases |
+| Close/reopen assertion before its production fix | Selected case failed; 41 unrelated cases skipped |
+| Final exact historical-cache suite | 19 passed, 23 expected failures, 42 total |
+| Final candidate focused suite and existing controls | 42 plus 312 passed; 354 total |
+| Native qualification, earlier two attempts | 54 passed each time; 18 per engine; no failures, skips or flaky cases |
+| Native declaration attempt | No tests executed; two duplicate policy titles corrected |
+| Final native qualification | 66 passed; 22 per engine; no failures, skips or flaky cases |
 | Root, Studio, Worker, collector and native-spec types | Passed |
 | Package build, isolated consumer and export verification | Passed |
 
-The extra focused case checks an incomparable changed current payload, as
-required by the published protocol. The ordinary-read assertions strengthen
-the existing controls without changing their count. All nine runner reports
-remain retained locally with exact digests in the
-[qualification observations](results/qualification-2026-12-03.json). Both
-comparative captures remain public. The first native type-check command
+The additional focused cases check an incomparable changed current payload,
+as required by the published protocol, and connection reopening during
+decryption. The ordinary-read assertions strengthen existing controls without
+changing their count. All 14 runner reports remain retained locally with exact
+digests in the [qualification observations](results/qualification-2026-12-03.json).
+All three comparative captures remain public. The intermediate native
+declaration error came from new titles omitting policy; policy-qualified
+titles and policy arguments were corrected before the final native run.
+The first native type-check command
 omitted `DOM.Iterable`; correcting that command, without a source change,
 resolved its library-definition error. All type attempts remain retained.
 
-Each native attempt covers eight selected recipes under both policies in
-Chromium, Firefox and WebKit: 48 encrypted race/control cases. Six additional
+The original native qualification covers eight selected recipes under both
+policies in Chromium, Firefox and WebKit: 48 encrypted race/control cases. Six additional
 cases queue a peer replacement directly from the cleanup lookup success
 event. They require lookup and delete in the same readwrite transaction and
-verify that the queued replacement survives. Native coverage is 27 bounded
-and 27 unbounded cases per attempt, using HEAD entries.
+verify that the queued replacement survives. The two earlier passing runs
+each cover 27 bounded and 27 unbounded cases. The final run adds 12 connection
+close/reopen controls across both policies, both budgets and all three
+engines: 66 total, with 33 bounded and 33 unbounded. All use HEAD entries.
 
 Focused cases additionally cover sliced IV/ciphertext views, same metadata,
 changed IV/ciphertext, a special Unicode key, an incomparable current payload,
-subclass/instance/prototype delete hooks, malformed originals and cleanup
-transaction abort. Abort retains the existing memory-only fallback and one
-persistent error. The 312 existing controls include mutation ordering,
+subclass/instance/prototype delete hooks, malformed originals, connection
+close/reopen and cleanup transaction abort. Abort retains the existing
+memory-only fallback and one persistent error. The 312 existing controls include mutation ordering,
 invalidation, budgets, namespace isolation, ownership, client, connection and
 publication behaviour.
 
@@ -285,7 +309,7 @@ not a measured probability of correctness.
 | Criterion | Score | Basis |
 | --- | ---: | --- |
 | Cleanup correctness | 38/40 | All 192 protected retention failures fixed; 120 usable cold outcomes recovered; unchanged corrupt cleanup and native queued-writer atomicity qualified. Protection is limited to eligible schema-shaped snapshots. |
-| Compatibility and failure isolation | 24/25 | Immediate memory, pending returns, ordinary-read work, hooks, counters and abort fallback preserved. Legacy races remain explicitly unprotected. |
+| Compatibility and failure isolation | 24/25 | Immediate memory, pending returns, ordinary-read work, hooks, connection reopening, counters and abort fallback preserved. Legacy races remain explicitly unprotected. |
 | Reproducible evidence | 18/20 | Prospective protocol, exact historical module, pushed detached captures, independent state/event replay and three engines. Initial ledger omission is retained and corrected; shared-host synthetic observations have limited external validity. |
 | Scope and simplicity | 12/15 | One production file; no public option, schema or queue. Original-method identity checks, binary comparison and additional failure-path result/lock costs remain. |
 | Total | 92/100 | Above 85/100; all hard gates, including normal exact-head CI, remain required. |
@@ -293,30 +317,35 @@ not a measured probability of correctness.
 ## Evidence and reproduction
 
 - [Prospective protocol](protocol.json)
-- [Qualified corrected raw matrix](results/local-2026-12-03-corrected.json)
-- [Qualified per-trial CSV](results/local-2026-12-03-corrected-trials.csv)
-- [Qualified outcome graph](results/local-2026-12-03-corrected-outcomes.svg)
+- [Qualified current-connection raw matrix](results/local-2026-12-03-connection.json)
+- [Qualified per-trial CSV](results/local-2026-12-03-connection-trials.csv)
+- [Qualified outcome graph](results/local-2026-12-03-connection-outcomes.svg)
+- [Superseded ledger-corrected raw matrix](results/local-2026-12-03-corrected.json)
+- [Superseded per-trial CSV](results/local-2026-12-03-corrected-trials.csv)
+- [Superseded outcome graph](results/local-2026-12-03-corrected-outcomes.svg)
 - [Initial non-qualifying raw matrix](results/local-2026-12-03.json)
 - [Initial per-trial CSV](results/local-2026-12-03-trials.csv)
 - [Initial outcome graph](results/local-2026-12-03-outcomes.svg)
 - [Derived local qualification observations](results/qualification-2026-12-03.json)
 
-The qualified raw matrix is 11,557,659 bytes. SHA-256:
+The qualified raw matrix is 11,557,672 bytes. SHA-256:
+`97e22add748dfbbb0f3341f0eebaf7ba0e1f41d439ee853356939d1731c39fe2`.
+The superseded ledger-corrected matrix is 11,557,659 bytes. SHA-256:
 `e22300b7695cd296d1192967d5049d4954752f06138415d66db955711e4b4cf6`.
 The retained first matrix is 11,533,427 bytes. SHA-256:
 `3e6665d1f2d502fd15f875bc1cca0b0eeb26a64f64885b4103da926015082ee4`.
 
-Use the corrected frozen source, locked dependencies and an unused output name:
+Use the final frozen source, locked dependencies and an unused output name:
 
 ```powershell
-git fetch origin 09aa634a235bba3c6e06fda9dbe47de962b7237a 10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38
-git switch --detach 10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38
+git fetch origin 09aa634a235bba3c6e06fda9dbe47de962b7237a 7f9d98193a61483a2f4372e0250f6633c8869ac7
+git switch --detach 7f9d98193a61483a2f4372e0250f6633c8869ac7
 npx --no-install tsx benchmarks\conditional-corrupt-cache-cleanup\run.ts --output benchmarks\conditional-corrupt-cache-cleanup\results\reproduction.json
 npm test -- tests\browser-cache-corrupt-read.test.ts
 npm test -- --config benchmarks\conditional-corrupt-cache-cleanup\baseline-vitest.config.ts
 ```
 
-The historical suite intentionally exits with 22 failures. The collector
+The historical suite intentionally exits with 23 failures. The collector
 checks committed inputs before and after the matrix and refuses to overwrite
 any capture, CSV or graph.
 

@@ -3,7 +3,7 @@
   "kind": "Derived local qualification observations, not comparative raw rows",
   "experiment": "P15: conditional cleanup after failed cache decryption",
   "baseline": "09aa634a235bba3c6e06fda9dbe47de962b7237a",
-  "sourceCommit": "10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38",
+  "sourceCommit": "7f9d98193a61483a2f4372e0250f6633c8869ac7",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -38,7 +38,102 @@
       "bytes": 11557659,
       "sha256": "e22300b7695cd296d1192967d5049d4954752f06138415d66db955711e4b4cf6",
       "sourceCommit": "10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38",
-      "captureContext": "Actual detached checkout of the corrected published frozen source; owning branch restored",
+      "captureContext": "Actual detached checkout after the ledger correction; owning branch restored",
+      "collectorComplete": true,
+      "measurementVerified": true,
+      "qualifyingResult": false,
+      "reason": "Valid corrected matrix, superseded by final source after focused close/reopen qualification exposed reuse of a closed database connection.",
+      "rows": 768,
+      "matchedPairs": 384,
+      "sourceInputs": 79,
+      "initialMissRows": 48,
+      "initialMissRowsWithRecordedRead": 48,
+      "recordedObjectRequests": 3456,
+      "independentTotals": {
+        "baseline": {
+          "trials": 384,
+          "qualified": 192,
+          "coldCorrect": 264,
+          "actualUnreadableRetentions": 0,
+          "work": {
+            "readonly": 456,
+            "readwrite": 648,
+            "objectGets": 408,
+            "objectPuts": 168,
+            "objectDeletes": 528,
+            "namespaceScans": 156,
+            "keyRequests": 120,
+            "comparisons": 0,
+            "encryptions": 168,
+            "decryptions": 384,
+            "decryptFailures": 360,
+            "objectRequests": 1260,
+            "aborts": 0
+          },
+          "coldWork": {
+            "readonly": 384,
+            "readwrite": 0,
+            "objectGets": 384,
+            "objectPuts": 0,
+            "objectDeletes": 0,
+            "namespaceScans": 0,
+            "keyRequests": 0,
+            "comparisons": 0,
+            "encryptions": 0,
+            "decryptions": 24,
+            "decryptFailures": 0,
+            "objectRequests": 384,
+            "aborts": 0
+          },
+          "actionClones": 336,
+          "actionCloneBytes": 50232
+        },
+        "candidate": {
+          "trials": 384,
+          "qualified": 384,
+          "coldCorrect": 384,
+          "actualUnreadableRetentions": 72,
+          "work": {
+            "readonly": 456,
+            "readwrite": 648,
+            "objectGets": 720,
+            "objectPuts": 168,
+            "objectDeletes": 240,
+            "namespaceScans": 156,
+            "keyRequests": 120,
+            "comparisons": 144,
+            "encryptions": 168,
+            "decryptions": 384,
+            "decryptFailures": 360,
+            "objectRequests": 1284,
+            "aborts": 0
+          },
+          "coldWork": {
+            "readonly": 384,
+            "readwrite": 72,
+            "objectGets": 456,
+            "objectPuts": 0,
+            "objectDeletes": 72,
+            "namespaceScans": 0,
+            "keyRequests": 0,
+            "comparisons": 144,
+            "encryptions": 0,
+            "decryptions": 216,
+            "decryptFailures": 72,
+            "objectRequests": 528,
+            "aborts": 0
+          },
+          "actionClones": 336,
+          "actionCloneBytes": 50232
+        }
+      }
+    },
+    {
+      "file": "local-2026-12-03-connection.json",
+      "bytes": 11557672,
+      "sha256": "97e22add748dfbbb0f3341f0eebaf7ba0e1f41d439ee853356939d1731c39fe2",
+      "sourceCommit": "7f9d98193a61483a2f4372e0250f6633c8869ac7",
+      "captureContext": "Actual detached checkout of the final published current-connection source; owning branch restored",
       "collectorComplete": true,
       "qualifyingResult": true,
       "rows": 768,
@@ -130,10 +225,22 @@
   "correction": {
     "reproduction": "Both selected absolute miss-ledger tests failed before the phase correction; 39 unrelated tests were skipped",
     "change": "Await the initial miss before leaving the work phase; enforce one readonly transaction and one object lookup in ordinary-read controls; rename the expected-unreadable marker",
-    "productionChangedAfterFirstCapture": false,
+    "productionChangedForLedgerCorrection": false,
     "protocolChanged": false,
     "dimensionsChanged": false,
     "firstCaptureOverwritten": false
+  },
+  "connectionLifecycleCorrection": {
+    "reproduction": "The added focused close/reopen case failed before the production correction, with one persistent error and persistence disabled; 41 unrelated cases were skipped.",
+    "change": "Resolve the current database connection before opening the same-transaction conditional lookup/delete, preserving the existing close/reopen behaviour.",
+    "productionSourceCommit": "7f9d98193a61483a2f4372e0250f6633c8869ac7",
+    "protocolChanged": false,
+    "dimensionsChanged": false,
+    "finalFocused": 42,
+    "finalExistingControls": 312,
+    "finalNative": 66,
+    "nativeDeclarationAttempt": "An intermediate native invocation executed no tests because the new titles omitted policy. The report/log is retained; the final policy/budget controls pass in all three engines.",
+    "earlierCapturesOverwritten": false
   },
   "observations": [
     {
@@ -202,7 +309,7 @@
       "expectedFailure": true
     },
     {
-      "name": "Final exact historical-cache suite after ledger correction",
+      "name": "Historical-cache suite after ledger correction",
       "report": {
         "file": "p15-exact-baseline-qualified.json",
         "bytes": 217239,
@@ -215,7 +322,7 @@
       "expectedFailure": true
     },
     {
-      "name": "Final candidate focused suite and 312 existing controls",
+      "name": "Candidate after ledger correction with 312 existing controls",
       "report": {
         "file": "p15-candidate-and-controls-qualified.json",
         "bytes": 107419,
@@ -225,11 +332,50 @@
       "passed": 353,
       "failed": 0,
       "skipped": 0,
+      "expectedFailure": false
+    },
+    {
+      "name": "Pending-decryption close/reopen before the production connection correction",
+      "report": {
+        "file": "p15-connection-negative.json",
+        "bytes": 21872,
+        "sha256": "7becc4004475bd34ca002f594dc0abee7b800b12af3ea3824f957d22bce3c50e"
+      },
+      "total": 42,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 41,
+      "expectedFailure": true
+    },
+    {
+      "name": "Final exact historical-cache suite including close/reopen",
+      "report": {
+        "file": "p15-exact-baseline-connection.json",
+        "bytes": 227640,
+        "sha256": "b5b1754cdd06c49cb3ccc33e7d6965f16e45721366e3856e212b6f0c16ff3c1b"
+      },
+      "total": 42,
+      "passed": 19,
+      "failed": 23,
+      "skipped": 0,
+      "expectedFailure": true
+    },
+    {
+      "name": "Final candidate focused suite and 312 existing controls",
+      "report": {
+        "file": "p15-candidate-and-controls-connection.json",
+        "bytes": 107760,
+        "sha256": "b2df2f032f58d582229aa0c5a5956095eb9268082ea43baf75619568b6c686bc"
+      },
+      "total": 354,
+      "passed": 354,
+      "failed": 0,
+      "skipped": 0,
       "expectedFailure": false,
       "files": [
         {
           "file": "browser-cache-corrupt-read.test.ts",
-          "passed": 41
+          "passed": 42
         },
         {
           "file": "browser-cache-failure.test.ts",
@@ -292,33 +438,37 @@
           "passed": 18,
           "failed": 0,
           "selectedEncrypted": 16,
-          "queuedWriterAtomicity": 2
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 0
         },
         "firefox": {
           "total": 18,
           "passed": 18,
           "failed": 0,
           "selectedEncrypted": 16,
-          "queuedWriterAtomicity": 2
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 0
         },
         "webkit": {
           "total": 18,
           "passed": 18,
           "failed": 0,
           "selectedEncrypted": 16,
-          "queuedWriterAtomicity": 2
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 0
         }
       },
       "coverage": {
         "selectedEncrypted": 48,
         "queuedWriterAtomicity": 6,
+        "reopenedConnection": 0,
         "bounded": 27,
         "unbounded": 27,
         "shape": "head"
       }
     },
     {
-      "name": "Final native qualification after ledger correction",
+      "name": "Native qualification after ledger correction",
       "report": {
         "file": "p15-native-attempt-02.json",
         "bytes": 60679,
@@ -336,30 +486,99 @@
           "passed": 18,
           "failed": 0,
           "selectedEncrypted": 16,
-          "queuedWriterAtomicity": 2
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 0
         },
         "firefox": {
           "total": 18,
           "passed": 18,
           "failed": 0,
           "selectedEncrypted": 16,
-          "queuedWriterAtomicity": 2
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 0
         },
         "webkit": {
           "total": 18,
           "passed": 18,
           "failed": 0,
           "selectedEncrypted": 16,
-          "queuedWriterAtomicity": 2
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 0
         }
       },
       "coverage": {
         "selectedEncrypted": 48,
         "queuedWriterAtomicity": 6,
+        "reopenedConnection": 0,
         "bounded": 27,
         "unbounded": 27,
         "shape": "head"
       }
+    },
+    {
+      "name": "Final native qualification including both policies/budgets for close/reopen",
+      "report": {
+        "file": "p15-native-attempt-04.json",
+        "bytes": 73059,
+        "sha256": "08d391614fd3d608c6897daefd08b3e11b595ee11d9b7f4c8ba2e913f9dafb68"
+      },
+      "startTime": "2026-12-03T17:03:05.163Z",
+      "total": 66,
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": {
+        "chromium": {
+          "total": 22,
+          "passed": 22,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 4
+        },
+        "firefox": {
+          "total": 22,
+          "passed": 22,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 4
+        },
+        "webkit": {
+          "total": 22,
+          "passed": 22,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2,
+          "reopenedConnection": 4
+        }
+      },
+      "coverage": {
+        "selectedEncrypted": 48,
+        "queuedWriterAtomicity": 6,
+        "reopenedConnection": 12,
+        "bounded": 33,
+        "unbounded": 33,
+        "shape": "head"
+      }
+    },
+    {
+      "name": "Native declaration attempt before adding policy to the new close/reopen titles",
+      "report": {
+        "file": "p15-native-attempt-03.json",
+        "bytes": 5607,
+        "sha256": "0bad8b911b6f5de27f6e48081ccc5d069062e030a04ae49a7821b3515328cced"
+      },
+      "startTime": "2026-12-03T17:00:38.867Z",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "executed": 0,
+      "declarationErrors": 2,
+      "qualifies": false,
+      "reason": "Duplicate test titles prevented execution. Policy-qualified titles and policy arguments were corrected before the final 66-case native run."
     }
   ],
   "retainedLogs": [
@@ -429,23 +648,88 @@
       "sha256": "09efd679339437e815bd15886c7e13dbedd7756db3224ae36068d82bafc7d79f"
     },
     {
+      "file": "p15-types-connection.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    },
+    {
+      "file": "p15-native-connection-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "p15-package-connection.log",
+      "bytes": 1196,
+      "sha256": "b8e211a8a014fd1ff8dafda4e5e52aa4fe7bb3d8c34950f7f21b177d61c38683"
+    },
+    {
+      "file": "p15-matrix-attempt-03.log",
+      "bytes": 7467,
+      "sha256": "3a0776834df0a545a451743c7cf7340da7533b97025afe190e18f471391c3117"
+    },
+    {
+      "file": "p15-independent-connection-replay.log",
+      "bytes": 2537,
+      "sha256": "4200ce18ea3f90eb7c92029f864c4ce7bc9b765539f60df818aa5dd48e4c8f90"
+    },
+    {
+      "file": "p15-independent-ledger-replay.log",
+      "bytes": 2547,
+      "sha256": "fff4e2bd9f6e415df8044746eee1bb9eed857bf1cc09892e0b1c77104bde218f"
+    },
+    {
+      "file": "p15-independent-retained-initial-replay.log",
+      "bytes": 2591,
+      "sha256": "f9106caff5c5e61cc211e730c9f056994afa57af2c9dd0f5e2c65702f607131c"
+    },
+    {
+      "file": "p15-native-attempt-03.log",
+      "bytes": 1216,
+      "sha256": "8dc578761dd5ebbbc9c96f2cffb94162b5dce397ba2eaca9666cb21b2182c6cb"
+    },
+    {
+      "file": "p15-native-attempt-04.log",
+      "bytes": 8431,
+      "sha256": "b19dc8f068f4a323d17d14fdeef9541ea86d3bd7b32e407bba74b88635a74541"
+    },
+    {
+      "file": "p15-connection-negative.log",
+      "bytes": 134,
+      "sha256": "c8e4a684ec2741d03ffcce0038d68b115d55e2b81c8d8cd1bdc3133793871a7c"
+    },
+    {
+      "file": "p15-ci-original-head-final.json",
+      "bytes": 4115,
+      "sha256": "290595aa0d2a1b3710943337652e2120415b4e8862c902bc9d5bbbc19d158db3"
+    },
+    {
+      "file": "p15-codeql-original-head-final.json",
+      "bytes": 3967,
+      "sha256": "70b9a78ece65fa33ba5f4962302d89ebb62bbcbe950d3a80f22d574f1447357e"
+    },
+    {
       "file": "p15-docs.log",
       "bytes": 651,
       "sha256": "977f244d1011abe560c4fd2a6f6abbdbc91afdb2fbcb3c2742118823a1fca492"
+    },
+    {
+      "file": "p15-docs-connection.log",
+      "bytes": 651,
+      "sha256": "b2f37506755f9987d207cec8af6bfd5c0a13b36566616d031373d14791594073"
     }
   ],
   "additionalChecks": {
     "rootStudioWorkerCollectorAndNativeTypes": "Passed",
     "typeCommandCorrection": "The first native-spec CLI command omitted DOM.Iterable and reported TS2488; correcting that library argument required no source change. Subsequent complete checks passed.",
-    "packageBuildAndConsumerExports": "Passed; production runtime bytes unchanged by later harness correction",
+    "packageBuildAndConsumerExports": "Passed again on the final current-connection source",
     "canonicalDocumentationAndLinks": "Passed: 50 canonical Markdown files, 47 website routes and 2 repository-link tests",
     "fullNormalCI": "Required independently on the exact publication head before merge",
     "browserLimits": "Both policies and budgets; native HEAD fixtures only. Windows WebKit does not qualify Apple Safari.",
-    "nativeHelperCleanup": "Both runs started with absent helper data and free loopback ports; owned generated key timestamps/attributes matched each report, all three listeners stopped, and only the exact key plus empty directories were removed."
+    "nativeHelperCleanup": "Every invocation started with absent helper data and free loopback ports; owned generated key timestamps/attributes matched each report, all three listeners stopped, and only the exact key plus empty directories were removed, including after the declaration-error invocation."
   },
   "independentVerification": {
     "qualifiedRows": 768,
-    "retainedInitialRows": 768,
+    "retainedEarlierRows": 1536,
     "pairsPerCapture": 384,
     "sourceInputsPerCapture": 79,
     "csvRowsPerCapture": 768,
@@ -473,6 +757,6 @@
     "threshold": 85,
     "meaning": "Engineering judgement, not a measured probability; all hard gates including exact-head CI remain mandatory"
   },
-  "runnerReportRetention": "All nine runner reports and every listed log remain local because runner reports include machine-local paths. Exact digests/counts are recorded here. Both comparative raw captures, CSV files and graphs remain public.",
+  "runnerReportRetention": "All fourteen runner reports and every listed log remain local because runner reports include machine-local paths. Exact digests/counts are recorded here. All three comparative raw captures, CSV files and graphs remain public.",
   "limits": "Eligible concrete built-in binary snapshots only. Legacy subclasses/delete overrides/non-binary originals retain replacement races. Changed corrupt rows may fail and be removed by their own later read. Extra failure-path lookup/result copies/comparison and potential lock occupancy remain; no arbitrary-record repair, read linearizability, cross-instance mutation ordering, durable logout, latency, throughput, heap, production-frequency or provider-cost claim."
 }
