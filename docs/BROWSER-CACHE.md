@@ -233,10 +233,52 @@ to `set` must remain stable until it settles; no new input copy is made.
 
 Adapters must report accurate completion promises. Other tiered instances,
 direct adapter calls, cross-tab writes, reads begun during unfinished
-mutations and durable logout remain outside this guarantee. See the
+mutations and durable logout remain outside this per-tiered-instance guarantee.
+Shared custom-persistent wrappers also follow the separate rule below. See the
 [mutation-ordering qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/ordered-persistent-cache-mutations/README.md)
 for controlled outcomes, unchanged call/copy counts, native encryption cases
 and rejection criteria. It establishes no latency or heap benefit.
+
+## Shared custom-persistent namespaces
+
+Connections using the same custom `persistentCache` object and encoded
+authority-and-scope namespace coordinate mutations through
+`NamespacedPersistentObjectCache` from one loaded module. Registry
+read-modify-write work is serialised across those wrappers, so settled
+distinct-key writes do not overwrite each other's cleanup membership.
+
+Complete same-key sets and deletes wait for predecessors. Namespace `clear`
+and `destroy` wait for earlier mutations, and later mutations wait for the
+cleanup. Different payload keys and foreign namespaces remain independently
+runnable before a cleanup barrier. Reads and each connection's memory remain
+outside this shared ordering rule.
+
+After a child deletion fails, cleanup drains every already-started delete,
+retains the registry for retry and rejects with the first observed original
+reason. A synchronous throw stops further child starts but still drains
+earlier ones. This prevents a pending old cleanup from deleting a later
+cooperating replacement after reporting failure. Tiered fallback and destroy
+rejection behaviour remain unchanged.
+
+Coordination retains active work only and removes idle namespace/key/barrier
+state. Shared registry work adds contention; conflicting keys and cleanup can
+wait behind a slow or hung delegate. Queued entry references and dependency
+snapshots can exceed resident cache budgets, and cleanup errors now wait for
+started deletes to settle. Inputs must remain stable until `set` settles.
+Delegates must return accurate completion promises and must not await
+recursive mutations into the same coordination domain.
+
+Distinct delegate objects over one backing store, other module copies,
+cross-tab writes and direct delegate mutations are uncoordinated. This is
+unsuitable as shared-memory invalidation, read linearizability or durable
+logout. It does not repair malformed registries or change the existing
+reserved registry-key collision boundary. The built-in default IndexedDB
+path, bounded-custom-delegate rejection, stored formats and public options
+are unchanged. See the
+[shared-namespace qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/shared-persistent-namespace-ordering/README.md)
+for exact outcomes, unchanged ordinary call/copy work, native coverage and
+costs. No latency, throughput, heap or production-frequency benefit is
+established.
 
 ## Diagnostics
 
