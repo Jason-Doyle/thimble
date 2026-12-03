@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "rootDir": "../.."
+  },
+  "include": ["fixtures.ts", "baseline-vitest.config.ts", "../../tests/query-own-fields.test.ts", "../../tests/e2e/query-own-fields.spec.ts"]
+}

@@ -2,7 +2,7 @@ import type {
   JsonDocument,
   JsonValue,
 } from "./core.js";
-import { stableStringify } from "./shared-utils.js";
+import { ownValue, stableStringify } from "./shared-utils.js";
 
 export type QueryField<T extends { id: string }> =
   Extract<keyof T, string>;
@@ -273,9 +273,10 @@ function evaluateExpression<T extends { id: string }>(
 ): boolean {
   if ("field" in expression) {
     return compare(
-      (document as Record<string, unknown>)[
-        expression.field
-      ] as JsonValue | undefined,
+      ownValue(
+        document as Record<string, JsonValue>,
+        expression.field,
+      ),
       expression.operator,
       expression.value,
     );
@@ -383,12 +384,8 @@ function orderDocuments<T extends { id: string }>(
   return [...documents].sort((left, right) => {
     for (const item of effectiveOrder) {
       const comparison = compareValues(
-        (left as Record<string, unknown>)[item.field] as
-          | JsonValue
-          | undefined,
-        (right as Record<string, unknown>)[item.field] as
-          | JsonValue
-          | undefined,
+        ownValue(left as Record<string, JsonValue>, item.field),
+        ownValue(right as Record<string, JsonValue>, item.field),
       );
       if (comparison !== 0) {
         return item.direction === "desc"

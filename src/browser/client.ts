@@ -1723,7 +1723,10 @@ function projectQueryResult<T extends { id: string }>(
     documents: result.documents.map((document) => {
       const projection: JsonDocument = { id: document.id };
       for (const field of projectionFields) {
-        const value = (document as Record<string, JsonValue>)[field];
+        const value = ownValue(
+          document as Record<string, JsonValue>,
+          field,
+        );
         if (value !== undefined) {
           projection[field] = structuredClone(value);
         }

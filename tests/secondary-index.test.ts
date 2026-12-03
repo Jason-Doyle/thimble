@@ -19,6 +19,7 @@ import {
   trieHeadKey,
   trieIndexKey,
   type CollectionIndexConfiguration,
+  type JsonDocument,
   type JsonObjectReader,
   type JsonValue,
   type PersistentObjectCache,
@@ -95,6 +96,47 @@ const indexes: CollectionIndexConfiguration = {
 };
 
 describe("secondary indexes", () => {
+  it.each(["snapshot", "trie"] as const)(
+    "publishes optional own-field covering projections through %s writes and replacements",
+    async (layout) => {
+      const directory = await mkdtemp(path.join(os.tmpdir(), `thimble-own-covering-${layout}-`));
+      let client: ThimbleClient | undefined;
+      try {
+        const store = new LocalObjectStore(directory);
+        const configuration = {
+          notes: [defineIndex<JsonDocument>("by-status", ["status"], "equality", { include: ["toString"] })],
+        };
+        const engine = layout === "snapshot"
+          ? new ImmutableSnapshotEngine(store, 40, address, false, configuration)
+          : new ContentAddressedTrieEngine(store, 40, address, false, configuration);
+        await engine.putMany("notes", JSON.parse('[{"id":"a","status":"ready","toString":{"nested":["owned"]}},{"id":"b","status":"ready"}]') as JsonDocument[]);
+        const calls = new Map<string, number>();
+        client = new ThimbleClient({
+          reader: objectReader(store, calls),
+          cache: new TieredObjectCache(new MemoryObjectCache(), false),
+          headTtlMs: 0,
+          collectionLayouts: { notes: layout },
+          collectionIndexes: configuration,
+        });
+        const query = { version: 1 as const, where: { field: "status", operator: "eq" as const, value: "ready" } };
+        const first = await client.queryDocuments<JsonDocument>("notes", query, ["toString"]);
+        expect(first.plan).toBe("index");
+        expect(first.documents).toEqual(JSON.parse('[{"id":"a","toString":{"nested":["owned"]}},{"id":"b"}]'));
+        expect([...calls.keys()]).toHaveLength(2);
+        expect([...calls.keys()].every((key) => key.endsWith("/HEAD.json") || key.includes("/indexes/"))).toBe(true);
+
+        await engine.put("notes", "a", { id: "a", status: "ready" });
+        const updated = await client.queryDocuments<JsonDocument>("notes", query, ["toString"]);
+        expect(updated.plan).toBe("index");
+        expect(updated.documents).toEqual([{ id: "a" }, { id: "b" }]);
+        expect(first.documents).toEqual(JSON.parse('[{"id":"a","toString":{"nested":["owned"]}},{"id":"b"}]'));
+      } finally {
+        client?.close();
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
+
   it.each(["snapshot", "trie"] as const)(
     "publishes and updates %s indexes through the collection head",
     async (layout) => {

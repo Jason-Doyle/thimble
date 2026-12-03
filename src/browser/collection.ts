@@ -14,6 +14,7 @@ import type {
 } from "../mutation-batch.js";
 import {
   createDictionary,
+  ownValue,
   validateName,
 } from "../shared-utils.js";
 import {
@@ -591,8 +592,12 @@ function projectDocument<
   const projection = { id: document.id } as
     ProjectedDocument<T, K>;
   for (const field of fields) {
-    if (document[field] !== undefined) {
-      projection[field] = structuredClone(document[field]);
+    const value = ownValue(
+      document as unknown as Record<string, T[K]>,
+      field,
+    );
+    if (value !== undefined) {
+      projection[field] = structuredClone(value);
     }
   }
   return projection;
