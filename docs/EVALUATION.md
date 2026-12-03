@@ -90,6 +90,16 @@ pending-work retention and input-reference requirements remain real costs.
 It does not establish read linearizability, cross-tab consistency, latency,
 throughput or heap benefits.
 
+The [failed-decryption cleanup qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/conditional-corrupt-cache-cleanup/README.md)
+examines stale corrupt snapshots deleting committed replacements. It uses
+real WebCrypto, raw encrypted-state identities and transaction/request
+ledgers, plus native-browser queued-writer atomicity cases. Both comparative
+captures are retained; the first was rejected for omitting initial miss work
+from its ledger. Only the corrected capture qualifies. The change adds a
+failure-path lookup, result copy and comparison inside an existing cleanup
+transaction. Legacy subclass/delete-override/malformed-snapshot races remain
+unprotected. No latency, heap or corruption-frequency benefit is established.
+
 Enable the opt-in bounded mutation-batch path with:
 
 ```powershell

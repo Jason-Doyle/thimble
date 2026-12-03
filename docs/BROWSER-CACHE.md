@@ -155,6 +155,35 @@ Applications control any persistence request and handle its denial. Browser
 storage estimates are approximate, and even an available cache does not
 guarantee that a complete document path is retained for offline use.
 
+## Failed-decryption cleanup
+
+A failed decrypt in the concrete built-in persistent cache returns a miss.
+With its original public delete method and a binary encrypted snapshot,
+cleanup looks up the same scoped key once in an `objects` readwrite
+transaction. It deletes only if all known metadata, IV bytes and ciphertext
+bytes still match the failed snapshot. The lookup and possible delete share
+one live transaction, so an already committed changed row is preserved.
+
+An unchanged corrupt row is still removed. A missing or changed row is left
+alone, without retrying the read. Successful reads, ordinary misses and
+public `delete` are unchanged. Existing tiered invalidation can still return
+current eligible memory instead of the persistent miss.
+
+Subclasses, overridden instance/prototype delete methods and original
+snapshots with non-binary crypto fields retain delegated unconditional
+cleanup. These compatibility exceptions remain unprotected against
+replacement races. Arbitrarily damaged metadata is outside this guarantee;
+a preserved changed corrupt row can fail and be removed by its own later read.
+
+Eligible failure cleanup adds one stored-row lookup, result copying,
+comparison work and temporary snapshot retention inside the existing cleanup
+transaction. It can extend shared object-store lock occupancy and delay other
+namespaces.
+It does not establish read linearizability, cross-instance mutation ordering,
+durable logout or a latency/heap benefit. See the
+[failed-decryption qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/conditional-corrupt-cache-cleanup/README.md)
+for exact outcomes, costs, native-browser coverage and retained attempts.
+
 ## Concurrent reads and local invalidation
 
 Within one `TieredObjectCache`, accepted same-key writes and deletes invalidate

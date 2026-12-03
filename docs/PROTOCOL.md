@@ -264,6 +264,24 @@ read linearizability during mutations, cancellation or durable-logout claim.
 See [persistent mutation ordering](BROWSER-CACHE.md#persistent-mutation-ordering)
 and the [local qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/ordered-persistent-cache-mutations/README.md).
 
+### Failed-decryption cleanup
+
+The concrete built-in persistent cache, with its original delete method and
+binary encrypted snapshot, conditionally removes a failed-decryption row.
+One readwrite transaction compares all known metadata plus IV/ciphertext
+bytes with that snapshot before any delete. An already committed changed row
+survives; unchanged corrupt data is still removed. The persistent read misses
+without retrying, while existing tiered memory-invalidation rules remain.
+
+Subclasses, delete overrides and non-binary original crypto fields retain
+unconditional delegated cleanup and its replacement races. Successful reads,
+ordinary misses, public deletion and stored formats are unchanged. The extra
+failed-read lookup, result copy, comparison and object-store lock time are
+real costs; this does not establish read linearizability, arbitrary-record
+repair or durable logout. See
+[failed-decryption cleanup](BROWSER-CACHE.md#failed-decryption-cleanup) and the
+[qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/conditional-corrupt-cache-cleanup/README.md).
+
 ### Memory-cache admission
 
 An object larger than the memory cache's entire accounted byte budget is not

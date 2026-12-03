@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "kind": "Derived local qualification observations, not comparative raw rows",
+  "experiment": "P15: conditional cleanup after failed cache decryption",
+  "baseline": "09aa634a235bba3c6e06fda9dbe47de962b7237a",
+  "sourceCommit": "10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.2",
+    "browsers": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    },
+    "sharedHost": true,
+    "runtimeUpgraded": false
+  },
+  "captures": [
+    {
+      "file": "local-2026-12-03.json",
+      "bytes": 11533427,
+      "sha256": "3e6665d1f2d502fd15f875bc1cca0b0eeb26a64f64885b4103da926015082ee4",
+      "sourceCommit": "3341bde9d4f41d9091bdccd2643556e1dc2db603",
+      "captureContext": "Actual detached checkout of the published frozen source; owning branch restored",
+      "collectorComplete": true,
+      "qualifyingResult": false,
+      "rows": 768,
+      "reason": "All 48 initial-miss production object reads ran outside the recorded work phase. Both arms omitted the same request, so the original equality-only control passed. State outcomes remain independently verified; this capture does not qualify exact ordinary-read work.",
+      "initialMissRows": 48,
+      "initialMissRowsWithRecordedRead": 0,
+      "baselineQualifiedOutcomes": 192,
+      "candidateQualifiedOutcomes": 384,
+      "recordedObjectRequests": 3408
+    },
+    {
+      "file": "local-2026-12-03-corrected.json",
+      "bytes": 11557659,
+      "sha256": "e22300b7695cd296d1192967d5049d4954752f06138415d66db955711e4b4cf6",
+      "sourceCommit": "10539d1d4d87e55aecfa44afdfb17a6a3a0e9a38",
+      "captureContext": "Actual detached checkout of the corrected published frozen source; owning branch restored",
+      "collectorComplete": true,
+      "qualifyingResult": true,
+      "rows": 768,
+      "matchedPairs": 384,
+      "sourceInputs": 79,
+      "initialMissRows": 48,
+      "initialMissRowsWithRecordedRead": 48,
+      "recordedObjectRequests": 3456,
+      "independentTotals": {
+        "baseline": {
+          "trials": 384,
+          "qualified": 192,
+          "coldCorrect": 264,
+          "actualUnreadableRetentions": 0,
+          "work": {
+            "readonly": 456,
+            "readwrite": 648,
+            "objectGets": 408,
+            "objectPuts": 168,
+            "objectDeletes": 528,
+            "namespaceScans": 156,
+            "keyRequests": 120,
+            "comparisons": 0,
+            "encryptions": 168,
+            "decryptions": 384,
+            "decryptFailures": 360,
+            "objectRequests": 1260,
+            "aborts": 0
+          },
+          "coldWork": {
+            "readonly": 384,
+            "readwrite": 0,
+            "objectGets": 384,
+            "objectPuts": 0,
+            "objectDeletes": 0,
+            "namespaceScans": 0,
+            "keyRequests": 0,
+            "comparisons": 0,
+            "encryptions": 0,
+            "decryptions": 24,
+            "decryptFailures": 0,
+            "objectRequests": 384,
+            "aborts": 0
+          },
+          "actionClones": 336,
+          "actionCloneBytes": 50232
+        },
+        "candidate": {
+          "trials": 384,
+          "qualified": 384,
+          "coldCorrect": 384,
+          "actualUnreadableRetentions": 72,
+          "work": {
+            "readonly": 456,
+            "readwrite": 648,
+            "objectGets": 720,
+            "objectPuts": 168,
+            "objectDeletes": 240,
+            "namespaceScans": 156,
+            "keyRequests": 120,
+            "comparisons": 144,
+            "encryptions": 168,
+            "decryptions": 384,
+            "decryptFailures": 360,
+            "objectRequests": 1284,
+            "aborts": 0
+          },
+          "coldWork": {
+            "readonly": 384,
+            "readwrite": 72,
+            "objectGets": 456,
+            "objectPuts": 0,
+            "objectDeletes": 72,
+            "namespaceScans": 0,
+            "keyRequests": 0,
+            "comparisons": 144,
+            "encryptions": 0,
+            "decryptions": 216,
+            "decryptFailures": 72,
+            "objectRequests": 528,
+            "aborts": 0
+          },
+          "actionClones": 336,
+          "actionCloneBytes": 50232
+        }
+      }
+    }
+  ],
+  "correction": {
+    "reproduction": "Both selected absolute miss-ledger tests failed before the phase correction; 39 unrelated tests were skipped",
+    "change": "Await the initial miss before leaving the work phase; enforce one readonly transaction and one object lookup in ordinary-read controls; rename the expected-unreadable marker",
+    "productionChangedAfterFirstCapture": false,
+    "protocolChanged": false,
+    "dimensionsChanged": false,
+    "firstCaptureOverwritten": false
+  },
+  "observations": [
+    {
+      "name": "Initial exact historical-cache suite before production edits",
+      "report": {
+        "file": "p15-exact-baseline.json",
+        "bytes": 208532,
+        "sha256": "7461bffd565d4c8ce584d4c7f3c1a165990de73c031ccc2480c638717cb8db15"
+      },
+      "total": 40,
+      "passed": 19,
+      "failed": 21,
+      "skipped": 0,
+      "expectedFailure": true
+    },
+    {
+      "name": "Initial candidate focused suite and 312 existing controls",
+      "report": {
+        "file": "p15-candidate-and-controls.json",
+        "bytes": 107080,
+        "sha256": "f21f2ef990f4c41b05282fbbb2cac48cc046e99b228adb54c955aa3cfa8aec22"
+      },
+      "total": 352,
+      "passed": 352,
+      "failed": 0,
+      "skipped": 0,
+      "expectedFailure": false
+    },
+    {
+      "name": "Historical-cache suite with incomparable-current focused case",
+      "report": {
+        "file": "p15-exact-baseline-expanded.json",
+        "bytes": 217235,
+        "sha256": "de533ecf972526e05f678de05e45b279e72a53db87286c797bebf5b35480532b"
+      },
+      "total": 41,
+      "passed": 19,
+      "failed": 22,
+      "skipped": 0,
+      "expectedFailure": true
+    },
+    {
+      "name": "Candidate with 41 focused cases and 312 existing controls",
+      "report": {
+        "file": "p15-candidate-and-controls-expanded.json",
+        "bytes": 107412,
+        "sha256": "26949905d8b65a49744714b0be241d43992e17d364a4f75fdf92a4a9dda87a7a"
+      },
+      "total": 353,
+      "passed": 353,
+      "failed": 0,
+      "skipped": 0,
+      "expectedFailure": false
+    },
+    {
+      "name": "Absolute ordinary-miss ledger checks before harness correction",
+      "report": {
+        "file": "p15-miss-ledger-negative.json",
+        "bytes": 11917,
+        "sha256": "e74ab2c9649112dc7f214bf3fb0169cb74d6c430244d4a5177f8c8f13533f9fe"
+      },
+      "total": 41,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 39,
+      "expectedFailure": true
+    },
+    {
+      "name": "Final exact historical-cache suite after ledger correction",
+      "report": {
+        "file": "p15-exact-baseline-qualified.json",
+        "bytes": 217239,
+        "sha256": "0e75fd62d46a674c0fcf09f92f913b9465ba0e2695f068462db3a6c98ec1d91d"
+      },
+      "total": 41,
+      "passed": 19,
+      "failed": 22,
+      "skipped": 0,
+      "expectedFailure": true
+    },
+    {
+      "name": "Final candidate focused suite and 312 existing controls",
+      "report": {
+        "file": "p15-candidate-and-controls-qualified.json",
+        "bytes": 107419,
+        "sha256": "de7517ea186641088f138ad235d3b0aeef2f74a299321cbc93eb9822e567c2c9"
+      },
+      "total": 353,
+      "passed": 353,
+      "failed": 0,
+      "skipped": 0,
+      "expectedFailure": false,
+      "files": [
+        {
+          "file": "browser-cache-corrupt-read.test.ts",
+          "passed": 41
+        },
+        {
+          "file": "browser-cache-failure.test.ts",
+          "passed": 3
+        },
+        {
+          "file": "browser-cache-hydration.test.ts",
+          "passed": 31
+        },
+        {
+          "file": "browser-cache-limits.test.ts",
+          "passed": 26
+        },
+        {
+          "file": "browser-cache-mutations.test.ts",
+          "passed": 37
+        },
+        {
+          "file": "browser-client.test.ts",
+          "passed": 43
+        },
+        {
+          "file": "browser-connect.test.ts",
+          "passed": 16
+        },
+        {
+          "file": "browser-head-publication.test.ts",
+          "passed": 30
+        },
+        {
+          "file": "browser-memory-admission.test.ts",
+          "passed": 21
+        },
+        {
+          "file": "browser-memory-namespace.test.ts",
+          "passed": 33
+        },
+        {
+          "file": "browser-read-ownership.test.ts",
+          "passed": 72
+        }
+      ]
+    },
+    {
+      "name": "First native qualification before ledger correction",
+      "report": {
+        "file": "p15-native-attempt-01.json",
+        "bytes": 60668,
+        "sha256": "36fed969be34351db23b974276a015fc1be825db28ab0187a5c2e865d5ff3e4f"
+      },
+      "startTime": "2026-12-03T16:05:23.290Z",
+      "total": 54,
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": {
+        "chromium": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2
+        },
+        "firefox": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2
+        },
+        "webkit": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2
+        }
+      },
+      "coverage": {
+        "selectedEncrypted": 48,
+        "queuedWriterAtomicity": 6,
+        "bounded": 27,
+        "unbounded": 27,
+        "shape": "head"
+      }
+    },
+    {
+      "name": "Final native qualification after ledger correction",
+      "report": {
+        "file": "p15-native-attempt-02.json",
+        "bytes": 60679,
+        "sha256": "889902aa542e05d77301e697dfbc59c7693b9c0f69f680ba391b0becc6c74c5c"
+      },
+      "startTime": "2026-12-03T16:24:56.367Z",
+      "total": 54,
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "projects": {
+        "chromium": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2
+        },
+        "firefox": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2
+        },
+        "webkit": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "selectedEncrypted": 16,
+          "queuedWriterAtomicity": 2
+        }
+      },
+      "coverage": {
+        "selectedEncrypted": 48,
+        "queuedWriterAtomicity": 6,
+        "bounded": 27,
+        "unbounded": 27,
+        "shape": "head"
+      }
+    }
+  ],
+  "retainedLogs": [
+    {
+      "file": "p15-types-attempt-01.log",
+      "bytes": 305,
+      "sha256": "2154dd4d5970d38dff5135ab4545e395bbd12223d70d25a4ebe870b3031e5b7b"
+    },
+    {
+      "file": "p15-types-attempt-02.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    },
+    {
+      "file": "p15-types-attempt-03.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    },
+    {
+      "file": "p15-collector-final-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "p15-package.log",
+      "bytes": 1196,
+      "sha256": "2fb1549f3d19aacd8b052f574a88c8ee2fee2ea923a78337d3b125c54e857cc3"
+    },
+    {
+      "file": "p15-browser-versions.json",
+      "bytes": 164,
+      "sha256": "321bc14c6dd3945bc87fb1debbebd249c95c2f1f788322385878e0f91e6b0c31"
+    },
+    {
+      "file": "p15-matrix-attempt-01.log",
+      "bytes": 7766,
+      "sha256": "a432f963a952e55fafb24c0e247e6fc6d25852b64d82e27d87fc1397569374f5"
+    },
+    {
+      "file": "p15-matrix-attempt-02.log",
+      "bytes": 7765,
+      "sha256": "e1000b7b167a215855abb9967944c0a023b75e1e120be11827f552512f2a2bd9"
+    },
+    {
+      "file": "p15-independent-verify-attempt-01.log",
+      "bytes": 1069,
+      "sha256": "39304f6dd96483ee6877915df052589c4eb508641558c253ed30b255615256e5"
+    },
+    {
+      "file": "p15-independent-verify-attempt-02.log",
+      "bytes": 977,
+      "sha256": "d95c3e87085f8fe5bdcd1ecf34c23af3b5fd5dd0f2fa579c48b79194e40cff84"
+    },
+    {
+      "file": "p15-independent-verify-attempt-03.log",
+      "bytes": 2421,
+      "sha256": "7852623ed0474fd28274f7ad76c0b316f957ba2292befeee1dae6ae091d21019"
+    },
+    {
+      "file": "p15-independent-initial-replay.log",
+      "bytes": 2540,
+      "sha256": "4f8b7fbc6e8c52cce3cc5397e58fb16b2c70e12640489f37d598ddff57083aca"
+    },
+    {
+      "file": "p15-independent-final-replay.log",
+      "bytes": 2484,
+      "sha256": "09efd679339437e815bd15886c7e13dbedd7756db3224ae36068d82bafc7d79f"
+    },
+    {
+      "file": "p15-docs.log",
+      "bytes": 651,
+      "sha256": "977f244d1011abe560c4fd2a6f6abbdbc91afdb2fbcb3c2742118823a1fca492"
+    }
+  ],
+  "additionalChecks": {
+    "rootStudioWorkerCollectorAndNativeTypes": "Passed",
+    "typeCommandCorrection": "The first native-spec CLI command omitted DOM.Iterable and reported TS2488; correcting that library argument required no source change. Subsequent complete checks passed.",
+    "packageBuildAndConsumerExports": "Passed; production runtime bytes unchanged by later harness correction",
+    "canonicalDocumentationAndLinks": "Passed: 50 canonical Markdown files, 47 website routes and 2 repository-link tests",
+    "fullNormalCI": "Required independently on the exact publication head before merge",
+    "browserLimits": "Both policies and budgets; native HEAD fixtures only. Windows WebKit does not qualify Apple Safari.",
+    "nativeHelperCleanup": "Both runs started with absent helper data and free loopback ports; owned generated key timestamps/attributes matched each report, all three listeners stopped, and only the exact key plus empty directories were removed."
+  },
+  "independentVerification": {
+    "qualifiedRows": 768,
+    "retainedInitialRows": 768,
+    "pairsPerCapture": 384,
+    "sourceInputsPerCapture": 79,
+    "csvRowsPerCapture": 768,
+    "graphBarsPerCapture": 32,
+    "method": "Independent known-metadata/binary and namespace replay; exact per-transaction request plans and comparisons; crypto/release ordering; immediate memory/copy/metric formulas; cold-state transitions; pair gates, CSV cells and graph geometry. Initial omission is classified separately instead of accepting its collector complete flag."
+  },
+  "score": {
+    "cleanupCorrectness": [
+      38,
+      40
+    ],
+    "compatibilityAndFailureIsolation": [
+      24,
+      25
+    ],
+    "reproducibleEvidence": [
+      18,
+      20
+    ],
+    "scopeAndSimplicity": [
+      12,
+      15
+    ],
+    "total": 92,
+    "threshold": 85,
+    "meaning": "Engineering judgement, not a measured probability; all hard gates including exact-head CI remain mandatory"
+  },
+  "runnerReportRetention": "All nine runner reports and every listed log remain local because runner reports include machine-local paths. Exact digests/counts are recorded here. Both comparative raw captures, CSV files and graphs remain public.",
+  "limits": "Eligible concrete built-in binary snapshots only. Legacy subclasses/delete overrides/non-binary originals retain replacement races. Changed corrupt rows may fail and be removed by their own later read. Extra failure-path lookup/result copies/comparison and potential lock occupancy remain; no arbitrary-record repair, read linearizability, cross-instance mutation ordering, durable logout, latency, throughput, heap, production-frequency or provider-cost claim."
+}
