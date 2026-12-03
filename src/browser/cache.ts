@@ -87,6 +87,9 @@ export class MemoryObjectCache {
   set(entry: CachedJsonObject): void {
     this.delete(entry.key);
     const bytes = estimateEntryBytes(entry);
+    if (bytes > this.maxBytes) {
+      return;
+    }
     this.entries.set(entry.key, {
       entry: structuredClone(entry),
       bytes,

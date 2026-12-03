@@ -158,6 +158,13 @@ Every cache key is namespaced by authority URL and scope ID, including custom
 cache implementations. Reusing one cache object across users or tenants
 cannot return another scope's decoded values.
 
+Memory admission skips an object larger than its entire accounted byte
+budget without evicting unrelated residents. An oversized replacement removes
+the old same-key value. Returned values and normal persistence are unchanged;
+exact-fit and ordinary LRU eviction still apply. The limit covers accounted
+entry data, not physical heap or auxiliary key bookkeeping. See
+[memory admission](BROWSER-CACHE.md#memory-admission).
+
 Applications can opt into [persistent namespace budgets](BROWSER-CACHE.md).
 Budget eviction and insertion share one IndexedDB transaction, retain the
 device key, and do not update recency on successful cache hits. Quota recovery

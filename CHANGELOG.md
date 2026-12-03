@@ -6,6 +6,11 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Rejected oversized memory-cache entries before cloning or insertion, rather
+  than evicting unrelated residents to make room for an object that cannot fit.
+  Oversized replacements still remove their old same-key value. Returned
+  values, persistent operations, cache policies and default limits are unchanged.
+
 - Prevented pending persistent-cache reads from restoring memory values
   invalidated by an intervening local write, delete, clear or policy change.
   Invalidated reads use current memory or return a miss. Unrelated keys and

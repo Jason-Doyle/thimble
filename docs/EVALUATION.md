@@ -65,6 +65,12 @@ changes. It records storage calls, memory work and logical clone-input bytes,
 plus encrypted native-browser controls. It does not establish cross-instance
 consistency, pending-write ordering or production latency.
 
+The [memory-admission qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/oversized-memory-admission/README.md)
+examines oversized objects displacing hot memory entries. It checks same-key
+removal, LRU order, exact byte boundaries, both policies and persistent
+hydration. Retention and logical copy counts are local structural evidence,
+not measured production hit rates, physical heap savings or latency benefits.
+
 Enable the opt-in bounded mutation-batch path with:
 
 ```powershell
