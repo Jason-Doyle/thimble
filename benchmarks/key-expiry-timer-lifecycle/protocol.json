@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P24: Client-owned key-expiry timers",
+  "baseline": "b99213de9b7e065f8e9bee7e1e2d6db158e83168",
+  "mainQualification": {"ci":47433036108,"codeql":47433035904,"qualifiedTree":"3c881131f832038c97b8ecf941ce0bec94c287f6"},
+  "publicationRule": "Publish before production edits. Publish implementation, tests, fixtures, collector and independent verifier before the sole scored comparison, collected from detached frozen source. Preserve all attempts and original observations. One zero-retry native invocation; no recapture after inspecting scored results.",
+  "discovery": "Exact-main 19-module public API: close/dispose retain a scheduled expiry callback which later performs authority-wide logout; a grant beyond 2147483647 ms becomes inactive at the first capped timeout while 1000 ms still remains before its absolute expiry.",
+  "production": ["src/browser/client.ts"],
+  "hypothesis": "Own the expiry handle, cancel it when the client becomes inactive, and re-check the initial absolute deadline after bounded timeout chunks rather than treating a capped delay as the full grant lifetime.",
+  "scope": {
+    "change": "Private expiry handle and deadline-aware scheduling; cancellation in close, handleLogout and layout invalidation. Set the consumed handle to undefined before callback work, and do not rearm inactive clients.",
+    "preserve": ["Public APIs, options/defaults, storage/crypto formats and query/cache behaviour", "Immediate handling of already expired valid timestamps", "Fail-closed asynchronous handling of malformed timestamps without a zero-delay rearm loop", "Existing requireActive wall-clock checks and backend authorisation/session policies", "Close deactivation without cache destruction, dispose local cleanup, logout authority cleanup and layout-change behaviour", "Cleanup failures remain reportable/retryable through existing methods"],
+    "boundary": "Only timer-owned future work is cancelled. Already admitted cleanup is not undone. Calls made to an inactive client can still follow existing requireActive/cleanup rules. keyExpiresAt is the initial grant deadline, not a mutable renewal API.",
+    "excluded": ["New expiry options, timeouts, cancellation APIs, polling, unref policy or dependencies", "A wall-clock manipulation defence, durable logout, authorisation change or exact delivery guarantee", "P22/P19 requalification or P7 cloud work", "Infrastructure, shared runtime, workflow, release or production deployment changes", "Production incidence, CPU, throughput, latency, heap or total allocation claims"]
+  },
+  "matrix": {
+    "virtualScenarios": ["close-before-expiry","dispose-before-expiry","logout-before-expiry","layout-change-before-expiry","short-expiry","long-expiry","no-expiry","already-expired"],
+    "handles": ["zero-number","positive-number","object"],
+    "layouts": ["trie","snapshot"],
+    "virtualTrialsPerArm": 48,
+    "hostScenarios": ["host-close","host-dispose"],
+    "hostSelection": "Both layouts, actual host setTimeout/clearTimeout, one-hour deadline, immediate lifecycle action and explicit driver cleanup of any baseline leftover.",
+    "hostTrialsPerArm": 4,
+    "trialsPerArm": 52,
+    "rawRows": 104,
+    "clock": "Virtual wall and monotonic scheduler clocks start at 2026-12-04T00:00:00.000Z. Controlled timer advance is not elapsed wall time.",
+    "shortDurationMs": 1000,
+    "longDurationMs": 4294968294,
+    "longMeaning": "Two maximum 2147483647-ms chunks plus 1000 ms; checkpoints at each chunk and actual deadline.",
+    "fixtures": "Actual public client, memory/tiered cache with persistence disabled, counting synthetic JSON reader and cleanup callbacks. A deterministic timer-interface model records requests, exact opaque-handle cancellation, firing, wall/scheduler clocks and active pending counts.",
+    "hostMetadata": "Actual delay arguments, absolute deadline and host handle kind are retained separately from deterministic logical observations. Validate one-hour bounded scheduling and opaque identity; do not require Node Timeout objects to equal browser numeric IDs or real timestamps to replay exactly.",
+    "capture": "Every specification, initial grant, timer event, lifecycle action/result/error, state/checkpoint, callback, reader/cache cleanup and final driver cleanup. Every observation carries an own __proto__ JSON data sentinel."
+  },
+  "contracts": {
+    "candidate": "All 52 trials satisfy exact ownership/deadline/lifecycle contracts; at most one active expiry timer and zero after inactive transition or completed expiry.",
+    "historical": "Record and independently verify retained timers for close/dispose/logout/layout and host bindings, late timer-owned cleanup after close/dispose/layout, and premature long expiry at the first chunk. Three ordinary virtual control scenarios retain exact logical work.",
+    "close": "Before and after the retired deadline: inactive, no timer-owned cache destruction, authority cleanup or logout notification. Driver local disposal is a separate cleanup phase.",
+    "dispose": "Local cache cleanup only; no later timer-owned authority logout/notification.",
+    "logout": "Existing authority cleanup/notification once; no retained timer or later duplicate work.",
+    "layout": "Existing layout invalidation/cache destruction once; no later timer-owned authority logout/notification.",
+    "long": "Active with one bounded timer at both intermediate chunks, then existing expiry cleanup once at the absolute deadline.",
+    "ordinary": "Short expiry, no expiry and already expired timestamps preserve current state/callback/scheduler behaviour.",
+    "probes": "Do not call inactive-client access methods after advancing past its grant deadline to infer timer side effects; those methods retain existing requireActive cleanup. Long pre-deadline access can verify public premature rejection independently.",
+    "additionalFocusedCases": ["Malformed/empty timestamps", "Exact maximum-delay boundary", "Clock rollback and forward-access expiry", "Duplicate lifecycle calls and stale callback delivery", "Failed local cleanup cancellation and explicit retry"]
+  },
+  "controls": {
+    "scenarios": ["short-expiry","no-expiry","already-expired"],
+    "pairs": 18,
+    "rule": "Complete virtual same-runtime logical observations and measured timer/callback/reader/cache ledgers match. Normalise global event sequence/interleaving only, retaining operation, logical handle token, delay, clock, payload, error and state.",
+    "hostRule": "No full-work claim across host bindings. Retain all actual metadata, validate its constraints, replay logical states and ownership contracts; runtime handle shape/timestamps are not deterministic fields.",
+    "cost": "Timer-interface requests/cancellations/firings, callback and cleanup invocations, pending handles and reader operations. No memory/GC/CPU or real long-duration scheduling inference."
+  },
+  "verification": {
+    "source": "Freeze all tracked src inputs, package manifests, experiment scripts/configs/attributes and relevant tests/configuration; only the declared production module may change.",
+    "local": "Independent state/ledger oracle; exact-Git graph rebuilding; exact complete replay of all 96 virtual rows; semantic/ownership replay and delay-bound validation of all eight host rows; all 18 controls; every CSV cell, SVG bar and original artifact digest.",
+    "derivatives": "Per-trial CSV, correct-contract graph and pending-handle graph with host/virtual scope labelled.",
+    "liveness": "Use saved real timers for bounded driver deadlines and host-task draining, excluded from source timer accounting. Release only owned handles/clients and restore built-ins in finally."
+  },
+  "native": {
+    "engines": ["chromium","firefox","webkit"],
+    "pairsPerEngine": 52,
+    "tests": 156,
+    "observations": 312,
+    "controlPairs": 54,
+    "workers": 3,
+    "retries": 0,
+    "transport": "JSON text created inside page.evaluate, parsed once in runner; independently validate the own-member sentinel in every observation.",
+    "rule": "One invocation, all original attachments/versions retained. Validate every per-arm contract, virtual Node correspondence and same-runtime controls; host probes exercise actual Window timers. Virtual advance does not qualify 25-day wall-clock delivery or suspension/background behaviour. Windows WebKit does not qualify Apple Safari.",
+    "hostSafety": "Require absent .thimble-e2e and free 5173/8787/8790 ports. Never delete or stop pre-existing data/processes. Clean only positively identified new helper artifacts."
+  },
+  "qualification": ["Focused candidate and exact-historical substitutions", "Existing browser lifecycle/ownership/connection/cache, bundle/HEAD, layout and authorisation regressions", "Repository/Studio/Worker and explicit experiment/native types", "Package build, isolated packed consumers/browser isolation and complete built-entrypoint probes", "Canonical lifecycle/cache/protocol/configuration/evaluation docs, changelog, website/discovery and links", "Exact-publication-head full CI/CodeQL, every job/step and all PR checks"],
+  "hardGates": ["All candidate timer/lifecycle/deadline/state contracts pass", "Historical defects and all 18 complete virtual controls reproduce their specified behaviour", "Every virtual replay, host constraint/replay, derivative, source/log identity and original observation reconciles", "All 312 native observations and 54 controls qualify with zero retries/failures/flakes/skips and preserved sentinels", "No unrelated policy, format, API or source module changes", "All required local/package/docs and exact-head checks pass"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumNativeBytes":67108864,"maximumRows":104,"maximumProductionModules":1},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score after qualification; all hard gates mandatory. Disclose controlled-time limits, no immediate background-delivery guarantee, additional scheduling/clock checks, and unmeasured runtime/production effects."},
+  "sources": [{"url":"https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout#maximum_delay_value","checked":"2026-12-04","application":"Finite platform delay range and potentially late callback delivery; bounded chunks must not redefine an absolute deadline."},{"url":"https://developer.mozilla.org/en-US/docs/Web/API/Window/clearTimeout","checked":"2026-12-04","application":"Own and cancel the opaque handle, rather than leaving a terminal client's scheduled callback live."}]
+}
