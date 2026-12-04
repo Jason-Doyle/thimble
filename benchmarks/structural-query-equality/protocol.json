@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P22: Structural JSON query equality",
+  "date": "2026-12-04",
+  "baseline": "48be1414f9a55393c14a91cf3441e0c4fe3935b5",
+  "qualifiedP21Publication": "e3f6cc3497d1d3e968fd277e92c5e35d26da9576",
+  "parkedP19": "5a993edbac2bf5575c26de4ddfc664b6c0e1cfe9",
+  "publicationRule": "Publish this prospective protocol before production edits. Publish source, tests, fixtures, collector and independent verifier before the sole comparative capture. Collect from detached frozen source, retain all attempts and never overwrite original evidence. P19 and P7 remain parked.",
+  "discovery": {
+    "revision": "48be1414f9a55393c14a91cf3441e0c4fe3935b5",
+    "observation": "The exact merged-main 19-module public entrypoint miscompares equal objects containing both U+00E9 and U+0065 U+0301 property names when their insertion order is reversed. eq/in/array-contains miss the matching document; ne includes it. Four ordinary-object controls pass.",
+    "cause": "equalJson compares stableStringify outputs. That serializer sorts property names with localeCompare, which can return zero for distinct canonically equivalent names, preserving their different insertion order.",
+    "limit": "A valid-JSON semantic reproduction, not production incidence, latency or a security finding."
+  },
+  "hypothesis": "Recursively compare JSON object members by exact own enumerable names and values, with array order and primitive types preserved, rather than serialising objects with locale-sensitive key sorting.",
+  "scope": {
+    "production": ["src/query.ts"],
+    "change": "Replace only equalJson's object/array serialisation comparison with structural comparison. Compare object entry sets without member-order significance and arrays by length and element position. Keep the existing primitive/missing-value rules and omission of undefined object members.",
+    "operators": ["eq", "ne", "in", "array contains"],
+    "preserve": [
+      "String contains, primitive equality/types, null/missing distinctions and JSON query validation",
+      "Own-field semantics, array order/length, input preservation and caller-owned public client results",
+      "All ordering/collation rules, including existing object ordering",
+      "Public API, planner, candidate budgets, projections and reserved index/projection field names",
+      "Stored serialization, page bytes/addresses, index definitions and formats, envelope encoding and encryption",
+      "Cache policy, lifecycle, immutable fills, persistent reads/mutations, HEAD and bundle paths"
+    ],
+    "excluded": [
+      "Changes to shared-utils.ts or its stored-data serializer",
+      "Full RFC 8785/JCS conformance, Unicode normalisation or new string collation",
+      "P19 range-candidate predicates or requalification",
+      "Cyclic/non-JSON value support, new validation policy or accepted input limits",
+      "Dependencies, shared runtime upgrades, infrastructure, CI workflow, cloud campaigns, releases or deployment changes",
+      "Production incidence, CPU, throughput, latency, allocation-size, heap or storage/network performance claims"
+    ],
+    "compatibility": "Corrected equality can return more or fewer documents than the historical false-negative comparator, with corresponding result-copy/response work. Objects' member order is ignored; names and string values remain exact code-unit sequences, so canonically equivalent but distinct names are not merged. Array order and primitive types remain significant.",
+    "serializationBoundary": "Changing global canonical serialization would also change content addresses. That broader concern is outside this experiment; keep its source and all generated fixture page bytes unchanged between arms."
+  },
+  "matrix": {
+    "profiles": [
+      "latin-collision", "ring-collision", "ordinary-object",
+      "ordered-array", "strict-scalar", "prototype-keys"
+    ],
+    "defectProfiles": ["latin-collision", "ring-collision"],
+    "paths": ["evaluator", "trie-scan", "snapshot-scan", "trie-covered", "snapshot-covered"],
+    "permutations": [0, 1],
+    "trialsPerArm": 60,
+    "rawRows": 120,
+    "queriesPerTrial": 4,
+    "primaryQueriesPerArm": 240,
+    "budgetChecksPerTrial": 1,
+    "clock": "Date.now fixed at 2026-12-04T00:00:00.000Z plus permutation, then restored.",
+    "permutationMeaning": "Reverse object-member and document insertion order for the second case. The query operand always has the opposite object-member order; array element order is never reversed by this permutation.",
+    "data": "Two ordinary JSON documents, match and other, both kind=kept. Each has payload, group=[payload] and an independently mutable nested label using caf\\u00e9-\\u96ea. The second document differs in a value, primitive type or array order.",
+    "profileMeaning": {
+      "latin-collision": "Distinct U+00E9 and U+0065 U+0301 keys with fixed different values.",
+      "ring-collision": "Nested object/array structure with U+00C5, U+212B and U+0041 U+030A keys.",
+      "ordinary-object": "Nested ordinary ASCII-name objects, arrays, strings, booleans and null.",
+      "ordered-array": "Dense array with nested objects; the negative document reverses element order.",
+      "strict-scalar": "Numeric one versus string one, with no object equality work.",
+      "prototype-keys": "Own nested __proto__, constructor and toString members, without changing any prototype."
+    },
+    "fixtures": "Complete exact-Git public API graphs. Pure evaluator or actual ThimbleClient with MemoryObjectCache/TieredObjectCache and persistence disabled, plus a recording synthetic JSON reader. Valid hash-addressed snapshot/trie pages include required scan metadata. Covering paths use a two-ID scalar equality index on kind with payload/group/label included; no range index is used.",
+    "covering": "Evaluate kind=kept AND the structured comparison, select label with id automatic, require the index plan and exactly two scanned candidates, and prohibit document-page reads.",
+    "captureScope": "Retain every input/query, encoded fixture page and key, reference/result/error, reader/cache/memory operation, per-phase metrics, ownership probe, clone and local JSON.stringify/localeCompare input/output. No real network, encrypted IndexedDB, filesystem or provider measurement."
+  },
+  "expected": {
+    "correctIds": { "eq": ["match"], "ne": ["other"], "in": ["match"], "contains": ["match"] },
+    "historicalDefectIds": { "eq": [], "ne": ["match", "other"], "in": [], "contains": [] },
+    "candidate": "All 240 primary query outcomes are correct. Every budget-one check rejects before returning results.",
+    "baseline": "All 160 ordinary/array/scalar/prototype query outcomes are correct. All 80 collision-profile query outcomes reproduce their declared historical errors. Every budget-one check rejects.",
+    "plans": "evaluator and both scan paths retain scan/null-index/two-scanned; covering paths retain index/by-kind/two-scanned.",
+    "budgetErrors": {
+      "evaluator": "Query scan contains 2 documents, above the configured maximum of 1",
+      "snapshot-scan": "Query scan contains 2 documents, above the configured maximum of 1",
+      "trie-scan": "Query scan contains more than 1 documents",
+      "trie-covered": "Secondary index by-kind matched 2 documents, above the configured maximum of 1",
+      "snapshot-covered": "Secondary index by-kind matched 2 documents, above the configured maximum of 1"
+    },
+    "ownership": "The low-level evaluator retains its documented borrowed-input ownership and is not mutated. Public-client returned labels are mutated and requeried; sibling results, cached pages, stored fixture pages and original inputs must remain unchanged.",
+    "work": "Corrected result selection may add output clones and ownership queries in defect cases. Report complete work including those costs, not just removed local serializer calls."
+  },
+  "controls": {
+    "semanticIoCopyProfiles": ["ordinary-object", "ordered-array", "strict-scalar", "prototype-keys"],
+    "semanticIoCopyPairs": 40,
+    "semanticIoCopyRule": "Preserve complete results/errors/plans/scanned budgets, every reader/cache/memory event and payload, clones/bytes, metadata, input/state and ownership observation. Only the intentionally replaced JSON.stringify/localeCompare computation ledger and its scalar counters may differ.",
+    "completeWorkProfiles": ["strict-scalar"],
+    "completeWorkPairs": 10,
+    "completeWorkRule": "All complete same-runtime normalised observations, including local computation inputs/outputs/counts, must match.",
+    "normalisation": "Remove global event sequence/order only for multiset comparison. Preserve phase, operation, keys, payloads, errors, metadata, clone inputs/outputs and all declared scalar costs. Computation exclusions apply only to the explicitly defined semantic/I-O/copy controls.",
+    "storage": "Every paired fixture has byte-identical encoded pages, keys, hashes, metadata and definitions, including defect cases. shared-utils.ts and all other production modules must be exact-baseline unchanged.",
+    "native": "Use same-runtime controls and independent per-arm contracts; do not require equal sorting-comparison counts or global event interleaving across runtimes."
+  },
+  "capture": {
+    "source": "Normalised SHA256 identities of every tracked src input, package manifests, experiment scripts/configs/attributes and relevant tests/configuration. Retain both complete 19-module public-entrypoint executable graphs and exact Git revisions.",
+    "derivatives": "Per-trial CSV, correct-primary-query SVG and pure-evaluator serializer-work SVG generated from all observations.",
+    "independentVerification": "Reconstruct fixtures and references without production equality/serializer predicates, validate every result/state/event/cost, rebuild both exact-Git graphs, replay all 120 complete observations, verify all control ledgers, every CSV cell, both SVG graphs and every original native attachment.",
+    "retention": "One scored comparison and one original zero-retry native invocation. Retain all preparation failures and every original observation; no comparative recapture after inspecting results.",
+    "localComputation": "Count exact JSON.stringify and localeCompare calls and logical UTF-8 output/input bytes. Publish pure-evaluator query work separately from complete fixture costs. These counters do not measure allocations, CPU or latency.",
+    "liveness": "Ten-second driver deadlines fail cases without becoming performance samples. Close all owned clients, destroy caches and restore temporary built-in instrumentation in finally."
+  },
+  "native": {
+    "selection": "All six profiles and five paths, permutation zero, loading both retained exact-revision bundles per paired test.",
+    "pairsPerEngine": 30,
+    "engines": ["chromium", "firefox", "webkit"],
+    "tests": 90,
+    "observations": 180,
+    "semanticIoCopyControls": 60,
+    "completeWorkControls": 15,
+    "retries": 0,
+    "workers": 3,
+    "rule": "Record versions/default locale and all original observations. Independently validate logical/state correspondence with matching Node rows, every raw event and count contract, same-runtime controls and unchanged fixture bytes. Windows WebKit does not qualify Apple Safari.",
+    "hostSafety": "Do not start the existing e2e helper unless .thimble-e2e is absent and ports 5173/8787/8790 are free. Never delete or stop pre-existing data/processes. Remove only positively identified new helper artifacts."
+  },
+  "qualification": [
+    "Focused candidate tests and exact-historical substitutions for eq/ne/in/array-contains collision cases",
+    "Nested/dense arrays, array length/order, null/undefined object-member handling, null-prototype/own prototype-name members, exact string/key identity, primitive types and JSON validation",
+    "Both layouts' scan and covering paths, budget errors, public ownership, typed collection fallback and unchanged scalar/string/object ordering controls",
+    "Existing query, own-field, collection, browser-client/cache/connection, index, engine, ownership, bundle and HEAD regressions",
+    "Repository/Studio/Worker and explicit experiment/native types",
+    "Package build, isolated packed-consumer/browser-isolation qualification and complete built public-entrypoint probes",
+    "Canonical query/protocol/architecture/evaluation documentation, changelog, website/discovery and link validators",
+    "Exact-publication-head full CI and CodeQL, every job/step and all PR checks"
+  ],
+  "hardGates": [
+    "All 60 candidate trials and all 240 primary outcomes satisfy exact independent structural-JSON semantics",
+    "Historical trials reproduce exactly 160 correct and 80 declared incorrect primary outcomes without unrelated failures",
+    "All 40 semantic/I-O/copy controls and all ten complete-work controls preserve their declared full ledgers",
+    "Every budget rejection, plan, candidate/read bound, input/page identity and ownership contract passes",
+    "Only src/query.ts equalJson changes in production; serializers, storage bytes/addresses, ordering, planner and P19 predicates remain unchanged",
+    "Every original row, independent replay, derivative and source/log identity reconciles without omission",
+    "All 180 original native observations, 60 semantic/I-O/copy controls and 15 complete-work controls qualify with zero retries/failures/flakes/skips",
+    "All required local, native, package, docs and exact-head checks pass"
+  ],
+  "limits": {
+    "maximumRunMinutes": 15,
+    "maximumRawBytes": 67108864,
+    "maximumNativeBytes": 67108864,
+    "maximumRows": 120,
+    "maximumNewProductionModules": 1
+  },
+  "score": {
+    "threshold": 85,
+    "semanticCorrectnessAndFit": 40,
+    "compatibilityAndWork": 25,
+    "reproduction": 20,
+    "simplicity": 15,
+    "rule": "Score after qualification; all hard gates are mandatory. Disclose rare-input frequency uncertainty, temporary object-entry maps, recursion/lookup costs, added correct-result work and unmeasured runtime effects."
+  },
+  "rejectionCriteria": [
+    "Any candidate semantic, type, array, ownership, budget, metadata or declared control contract fails",
+    "Any storage serializer/address, ordering/collation, planner, public API or P19 range predicate changes",
+    "Any frozen gate/input, failed scored capture or original native observation is edited or rerun",
+    "Qualification/publication-head checks fail, evidence is incomplete or the final score is below 85",
+    "The change requires dependencies, another production module, infrastructure or migration"
+  ],
+  "sources": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8259#section-1",
+      "checked": "2026-12-04",
+      "application": "JSON objects are unordered member collections and arrays are ordered sequences."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8259#section-8.3",
+      "checked": "2026-12-04",
+      "application": "Compare decoded member names as exact Unicode code-unit sequences; do not merge canonically equivalent distinct names."
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare",
+      "checked": "2026-12-04",
+      "application": "Locale collation is language-dependent and equivalence in sort order is not member-name identity."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8785#section-3.2.3",
+      "checked": "2026-12-04",
+      "application": "Invariant canonical property sorting is distinct from locale collation. This experiment deliberately avoids changing global serialization/content addresses and makes no full JCS-conformance claim."
+    }
+  ]
+}
