@@ -370,7 +370,29 @@ function equalJson(
   ) {
     return left === right;
   }
-  return stableStringify(left) === stableStringify(right);
+  if (Array.isArray(left)) {
+    return (
+      Array.isArray(right) &&
+      left.length === right.length &&
+      left.every((item, index) => equalJson(item, right[index]!))
+    );
+  }
+  if (Array.isArray(right)) {
+    return false;
+  }
+  const leftEntries = Object.entries(left).filter(
+    ([, value]) => value !== undefined,
+  );
+  const rightEntries = new Map(
+    Object.entries(right).filter(([, value]) => value !== undefined),
+  );
+  return (
+    leftEntries.length === rightEntries.size &&
+    leftEntries.every(
+      ([key, value]) =>
+        rightEntries.has(key) && equalJson(value, rightEntries.get(key)!),
+    )
+  );
 }
 
 function orderDocuments<T extends { id: string }>(
