@@ -25,6 +25,7 @@ import {
   type PersistentObjectCache,
   type RemoteJsonObject,
   type SnapshotHead,
+  type ThimbleQuery,
   type TrieHead,
   MAX_SECONDARY_INDEX_PAGE_BYTES,
 } from "../src/index.js";
@@ -96,6 +97,80 @@ const indexes: CollectionIndexConfiguration = {
 };
 
 describe("secondary indexes", () => {
+  it.each(["snapshot", "trie"] as const)(
+    "keeps scalar predicate candidates bounded through %s writes and replacements",
+    async (layout) => {
+      const directory = await mkdtemp(path.join(os.tmpdir(), `thimble-range-predicates-${layout}-`));
+      const clients: ThimbleClient[] = [];
+      try {
+        const store = new LocalObjectStore(directory);
+        const configuration = {
+          notes: [defineIndex<JsonDocument>("by-value", ["value"], "range", { include: ["label", "marker"] })],
+        };
+        const createEngine = () => layout === "snapshot"
+          ? new ImmutableSnapshotEngine(store, 40, address, false, configuration)
+          : new ContentAddressedTrieEngine(store, 40, address, false, configuration);
+        const engine = createEngine();
+        await engine.putMany("notes", [
+          { id: "numeric", value: 2, label: { nested: ["number"] }, marker: "keep" },
+          { id: "boolean", value: true, label: { nested: ["boolean"] }, marker: "skip" },
+          { id: "empty", value: null, label: { nested: ["null"] }, marker: "skip" },
+          { id: "nfc", value: "\u00e9", label: { nested: ["nfc"] }, marker: "skip" },
+          { id: "nfd", value: "e\u0301", label: { nested: ["nfd"] }, marker: "skip" },
+        ]);
+        const open = (covered: boolean) => {
+          const delegate = objectReader(store);
+          const client = new ThimbleClient({
+            reader: { async get(key, etag) {
+              if (covered && !key.endsWith("/HEAD.json") && !key.includes("/indexes/")) {
+                throw new Error("Covered scalar query read a data page");
+              }
+              return delegate.get(key, etag);
+            } },
+            cache: new TieredObjectCache(new MemoryObjectCache(), new NullPersistentCache()),
+            headTtlMs: 10_000, collectionLayouts: { notes: layout }, collectionIndexes: configuration,
+          });
+          clients.push(client);
+          return client;
+        };
+        const queries: Array<{ where: NonNullable<ThimbleQuery<JsonDocument>["where"]>; ids: string[] }> = [
+          { where: { field: "value", operator: "gt", value: 0 }, ids: ["numeric"] },
+          { where: { field: "value", operator: "eq", value: "\u00e9" }, ids: ["nfc"] },
+          { where: { and: [{ field: "value", operator: "gt", value: 0 }, { field: "value", operator: "gt", value: "a" }] }, ids: [] },
+          { where: { field: "value", operator: "eq", value: true }, ids: ["boolean"] },
+        ];
+        for (const covered of [false, true]) {
+          const client = open(covered);
+          for (const query of queries) {
+            const result = await client.queryDocuments<JsonDocument>("notes", { version: 1, where: query.where, maxScanDocuments: 1 }, covered ? ["label"] : undefined);
+            expect(result.plan).toBe("index");
+            expect(result.scannedDocuments).toBe(query.ids.length);
+            expect(result.documents.map((document) => document.id)).toEqual(query.ids);
+          }
+        }
+        await createEngine().put("notes", "empty", {
+          id: "empty", value: 3, label: { nested: ["replacement"] }, marker: "skip",
+        });
+        for (const covered of [false, true]) {
+          const client = open(covered);
+          const result = await client.queryDocuments<JsonDocument>("notes", {
+            version: 1, where: { field: "value", operator: "gt", value: 0 }, maxScanDocuments: 2,
+          }, covered ? ["label"] : undefined);
+          expect(result.plan).toBe("index");
+          expect(result.scannedDocuments).toBe(2);
+          expect(result.documents.map((document) => document.id)).toEqual(["empty", "numeric"]);
+          await expect(open(covered).queryDocuments<JsonDocument>("notes", {
+            version: 1, limit: 1, maxScanDocuments: 1,
+            where: { and: [{ field: "value", operator: "gt", value: 0 }, { field: "marker", operator: "eq", value: "keep" }] },
+          }, covered ? ["label"] : undefined)).rejects.toThrow("matched 2 documents, above the configured maximum of 1");
+        }
+      } finally {
+        for (const client of clients) client.close();
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
+
   it.each(["snapshot", "trie"] as const)(
     "publishes optional own-field covering projections through %s writes and replacements",
     async (layout) => {

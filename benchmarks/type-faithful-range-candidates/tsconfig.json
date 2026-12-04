@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "rootDir": "../.."
+  },
+  "include": [
+    "fixtures.ts",
+    "baseline-vitest.config.ts",
+    "../../tests/range-index-predicates.test.ts",
+    "../../tests/e2e/range-index-predicates.spec.ts"
+  ]
+}

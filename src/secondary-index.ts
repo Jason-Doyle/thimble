@@ -719,10 +719,17 @@ function compareIndexedValue(
   operator: QueryComparison<JsonDocument>["operator"],
   expected: JsonPrimitive,
 ): boolean {
-  const comparison = comparePrimitive(actual, expected);
   if (operator === "eq") {
-    return comparison === 0;
+    return actual === expected;
   }
+  if (
+    (typeof actual !== "string" &&
+      typeof actual !== "number") ||
+    typeof actual !== typeof expected
+  ) {
+    return false;
+  }
+  const comparison = comparePrimitive(actual, expected);
   if (operator === "lt") {
     return comparison < 0;
   }
