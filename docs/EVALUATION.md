@@ -48,6 +48,14 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
+The [immutable-fill qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/immutable-fill-coalescing/README.md)
+examines same-key followers arriving after remote completion but before cache
+publication, overlapping fetches, warm/sequential controls, independent
+keys/clients, failure retry and logout. It retains complete phase costs,
+exact historical/candidate executable graphs, control multisets and paired
+native observations. Work reductions are controlled counts; production
+incidence, CPU, heap, encrypted persistence and latency remain unmeasured.
+
 The [HEAD publication qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/monotonic-head-publication/README.md)
 examines delayed 200/304 responses overlapping newer cached writes in both
 layouts. It changes neither TTLs nor configuration and makes no cloud-latency

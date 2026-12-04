@@ -202,6 +202,35 @@ durable logout or a latency/heap benefit. See the
 [failed-decryption qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/conditional-corrupt-cache-cleanup/README.md)
 for exact outcomes, costs, native-browser coverage and retained attempts.
 
+## Immutable read fills
+
+Within one `ThimbleClient`, a pending immutable-key fill covers its remote read
+and lifecycle-checked cache publication. Followers that still miss the cache
+share that work for snapshot pages, secondary-index pages and trie nodes.
+This suppresses duplicate fetches in the publication gap and duplicate writes
+after an overlapping fetch. Waiters share the fill's publication outcome,
+including rejection from a custom cache hook.
+
+Cache lookup happens before joining the fill. An eligible memory or persistent
+hit can return while publication finishes. Public document values remain
+independently mutable. Different keys and client instances are not combined;
+mutable HEAD and point-read bundle paths retain their separate coordination.
+
+Promises are forgotten on settlement, including failure, so this is not a
+second retained-value or negative cache. Normal policy and admission still
+apply. A later cold read can fetch again when the target was not retained.
+Logout generation checks reject queued publication after cancellation.
+
+The pending promise retains its remote value and waiters until publication
+settles. A slow or hung cache adapter can retain that work indefinitely;
+resident-cache budgets do not bound pending calls. This adds promise scheduling
+with unmeasured CPU and latency cost. It does not coordinate clients, tabs or
+authorities, and already warm or sequential workloads have no demonstrated
+work reduction. The
+[fill qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/immutable-fill-coalescing/README.md)
+records complete controlled work and native observations, without measuring
+production frequency, encrypted IndexedDB cost or network performance.
+
 ## Concurrent reads and local invalidation
 
 Within one `TieredObjectCache`, accepted same-key writes and deletes invalidate

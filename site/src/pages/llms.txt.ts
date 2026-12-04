@@ -34,7 +34,7 @@ scope and one collection.
 ## Architecture and security
 
 - [Architecture](${site.url}/docs/architecture/): Browser cache, authority, object storage, and scopes.
-- [Browser cache budgets](${site.url}/docs/browser-cache/): Opt-in IndexedDB namespace limits, quota recovery, diagnostics, measured write cost, and offline-coverage limits.
+- [Browser cache budgets](${site.url}/docs/browser-cache/): Opt-in IndexedDB namespace limits, per-client immutable-fill coalescing, quota recovery, diagnostics, measured write cost, and offline-coverage limits.
 - [In-app and separate authority deployment](${site.url}/docs/authority-deployment/): Topologies, scaling opportunities, trust boundaries, and same-origin requirements.
 - [Request-scoped authority diagnostics](${site.url}/docs/request-diagnostics/): Optional data/auth store observations, selected phases, CAS amplification, bounded delivery, measured overhead, and Worker clock limits.
 - [System diagrams](${site.url}/docs/diagrams/): Rendered trust, deployment, read, write, deletion, key, migration, Studio, and provider flows.

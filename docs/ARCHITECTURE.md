@@ -90,16 +90,23 @@ encryption. Private scopes use a versioned AES-256-GCM data key.
 10. Queries without a usable index use an explicitly bounded scan.
 11. Trie HEAD points to an immutable root, branch, and leaf path.
 12. Snapshot HEAD points to one immutable collection snapshot.
-13. The browser coalesces concurrent reads of the same immutable object and
-    overlapping cold point-read bundles for the same document within one client
-    lifecycle. Public point reads, scans and queries return independently
-    mutable document values, including nested objects and arrays.
+13. The browser coalesces a same-key immutable remote read through its
+    lifecycle-checked cache publication within one client. Overlapping cold
+    point-read bundles for the same document also share their complete fill.
+    Public point reads, scans and queries return independently mutable
+    document values, including nested objects and arrays.
 14. It re-evaluates the complete predicate, orders, limits, and returns the
     query plan with the documents. Full documents are copied after selection;
     explicit projections copy their selected fields instead.
 
 Immutable pages do not need revalidation. Their object key identifies their
 content within the scope and key version.
+
+Cache lookup precedes joining an immutable fill; an eligible hit can return
+while persistence finishes. Settled fill promises are forgotten, and different
+keys or clients remain independent. Slow or hung publication can retain pending
+values and waiters beyond resident-cache limits. See
+[immutable read fills](BROWSER-CACHE.md#immutable-read-fills) for scope and costs.
 
 Pending persistent reads cannot undo an intervening mutation made through the
 same tiered cache instance. Invalidated reads use current eligible memory or

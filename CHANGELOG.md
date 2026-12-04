@@ -6,6 +6,14 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Extended same-client immutable-read coalescing through lifecycle-checked
+  cache publication for snapshots, secondary indexes and trie nodes. Followers
+  no longer duplicate fetches during the publication gap or publish the same
+  overlapping fetch separately. Cache lookup still precedes joining, settled
+  fills are forgotten, and caller ownership, policies, remote errors and independent
+  keys/clients are preserved. Pending values and waiters remain live until
+  publication settles. Public options, defaults and stored formats are unchanged.
+
 - Fixed query comparisons, ordering and projections reading inherited
   JavaScript properties as document data. Missing optional fields such as
   `toString` no longer cause clone/sort errors, and absent `__proto__` fields
