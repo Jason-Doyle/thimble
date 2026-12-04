@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" role="img">
+<title>Desired timer-lifecycle contracts</title>
+<desc>Six virtual trials per scenario and arm; two actual host-binding trials per host scenario and arm. Counts are not timings.</desc>
+<text x="10" y="24" font-size="18">Desired timer-lifecycle contracts</text>
+<text x="10" y="48" font-size="12">Pending: after lifecycle action, first long chunk, or initial ordinary state. Blue: baseline. Green: candidate.</text>
+<rect data-group="close-before-expiry" data-arm="baseline" data-count="0" x="350" y="80" width="0.00" height="11" fill="#4267a4"/><text x="10" y="92" font-size="12">close-before-expiry: baseline 0</text>
+<rect data-group="close-before-expiry" data-arm="candidate" data-count="6" x="350" y="94" width="600.00" height="11" fill="#24834b"/><text x="10" y="106" font-size="12">close-before-expiry: candidate 6</text>
+<rect data-group="dispose-before-expiry" data-arm="baseline" data-count="0" x="350" y="130" width="0.00" height="11" fill="#4267a4"/><text x="10" y="142" font-size="12">dispose-before-expiry: baseline 0</text>
+<rect data-group="dispose-before-expiry" data-arm="candidate" data-count="6" x="350" y="144" width="600.00" height="11" fill="#24834b"/><text x="10" y="156" font-size="12">dispose-before-expiry: candidate 6</text>
+<rect data-group="logout-before-expiry" data-arm="baseline" data-count="0" x="350" y="180" width="0.00" height="11" fill="#4267a4"/><text x="10" y="192" font-size="12">logout-before-expiry: baseline 0</text>
+<rect data-group="logout-before-expiry" data-arm="candidate" data-count="6" x="350" y="194" width="600.00" height="11" fill="#24834b"/><text x="10" y="206" font-size="12">logout-before-expiry: candidate 6</text>
+<rect data-group="layout-change-before-expiry" data-arm="baseline" data-count="0" x="350" y="230" width="0.00" height="11" fill="#4267a4"/><text x="10" y="242" font-size="12">layout-change-before-expiry: baseline 0</text>
+<rect data-group="layout-change-before-expiry" data-arm="candidate" data-count="6" x="350" y="244" width="600.00" height="11" fill="#24834b"/><text x="10" y="256" font-size="12">layout-change-before-expiry: candidate 6</text>
+<rect data-group="short-expiry" data-arm="baseline" data-count="6" x="350" y="280" width="600.00" height="11" fill="#4267a4"/><text x="10" y="292" font-size="12">short-expiry: baseline 6</text>
+<rect data-group="short-expiry" data-arm="candidate" data-count="6" x="350" y="294" width="600.00" height="11" fill="#24834b"/><text x="10" y="306" font-size="12">short-expiry: candidate 6</text>
+<rect data-group="long-expiry" data-arm="baseline" data-count="0" x="350" y="330" width="0.00" height="11" fill="#4267a4"/><text x="10" y="342" font-size="12">long-expiry: baseline 0</text>
+<rect data-group="long-expiry" data-arm="candidate" data-count="6" x="350" y="344" width="600.00" height="11" fill="#24834b"/><text x="10" y="356" font-size="12">long-expiry: candidate 6</text>
+<rect data-group="no-expiry" data-arm="baseline" data-count="6" x="350" y="380" width="600.00" height="11" fill="#4267a4"/><text x="10" y="392" font-size="12">no-expiry: baseline 6</text>
+<rect data-group="no-expiry" data-arm="candidate" data-count="6" x="350" y="394" width="600.00" height="11" fill="#24834b"/><text x="10" y="406" font-size="12">no-expiry: candidate 6</text>
+<rect data-group="already-expired" data-arm="baseline" data-count="6" x="350" y="430" width="600.00" height="11" fill="#4267a4"/><text x="10" y="442" font-size="12">already-expired: baseline 6</text>
+<rect data-group="already-expired" data-arm="candidate" data-count="6" x="350" y="444" width="600.00" height="11" fill="#24834b"/><text x="10" y="456" font-size="12">already-expired: candidate 6</text>
+<rect data-group="host-close" data-arm="baseline" data-count="0" x="350" y="480" width="0.00" height="11" fill="#4267a4"/><text x="10" y="492" font-size="12">host-close: baseline 0</text>
+<rect data-group="host-close" data-arm="candidate" data-count="2" x="350" y="494" width="200.00" height="11" fill="#24834b"/><text x="10" y="506" font-size="12">host-close: candidate 2</text>
+<rect data-group="host-dispose" data-arm="baseline" data-count="0" x="350" y="530" width="0.00" height="11" fill="#4267a4"/><text x="10" y="542" font-size="12">host-dispose: baseline 0</text>
+<rect data-group="host-dispose" data-arm="candidate" data-count="2" x="350" y="544" width="200.00" height="11" fill="#24834b"/><text x="10" y="556" font-size="12">host-dispose: candidate 2</text>
+<text x="10" y="610" font-size="12">Virtual advance does not measure long-duration wall-clock delivery, background suspension, CPU or memory.</text>
+</svg>
