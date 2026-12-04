@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "f47d0e830c41a42c3f761b4a77bc425c909cf3c1",
+  "baseline": "7220ab5489ae757a758da83a05b1e6c31700c662",
+  "protocolSha256": "190292d586c0c5cf3a686a8d21f0a20b3e5eb23957699d4edb733eabc7492943",
+  "frozenInputs": 80,
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26200",
+    "node": "v22.22.2",
+    "playwright": "1.63.0",
+    "browserVersions": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    }
+  },
+  "focused": [
+    {
+      "file": "p18-candidate-initial.json",
+      "role": "Initial candidate fixture attempt; 18 browser groups exposed a fixture call to a non-exported encoder. Corrected before freezing; no comparative capture.",
+      "bytes": 55807,
+      "sha256": "20817372fb3429e25b9ff5580dd619a82972574d571f1de721382c5644b77a09",
+      "total": 85,
+      "passed": 67,
+      "failed": 18,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p18-candidate-controls.json",
+      "role": "Corrected candidate plus existing controls before real-engine expansion",
+      "bytes": 83017,
+      "sha256": "67c5f0861d613eebef7b3bedecd2785209f3c030e082142bd5ba5138374785ad",
+      "total": 256,
+      "passed": 256,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p18-exact-baseline.json",
+      "role": "Historical focused negative comparison before real-engine expansion",
+      "bytes": 109317,
+      "sha256": "eb9300dc0fe5376604f33135b27084ce1813f1206ffe3b0bee9b429add68648e",
+      "total": 85,
+      "passed": 49,
+      "failed": 36,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p18-candidate-controls-expanded.json",
+      "role": "Final candidate and existing controls, including snapshot/trie covering writes and replacements",
+      "bytes": 83675,
+      "sha256": "78b240c68f445dd8ad9a8849d7f68eb2f3d806e2d1d87d3422e07728651b5ffc",
+      "total": 258,
+      "passed": 258,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p18-exact-baseline-expanded.json",
+      "role": "Final historical focused/index comparison, with expected failures",
+      "bytes": 119604,
+      "sha256": "8078235da75084922f02b4a25a57cf8a57c1e98dab862352a73540968de4a9e0",
+      "total": 112,
+      "passed": 74,
+      "failed": 38,
+      "skipped": 0,
+      "runtimeErrors": 0
+    }
+  ],
+  "independentReplay": [
+    {
+      "verified": true,
+      "rows": 2592,
+      "pairs": 1296,
+      "controls": 720,
+      "sourceInputs": 80,
+      "clones": 12600,
+      "readerCalls": 1416
+    },
+    {
+      "nativeVerified": true,
+      "cases": 108,
+      "versions": {
+        "chromium": "153.0.8010.12",
+        "firefox": "155.0",
+        "webkit": "26.6"
+      }
+    }
+  ],
+  "comparative": {
+    "rows": 2592,
+    "pairs": 1296,
+    "controls": 720,
+    "baselineCorrect": 918,
+    "candidateCorrect": 1296,
+    "gates": {
+      "sourceUnchanged": true,
+      "allCandidateContracts": true,
+      "ordinaryControls": true,
+      "completePairs": true,
+      "noCandidateFunctionClones": true,
+      "historicalFailures": true,
+      "withinLimits": true
+    }
+  },
+  "native": {
+    "cases": 108,
+    "stats": {
+      "startTime": "2026-12-03T22:28:34.326Z",
+      "duration": 41746.264,
+      "expected": 108,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "runner": {
+      "file": "p18-native.json",
+      "bytes": 507372,
+      "sha256": "2424f9a105848992fd50cf1af6ceb7d6538a473ff6e5d2f0d2c0c35642c1595e"
+    }
+  },
+  "builtPublicEntrypoint": {
+    "sourceCommit": "f47d0e830c41a42c3f761b4a77bc425c909cf3c1",
+    "complete": true,
+    "cases": [
+      {
+        "id": "query/eq-object/__proto__/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "2da39d781f86212a18a3d523d52a05d8999ee4144e27f3becd4fc7a7267182bb"
+      },
+      {
+        "id": "query/eq-object/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "a8abf92f6d5d2ada12abd77ee5f4f056537343440d59955d2c03033800049d31"
+      },
+      {
+        "id": "query/eq-object/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "a3de32c39c5328a5b2ae4fc4ae00a9338914786f2a4a37db85d53ca45f40eb92"
+      },
+      {
+        "id": "query/ne-object/__proto__/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "870acebc3fa95cf593e29cc396d43e31bd83083c65f5bd7498af16bf44476721"
+      },
+      {
+        "id": "query/ne-object/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "64925acf8779a04888c6dd6912d3a34ffddee53e146441abc19970ac40213559"
+      },
+      {
+        "id": "query/ne-object/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "b5b08a852367b360e1ebe15350601c70a9a33f4219c5be68cd19134e2c792a67"
+      },
+      {
+        "id": "query/in-object/__proto__/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "aaf83b1f83a9ba44d531d82c3ec1080df19f8d8ea11c62e2169d05dac3376db1"
+      },
+      {
+        "id": "query/in-object/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "d6747b20ac7e90e67d3cb0980fdb5dcf20b3bbc8bda56e708d2972cffb518c2d"
+      },
+      {
+        "id": "query/in-object/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "ee387cd42c2d9cc2e7ffb02775d0e836942227cd491ce9369261b2277f7d7528"
+      },
+      {
+        "id": "query/and-not/__proto__/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "1aff2ece131168a4360c3a635b67da4f4227785abe7b2084ee1285127e21502d"
+      },
+      {
+        "id": "query/and-not/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "52973b886fb2e20124d6f717cce8a06147ec8701d36ac5cc0383185d5def84de"
+      },
+      {
+        "id": "query/and-not/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "93533541d62ed8ce13f280591cc1ed922ad62c9cb60fe6b33adc072b902699b0"
+      },
+      {
+        "id": "query/order-asc/__proto__/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "b087a2f77d8af7874845eda6220f4a1467d87e59e8a3eacdcc7414f78d14293b"
+      },
+      {
+        "id": "query/order-asc/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "c4abf68dc2819c2f52a0c6c2cd0b1c47dcd3121c31bc7ebf4da90848ee27d4d5"
+      },
+      {
+        "id": "query/order-asc/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "6fb99f14248eef8a002aaa0ab4fd240e5c5f298d7bb3f82acb8079d2f593251e"
+      },
+      {
+        "id": "query/order-desc/__proto__/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "9be9ac555f290c47304137d9283e7ca82a73f572eab90d362a23535fc47b2a8b"
+      },
+      {
+        "id": "query/order-desc/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "f778141d7bad83db8660d94ba3da578b132e5afba0955c3b87ce876cc17196a8"
+      },
+      {
+        "id": "query/order-desc/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "db94b2876cbb52c1c9cba5b0fdb80bb72d4ca6b32b3e714b41dceb9ac3b89f62"
+      },
+      {
+        "id": "projection/collection-projection/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "bcda09148fa77f22f72686396f4fc38eded8951b43ba3e1156fe4f84843e8003"
+      },
+      {
+        "id": "projection/collection-projection/hasOwnProperty/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "7d8ad05028ca4154d6b423077c61ee2bcdc6ca108832a58adac8af4fc5f1ddbd"
+      },
+      {
+        "id": "projection/collection-projection/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "0f97d1ed2a4539928771e536b6e44401e28670cd261799db849d5a0d6cb1792c"
+      },
+      {
+        "id": "projection/browser-point-projection/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "f79d640e536a69d2faa19a9c4735e8ca2ff6f4467b3bb8be21e738b85a49069b"
+      },
+      {
+        "id": "projection/browser-point-projection/hasOwnProperty/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "4d8846a5ca1405b79ecbd78c9ee1030ecc36680b21441875849631e78c3921de"
+      },
+      {
+        "id": "projection/browser-point-projection/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "da6f5f18664c74baaf9a7cd1ba342c54898ac47ed5bc27c60bd356a90661fdda"
+      },
+      {
+        "id": "projection/browser-scan-projection/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "d0df4a36852a5ef3ac1cd85fbbe85e33e221abb89e9c9a1d4ce2c0845475cd4b"
+      },
+      {
+        "id": "projection/browser-scan-projection/hasOwnProperty/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "a2eabb56d7a56df1aeb9a186b8f208156371e85ef0d56457fd3c35f598485674"
+      },
+      {
+        "id": "projection/browser-scan-projection/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "b080a8b429bd103db983a443a03310d9224d164f61cd2ee9dcc19d18bb816157"
+      },
+      {
+        "id": "projection/covering-build-roundtrip/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "2b44ca14da933edb670adbd4056983b7aee8208ddb3bd0a31cdf780a46f4c866"
+      },
+      {
+        "id": "projection/covering-build-roundtrip/hasOwnProperty/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "947020e4a2028855c6350e4d6e3812128ce3927b283a10bcc91bf547d2f6972d"
+      },
+      {
+        "id": "projection/covering-build-roundtrip/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "cd49eba3c1c3c6816daa8ae42278adf0462ca5da5fc5d56945751aca19620e8f"
+      },
+      {
+        "id": "projection/covering-update/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "71a80152e991eb6955bc9e1e7bfaae7ec5bf7809f1093cfa7f333e14f854e603"
+      },
+      {
+        "id": "projection/covering-update/hasOwnProperty/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "faccf8c4cfcbe27cdbe82886ac7d15e348705805cf75ad4b3945d632b702396a"
+      },
+      {
+        "id": "projection/covering-update/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "f6fad39c9d16814a370c6071ed3799ebae0361a8b694c78ddb655363c6823752"
+      },
+      {
+        "id": "projection/covered-browser-projection/toString/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "a8652d650bba28bddf921eecf18c75514eef4827b98d0a3b28f4ced76a818c5f"
+      },
+      {
+        "id": "projection/covered-browser-projection/hasOwnProperty/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "74f2f1cb6db0c4e81333b2e00738522b46bd4e21ec31f37f66c4168cb93437a9"
+      },
+      {
+        "id": "projection/covered-browser-projection/title/mixed/multibyte/0",
+        "correct": true,
+        "observationSha256": "6c95347fd046dd8464c24aee8aae88c819a03fb18394c5209ca5a63f9074d759"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "sourceCommit": "f47d0e830c41a42c3f761b4a77bc425c909cf3c1",
+      "startedAt": "2026-12-03T22:32:20.4359396Z",
+      "commands": [
+        {
+          "command": "npm run build:package",
+          "exitCode": 0
+        },
+        {
+          "command": "npm run verify:package",
+          "exitCode": 0
+        },
+        {
+          "command": "Built public-entrypoint 36-case probe",
+          "exitCode": 0
+        }
+      ],
+      "finishedAt": "2026-12-03T22:32:39.6566320Z"
+    },
+    {
+      "sourceCommit": "f47d0e830c41a42c3f761b4a77bc425c909cf3c1",
+      "startedAt": "2026-12-03T22:36:24.0022549Z",
+      "commands": [
+        {
+          "command": "npm run verify:docs",
+          "exitCode": 0
+        },
+        {
+          "command": "node --test site repository links",
+          "exitCode": 0
+        }
+      ],
+      "finishedAt": "2026-12-03T22:36:24.5068197Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "local-2026-12-03.json",
+      "bytes": 14318939,
+      "sha256": "aa7494c7dbdabb31b29584e986014f2b45453af86e81f24f2936e39c2aa6c611"
+    },
+    {
+      "file": "local-2026-12-03-trials.csv",
+      "bytes": 259026,
+      "sha256": "b782e4b2f947bc7f639b396d174bf114fc827008ce8491eab87f35508950a10f"
+    },
+    {
+      "file": "local-2026-12-03-contracts.svg",
+      "bytes": 4788,
+      "sha256": "dd48d022d8417db2e7e5326f7e343e5f3714d07566d1390246d2fc1a7e2617bc"
+    },
+    {
+      "file": "local-2026-12-03-outcomes.svg",
+      "bytes": 2821,
+      "sha256": "d00754ee1dce7deb619036cfe9043dcb69a62dde031352e485a1324c22f5aaba"
+    },
+    {
+      "file": "native-2026-12-03.json",
+      "bytes": 702798,
+      "sha256": "a588e25efc1e274b5b794c6aaddab8cc62ae323b96fe4dc362049936e5681b1a"
+    }
+  ],
+  "retainedLogs": [
+    {
+      "file": "p18-built-entrypoint.log",
+      "bytes": 104,
+      "sha256": "ac52ac6365224fe0201a889873b8cb8f083dcafd4c8ba417f23400ebf2041340"
+    },
+    {
+      "file": "p18-candidate-controls-expanded.log",
+      "bytes": 533,
+      "sha256": "17d6b0168b0105e83238231bcc4ec0bde002a6f9c778ee2f9aa02879e14935db"
+    },
+    {
+      "file": "p18-candidate-controls.log",
+      "bytes": 515,
+      "sha256": "5ff4a867adc157bc7486f3e7f96d47d42533235e64d171df09b1293f76cad587"
+    },
+    {
+      "file": "p18-candidate-initial.log",
+      "bytes": 342,
+      "sha256": "c1e831014004dfbd38cb323d56f59dc260e93db31ae6e88a0953b9a2fcaf96e7"
+    },
+    {
+      "file": "p18-capture.log",
+      "bytes": 4187,
+      "sha256": "22d3e4c5bcd6019ee7593617cfa99ad4a3d773cd4727144bdcbe05946f104a69"
+    },
+    {
+      "file": "p18-docs.log",
+      "bytes": 127,
+      "sha256": "7892b85f613e908604241a07eec70f713964c140c01fa09dd3f22bb2a00472ca"
+    },
+    {
+      "file": "p18-exact-baseline-expanded.log",
+      "bytes": 138,
+      "sha256": "31e52996d5b6ac1dd13ed6a1fb9c6b5d8edd0566706986ffe1da4e5ecb820bbd"
+    },
+    {
+      "file": "p18-exact-baseline.log",
+      "bytes": 129,
+      "sha256": "928d854d42b2901ee342955078830d32e11875e74db91ffb667ebc6482c7da5e"
+    },
+    {
+      "file": "p18-fixture-types-initial.log",
+      "bytes": 1065,
+      "sha256": "035d76fd9c015efa975e1702da817749f834a0f1d08c66d8ce04010bc894c92a"
+    },
+    {
+      "file": "p18-independent-replay-native.log",
+      "bytes": 222,
+      "sha256": "2292d956273e477599bf311dec23a3e1e32fcfcb1f8867a79813bda58fbe9ebb"
+    },
+    {
+      "file": "p18-independent-replay.log",
+      "bytes": 111,
+      "sha256": "4d76d82130e2f1456ea5b4c366fe7339717a566bef3b6145cb53c50b9f286e2b"
+    },
+    {
+      "file": "p18-native.log",
+      "bytes": 14874,
+      "sha256": "07bf93ae1594db2ac48995492d02ff6bd9bb113dc68c8777c38dead2e4b07fd6"
+    },
+    {
+      "file": "p18-package-build.log",
+      "bytes": 830,
+      "sha256": "3613e4e409299e788f7e876b7502c6290dc5292737eb74d6854a3c7b11d36f17"
+    },
+    {
+      "file": "p18-package-verify.log",
+      "bytes": 366,
+      "sha256": "d03e11077f6aad5d0bbba86a07513b5c5ba3f94cec399e7c5da491d01d452242"
+    },
+    {
+      "file": "p18-preflight.log",
+      "bytes": 104,
+      "sha256": "b89d49893b13b38c4abc712f6f142caa760c916878291fee909895dc8b891f08"
+    },
+    {
+      "file": "p18-repository-links.log",
+      "bytes": 524,
+      "sha256": "97b50487fdadde4e0a6001254ce37c4a4dc2cc5e8dc4d70f77d0eea4645ead55"
+    },
+    {
+      "file": "p18-types.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    }
+  ],
+  "attempts": {
+    "comparative": 1,
+    "native": 1,
+    "focusedReports": 5,
+    "initialTypes": "Initial explicit check found a fixture-only encoder API mistake, a generic record cast and missing test type parameters; all corrected before source freeze.",
+    "initialCleanup": "The first metadata check blocked deletion because PowerShell rebound typed UTC dates as local strings. Original UTC bounds and flat item enumeration then verified exactly three generated paths; no key contents were read.",
+    "preflight": "36 selected candidate recipes independently checked; exact complete baseline/candidate public source graphs compiled before capture."
+  },
+  "publication": "Exact-publication-head normal CI and CodeQL remain mandatory; consult the pull-request checks."
+}

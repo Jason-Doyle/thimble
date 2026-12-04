@@ -11,6 +11,7 @@ import type {
 import {
   createDictionary,
   encodeJson,
+  ownValue,
   validateName,
 } from "./shared-utils.js";
 import {
@@ -531,8 +532,9 @@ function projectIndexDocument(
     ...definition.fields,
     ...(definition.include ?? []),
   ]) {
-    if (document[field] !== undefined) {
-      projection[field] = structuredClone(document[field]);
+    const value = ownValue(document, field);
+    if (value !== undefined) {
+      projection[field] = structuredClone(value);
     }
   }
   if (

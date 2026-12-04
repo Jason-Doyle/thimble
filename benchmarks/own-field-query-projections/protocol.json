@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P18: own-field query and projection semantics",
+  "baseline": "7220ab5489ae757a758da83a05b1e6c31700c662",
+  "scope": "Use the existing ownValue helper when evaluating/order-comparing document fields and constructing covering, browser and collection-fallback projections. No public API, allowed field-name change, index format/version, query operator, collation, limit, planner, cache policy, dependency, infrastructure, CI workflow or shared-host runtime change.",
+  "hypothesis": "Treating absent own fields as missing, rather than reading Object.prototype, prevents inherited-method clone/sort exceptions and false object-equality matches without changing existing own-field results or projection ownership.",
+  "discovery": "On the exact P17 merge, four allowed prototype-method field names each fail both mixed-presence ordering and covering-index construction (eight exceptions); ordinary title controls pass. A __proto__ == {} query also matches a plain JSON document without that own field. No Object.prototype mutation, custom prototype, getter, proxy or malformed JSON is needed.",
+  "rules": [
+    "Only directly owned document fields participate in comparisons, ordering and projections. Existing missing-versus-null behaviour, missing-field ordering and ID tie-breaking remain unchanged.",
+    "Preserve genuine own fields that shadow prototype names, including JSON-parsed __proto__ values in queries. Do not prohibit currently permitted query fields.",
+    "Retain the existing projection/index rejection of __proto__, prototype and constructor. Do not weaken other validation, bounds or covering limits.",
+    "Projection fields remain detached from source documents. Omitting an absent field must not manufacture a property or clone an inherited function.",
+    "Apply the same lookup rule to the normal browser client, the typed collection fallback and covering-index build/update. Preserve result metadata, routing, read counts and cloning for already-correct controls.",
+    "Query evaluation itself retains its existing input/output ownership; this is not a new deep-copy guarantee for the standalone evaluator.",
+    "Do not change arbitrary custom-prototype/class/getter behaviour beyond own-field lookup, repair existing persisted indexes, alter locale comparison, promise new performance, or imply observed production incidence."
+  ],
+  "matrix": {
+    "query": {
+      "fields": ["__proto__", "constructor", "toString", "valueOf", "title", "_custom"],
+      "recipes": ["eq-object", "ne-object", "in-object", "and-not", "order-asc", "order-desc"]
+    },
+    "projection": {
+      "fields": ["toString", "valueOf", "hasOwnProperty", "toLocaleString", "title", "_custom"],
+      "recipes": ["collection-projection", "browser-point-projection", "browser-scan-projection", "covering-build-roundtrip", "covering-update", "covered-browser-projection"]
+    },
+    "availability": ["absent", "mixed", "present"],
+    "payloads": ["ascii", "multibyte"],
+    "replicates": 3,
+    "documentsPerTrial": 4,
+    "trialsPerFamilyPerArm": 648,
+    "trialsPerArm": 1296,
+    "documents": "IDs a/b/c/d, status ready; a/d have {} and b/c have {label: payload} when present. Mixed retains own fields only on a/c. Three fixed input permutations; fresh JSON-parsed documents per trial. Covering-update starts with all fields present, then replaces all four documents with the selected availability.",
+    "querySemantics": "Compare against {} for eq/ne; in uses [{},{label:payload}]; and-not combines status==ready with not(field=={}). Ordering uses the selected field with existing locale comparison and ID ties; missing values retain the existing ascending-last/descending-first rule.",
+    "transport": "No network or disk object store. Browser paths use real ThimbleClient snapshot/covering reads against an in-process JSON reader with synthetic HEAD, snapshot and index objects. The covering query must not read the snapshot data page. Persistent storage is a no-op delegate, not an encrypted IndexedDB qualification.",
+    "clock": "Fix Date.now per trial to 2026-12-03T00:00:00.000Z plus replicate milliseconds, restoring it afterwards. Retain all cache metadata and clone inputs/results in raw evidence. No wall-clock performance inference.",
+    "measurement": "Capture exact inputs, query, result or error name/message, synthetic reader calls/responses, all structuredClone attempts/results, ownership mutation probes and unchanged-input checks. Alternate baseline/candidate execution by trial index.",
+    "ordinaryControls": "Every title/_custom trial and every all-present trial must pass historically and match candidate results, metadata, complete reader observations and clone work exactly. Additional historically correct cases are reported as observed.",
+    "reference": "Construct expectations independently from own property descriptors and explicit ID/value lists, not production ownValue, projection or query helpers. The independent verifier reconstructs every recipe/input and expected result without importing the collector/fixtures.",
+    "graphs": [
+      "Contract passes for baseline and candidate by all twelve recipes.",
+      "Returned-correct, returned-incorrect and thrown outcomes by family from every raw row."
+    ],
+    "timers": "Diagnostic run limits only; no latency, throughput, heap, GC, provider-cost or production-frequency claim."
+  },
+  "hardGates": [
+    "All 1296 candidate trials match the independently reconstructed result, metadata, own-field presence, input preservation and projection ownership contracts.",
+    "Historical discovery failures reproduce. Every ordinary-field/all-present control passes both arms with identical results, reader observations and clone work.",
+    "No inherited function is cloned by a candidate projection. Genuine own shadowing values survive; null, false, zero, empty strings, arrays, nested values, null-prototype own records and invalid field restrictions receive focused coverage.",
+    "Covering build/JSON roundtrip/update preserve index entries, optional-field omission, document membership and coverage. Fully covered browser queries read HEAD/index only.",
+    "Each Chromium, Firefox and WebKit run qualifies all twelve recipes using three preselected fields per family, mixed availability, multibyte payload and replicate zero: 36 cases per engine, 108 total. Windows WebKit does not qualify Apple Safari.",
+    "Focused tests and existing query, collection, secondary-index, browser ownership/client/factory controls, repository/Studio/Worker types, explicit fixture types, package exports and canonical documentation pass.",
+    "Freeze and push source/collector/tests before the sole comparative capture. Use complete exact historical and candidate source graphs, record all frozen inputs/tool versions, preserve all raw attempts, and independently verify every row, CSV cell and both graphs.",
+    "Exact-publication-head normal CI and CodeQL must pass before a merge recommendation. Leave the independent PR unmerged for human review."
+  ],
+  "native": {
+    "queryFields": ["__proto__", "toString", "title"],
+    "projectionFields": ["toString", "hasOwnProperty", "title"],
+    "availability": "mixed",
+    "payload": "multibyte",
+    "replicate": 0,
+    "engines": ["chromium", "firefox", "webkit"],
+    "casesPerEngine": 36,
+    "total": 108
+  },
+  "mergeDecision": {
+    "threshold": 85,
+    "allHardGatesMandatory": true,
+    "weights": {
+      "semanticCorrectnessAndFit": 40,
+      "compatibilityAndWork": 25,
+      "reproducibleEvidence": 20,
+      "scopeAndSimplicity": 15
+    },
+    "benefitCriterion": "Restore JSON own-field semantics for valid query/projection inputs using a small shared-helper correction, with no format migration or configuration.",
+    "costBoundary": "Each changed lookup adds an Object.hasOwn check. Corrected cases can complete cloning/reads that previously threw or returned wrong data. Do not present fewer errors as a measured speedup or a general security guarantee."
+  },
+  "limits": {
+    "network": false,
+    "maximumRunMinutes": 10,
+    "overwriteEvidence": false,
+    "maximumRows": 2592
+  },
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify",
+    "https://github.com/Jason-Doyle/thimble/blob/7220ab5489ae757a758da83a05b1e6c31700c662/src/query.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/7220ab5489ae757a758da83a05b1e6c31700c662/src/secondary-index.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/7220ab5489ae757a758da83a05b1e6c31700c662/src/browser/client.ts",
+    "https://github.com/Jason-Doyle/thimble/blob/7220ab5489ae757a758da83a05b1e6c31700c662/src/browser/collection.ts"
+  ]
+}

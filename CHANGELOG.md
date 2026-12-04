@@ -6,6 +6,13 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Fixed query comparisons, ordering and projections reading inherited
+  JavaScript properties as document data. Missing optional fields such as
+  `toString` no longer cause clone/sort errors, and absent `__proto__` fields
+  no longer match inherited empty objects. Own shadowing values remain
+  supported. Existing reserved index/projection names, formats, public APIs,
+  planner, collation and limits are unchanged.
+
 - Fixed an empty raw memory-cache key blocking LRU eviction when eldest.
   Entry/byte budgets now evict it normally; empty keys remain supported.
   Direct raw caches and shared roots containing such a key are affected.

@@ -101,6 +101,11 @@ contain only `id`, index key fields, and up to eight explicitly declared
 included fields. Each projection is limited to 64 KiB decoded. Ordinary
 queries ignore projections and still load complete documents.
 
+Comparison/order lookups and all projection paths use directly owned document
+fields. Missing selected fields are omitted rather than copied from JavaScript
+prototypes; genuine own shadowing values remain JSON data. Existing reserved
+index/projection field rejections and the stored page format are unchanged.
+
 Every complete index page is limited to 4 MiB decoded. The authority validates
 the page before writing changed document objects, and browser clients use the
 authenticated HEAD `decodedBytes` value to avoid downloading oversized or
