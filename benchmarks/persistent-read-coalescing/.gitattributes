@@ -1,3 +1,4 @@
 .gitattributes text eol=lf
 results/*.svg text eol=lf
 results/native-*.json -text -diff
+preparation/*.patch -text -diff

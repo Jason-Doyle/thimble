@@ -1,21 +1,29 @@
 {
   "schemaVersion": 1,
+  "revision": 2,
   "experiment": "P21: Coalescing overlapping persistent-cache reads",
   "date": "2026-12-04",
   "baseline": "8e35a70a587b9b9e66d77a2fa1afbf751ef03df2",
   "qualifiedP20Publication": "c2e85729af5c7ffd196026556d30ed1e600a24f9",
   "parkedP19": "5a993edbac2bf5575c26de4ddfc664b6c0e1cfe9",
   "publicationRule": "Publish this prospective protocol before production edits. Publish source, tests, fixtures, collector and independent verifier before the sole comparative capture. Collect from detached frozen source, retain every attempt and never overwrite original evidence. P19 and P7 remain parked; this does not retry or relax their gates.",
+  "preparation": {
+    "firstProtocol": "e30150dcca3ae6ecf128888b25321ca59203b3de",
+    "status": "Superseded before source freeze, comparative collection or native qualification",
+    "finding": "The broad first prototype passed 34 new cache cases but four existing both-layout/policy client hydration cases timed out. A separate deterministic eight-observation counterexample proves that HEAD publication joins an earlier held persistent read, whereas baseline publication proceeds independently.",
+    "retention": "Preserve preparation/first-prototype.patch and preparation/first-prototype.json, including both exact 19-module executable graphs and all observations. Original focused/type failure reports remain retained with their identities.",
+    "revisionRule": "Publish this narrowed revision before implementing its production exclusion. Keep HEAD.json and current.json reads independent, without changing publication code or weakening the four existing client tests. All metadata-head specifications become complete-work controls. No scored/native capture has run, and the original prospective protocol remains available at its exact commit."
+  },
   "discovery": {
     "revision": "8e35a70a587b9b9e66d77a2fa1afbf751ef03df2",
     "observation": "The exact merged-main 19-module public entrypoint issues two PersistentObjectCache.get calls for two same-key TieredObjectCache.get calls while their persistent responses are held. Results and memory are correct and independently owned; active distinct-key bookkeeping drains to zero.",
     "source": "pendingReads currently shares only a reader count and invalidation identity. Each waiter invokes the persistent delegate separately, including its IndexedDB lookup, decryption and JSON decoding when using the built-in adapter.",
     "limit": "A controlled structural reproduction, not a production frequency or latency measurement."
   },
-  "hypothesis": "One persistent-read promise per active key and invalidation generation can remove duplicate delegate reads while preserving best-effort failure handling, per-caller metrics, independent mutable results, cache admission and mutation fences.",
+  "hypothesis": "One persistent-read promise per active non-publication-metadata key and invalidation generation can remove duplicate delegate reads while preserving best-effort failure handling, per-caller metrics, independent mutable results, cache admission, mutation fences and independent HEAD publication progress.",
   "scope": {
     "production": ["src/browser/cache.ts"],
-    "change": "Extend the existing active pending-read token with a shared delegate promise. Preserve per-caller hydration, eligibility checks and metrics. Give every concurrently returned cache entry an independent JSON object; do not expose one shared mutable entry to multiple callers.",
+    "change": "Extend the existing active pending-read token with a shared delegate promise except for keys ending in /HEAD.json or /current.json. Those publication-metadata reads remain independent. Preserve per-caller hydration, eligibility checks and metrics. Give every concurrently returned cache entry an independent JSON object; do not expose one shared mutable entry to multiple callers.",
     "preserve": [
       "Existing interfaces, options, defaults, storage keys, encrypted formats and algorithms",
       "Set/delete, memory/all-cache clear, destroy and changed-policy invalidation",
@@ -24,7 +32,7 @@
       "Warm hits, sequential cold reads, disabled/filtered policies and memory rejection",
       "Best-effort persistent failure, synchronous custom-get throws and memory-only fallback",
       "Caller-owned cache and public-client results, input preservation and future cache reuse",
-      "HEAD publication, immutable remote fills, bundle paths and persistent mutation ordering"
+      "Independent HEAD/current metadata reads, HEAD publication, immutable remote fills, bundle paths and persistent mutation ordering"
     ],
     "excluded": [
       "P19 predicate changes or requalification and the parked P7 cloud campaign",
@@ -33,7 +41,7 @@
       "Dependencies, shared runtime upgrades, infrastructure, CI workflow or deployment changes",
       "Latency, throughput, heap, allocation-size, production incidence or provider-cost claims"
     ],
-    "compatibility": "Overlapping same-key custom get hooks follow active read generations rather than caller count. Waiters share a read snapshot or failure. A custom delegate requiring one side effect or a distinct progressive snapshot per logical caller is a poor fit. This is cache coordination, not read linearizability."
+    "compatibility": "Overlapping same-key custom get hooks outside the explicit HEAD/current exclusions follow active read generations rather than caller count. Waiters share a read snapshot or failure. A custom delegate requiring one side effect or a distinct progressive snapshot per logical caller is a poor fit. No generic immutability or read linearizability is inferred from arbitrary custom keys."
   },
   "matrix": {
     "recipes": [
@@ -75,6 +83,7 @@
   },
   "expectedExerciseWork": {
     "tuple": ["persistent delegate get calls, including any post-settlement retry"],
+    "metadataExclusion": "For every head-shape specification, candidate get counts equal historical counts, not the shared counts below. The entire normalised observation is an unchanged control. The shared candidate counts below apply only to branch shape.",
     "overlapping-hit": { "baseline": "fanout", "candidate": 1 },
     "overlapping-miss": { "baseline": "fanout+1", "candidate": 2 },
     "sequential-cold": { "baseline": "fanout", "candidate": "fanout" },
@@ -88,11 +97,12 @@
     "invalidated-destroy": { "baseline": "fanout", "candidate": 1 },
     "invalidated-policy": { "baseline": "fanout", "candidate": 1 },
     "native": "Each built-in hit performs one objects-store get and one decrypt; each miss performs one objects-store get and no decrypt. Generation replacement and explicit mutations add their declared work. No extra storage retry is permitted.",
-    "ownershipCopies": "Copies needed to detach returned shared entries are a mandatory cost, not a regression to hide. Singleton/unchanged controls must add no JS clones. Report all JS clone inputs/outputs and bytes; show native extra explicit copies alongside reduced intrinsic object-store gets and decryptions. Preserve per-caller hydration and public cache metrics."
+    "ownershipCopies": "Copies needed to detach returned shared branch entries are a mandatory cost, not a regression to hide. Singleton/unchanged/head-metadata controls must add no JS clones. Report all JS clone inputs/outputs and bytes; show native extra explicit copies alongside reduced intrinsic object-store gets and decryptions. Preserve per-caller hydration and public cache metrics."
   },
   "controls": {
     "recipes": ["sequential-cold", "warm-hit", "different-keys", "different-instances"],
-    "pairs": 128,
+    "additionalControls": "Every head-shape specification, including all eight safety cases, is also a complete-work control.",
+    "pairs": 200,
     "rule": "Complete same-runtime normalised observations must match: outcomes, metadata, inputs, ownership, memory/persistent state, every phase/op/key/owner event and clone input/output/error, all metrics and work counts.",
     "normalisation": "Remove only global event order/sequence and sort keyed observations for multiset comparison. Native backend identifiers and environment are attachment metadata outside the observation; do not discard result, state, clone or operation fields. Global scheduling order remains in raw evidence.",
     "crossRuntime": "Require native semantic/state correspondence with matching recording-backend rows and independent backend-specific event/count contracts. Do not impose equal intrinsic clone behaviour or global scheduling order across runtimes."
@@ -101,7 +111,7 @@
     "source": "SHA256 identities of all tracked src inputs, package manifests, experiment scripts/configs/attributes and relevant tests/configuration; exact revisions and loaded modules for both complete 19-module public-entrypoint executable graphs.",
     "rows": "Every specification, initial entry, caller result/error, generation observation, independent ownership probe, input/state assertion, metrics, full event ledger and structuredClone input/output/error with UTF-8 logical input bytes.",
     "derivatives": "Per-trial CSV, persistent-get SVG and native read/decryption work SVG based on all retained observations; no sampled or discarded rows.",
-    "verification": "Independent fixture/reference and event validation, exact-Git graph rebuilding, all 528 complete recording-backend replays, 128 full-work controls, every CSV cell, SVG geometry, original native attachment identity and backend-specific count.",
+    "verification": "Independent fixture/reference and event validation, exact-Git graph rebuilding, all 528 complete recording-backend replays, 200 full-work controls, every CSV cell, SVG geometry, original native attachment identity and backend-specific count. Replay all eight first-prototype preparation observations without replacing that evidence.",
     "retention": "One scored comparative capture and one zero-retry native invocation. Retain failed setup/test/capture output. No recapture after inspecting scored results."
   },
   "native": {
@@ -110,7 +120,7 @@
     "engines": ["chromium", "firefox", "webkit"],
     "tests": 216,
     "observations": 432,
-    "controlPairs": 96,
+    "controlPairs": 168,
     "retries": 0,
     "workers": 3,
     "rule": "One archived invocation; load both retained exact-revision bundles. Record all observations and browser versions, use actual IndexedDB and WebCrypto, verify every per-arm contract and same-runtime control. Windows WebKit does not qualify Apple Safari.",
@@ -121,7 +131,7 @@
     "Ownership including immediate per-caller mutation, singleton, filtered/none/no-persistent policies, rejected memory admission and sequential misses without retained key history",
     "Asynchronous and synchronous delegate failures, best-effort metrics, independent keys/instances, all mutation fences and old/new generation cleanup",
     "Existing client/cache/connection, ownership, immutable-fill, bundle, HEAD, mutation-ordering and namespace regressions",
-    "Adapt only the two old same-key hydration test schedules that wait for duplicate delegate reads or independently releasable same-generation reads; preserve their mutation/result invariants without editing historical benchmark fixtures or evidence",
+    "Keep every existing client hydration test unchanged. Restore the two initially adapted head-shape hydration schedules: HEAD reads remain independent, so their original schedules still apply. Do not edit historical benchmark fixtures or evidence.",
     "Repository/Studio/Worker and explicit experiment/native types",
     "Package build, isolated packed-consumer/browser-isolation qualification and built public-entrypoint probes",
     "Canonical docs, website/discovery links and normal supported-Node CI site build",
@@ -129,11 +139,11 @@
   ],
   "hardGates": [
     "All 264 candidate and 264 historical rows satisfy exact independent semantic/ownership/state/metadata and declared per-arm work contracts",
-    "All 128 complete-work controls match without added ordinary-path clones or storage work",
+    "All 200 complete-work controls match without added ordinary/head-metadata path clones or storage work",
     "No shared mutable cache result, memory rollback, resurrection, retained settled promise or negative cache",
     "Active bookkeeping is bounded by active distinct keys/generations, invalidation remains effective and every final token drains",
     "All 528 exact-Git replays, every derivative and all raw input/log identities reconcile",
-    "All 432 native observations and 96 native same-runtime controls qualify without failures, retries, flakes or skips",
+    "All 432 native observations and 168 native same-runtime controls qualify without failures, retries, flakes or skips",
     "All required focused, related, package, docs and exact-head checks pass"
   ],
   "limits": {
@@ -149,7 +159,7 @@
     "compatibilityAndWork": 25,
     "reproduction": 20,
     "simplicity": 15,
-    "rule": "Score after qualification; every hard gate is mandatory regardless of total. Disclose extra native explicit-copy work, shared snapshot/failure semantics, per-instance scope, unmeasured runtime costs and poor-fit workloads."
+    "rule": "Score after qualification; every hard gate is mandatory regardless of total. Disclose the rejected broad prototype, unchanged HEAD/current metadata, extra native explicit-copy work, shared snapshot/failure semantics, per-instance scope, unmeasured runtime costs and poor-fit workloads."
   },
   "rejectionCriteria": [
     "Any semantic, ownership, policy, invalidation, generation or isolation contract fails",
