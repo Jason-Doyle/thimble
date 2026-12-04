@@ -915,7 +915,10 @@ export class TieredObjectCache {
   private writes = 0;
   private persistentErrors = 0;
   private persistentAvailable = true;
-  private readonly pendingReads = new Map<string, { readers: number }>();
+  private readonly pendingReads = new Map<string, {
+    readers: number;
+    value: Promise<CachedJsonObject | null> | undefined;
+  }>();
   private readonly pendingMutations = new Map<string, Promise<void>>();
   private persistentBarrier: Promise<void> | undefined;
 
@@ -954,13 +957,17 @@ export class TieredObjectCache {
       return null;
     }
 
-    const pending = this.pendingReads.get(key) ?? { readers: 0 };
+    const pending = this.pendingReads.get(key) ?? { readers: 0, value: undefined };
     pending.readers += 1;
     this.pendingReads.set(key, pending);
+    // Publication must be able to read metadata independently of an older fill.
+    const coalesce = !key.endsWith("/HEAD.json") && !key.endsWith("/current.json");
     try {
       let persisted: CachedJsonObject | null = null;
       try {
-        persisted = await this.persistent.get(key);
+        persisted = await (coalesce
+          ? pending.value ??= this.persistent.get(key)
+          : this.persistent.get(key));
       } catch {
         this.disablePersistent();
       }
@@ -973,7 +980,8 @@ export class TieredObjectCache {
       } else if (persisted && this.isCacheable(persisted)) {
         this.indexedDbHits += 1;
         this.memory.set(persisted);
-        return persisted;
+        // Earlier waiters must not expose the shared entry to remaining readers.
+        return coalesce && pending.readers > 1 ? structuredClone(persisted) : persisted;
       }
 
       this.misses += 1;
