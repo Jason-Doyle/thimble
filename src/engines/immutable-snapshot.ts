@@ -734,7 +734,7 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
   ): Promise<PreparedSecondaryIndex[]> {
     const end = this.requestDiagnostics?.startPreparation();
     try {
-      const definitions = this.indexConfiguration[collection] ?? [];
+      const definitions = ownValue(this.indexConfiguration, collection) ?? [];
       const prepared: PreparedSecondaryIndex[] = [];
       for (const definition of definitions) {
         const page = buildSecondaryIndexPage(
@@ -825,7 +825,7 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
       return;
     }
     const configured = new Map(
-      (this.indexConfiguration[collection] ?? []).map(
+      (ownValue(this.indexConfiguration, collection) ?? []).map(
         (definition) => [definition.name, definition],
       ),
     );

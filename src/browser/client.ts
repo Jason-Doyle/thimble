@@ -251,8 +251,10 @@ export class ThimbleClient {
         scannedDocuments: document ? 1 : 0,
       }, projectionFields);
     }
-    const definitions =
-      this.options.collectionIndexes?.[collection] ?? [];
+    const configuration = this.options.collectionIndexes;
+    const definitions = configuration
+      ? ownValue(configuration, collection) ?? []
+      : [];
     const indexPlan = planSecondaryIndex(definitions, query);
     if (indexPlan) {
       await this.ensureLayoutCurrent(false);
@@ -371,8 +373,9 @@ export class ThimbleClient {
         reason: "ID equality resolves to a direct document read",
       };
     }
+    const configuration = this.options.collectionIndexes;
     const indexPlan = planSecondaryIndex(
-      this.options.collectionIndexes?.[collection] ?? [],
+      configuration ? ownValue(configuration, collection) ?? [] : [],
       query,
     );
     if (indexPlan) {
@@ -1267,7 +1270,8 @@ export class ThimbleClient {
   }
 
   private layoutFor(collection: string): CollectionLayout {
-    return this.options.collectionLayouts?.[collection] ?? "trie";
+    const configuration = this.options.collectionLayouts;
+    return configuration ? ownValue(configuration, collection) ?? "trie" : "trie";
   }
 
   private withHeadPublicationLock<T>(
