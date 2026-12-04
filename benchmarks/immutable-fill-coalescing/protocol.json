@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P20: Immutable fill coalescing through cache publication",
+  "date": "2026-12-04",
+  "baseline": "257ed4ac0b809aa196e5f3789aafe14b18c2fd7b",
+  "parkedP19": "5a993edbac2bf5575c26de4ddfc664b6c0e1cfe9",
+  "publicationRule": "Publish this protocol before production edits. Publish source, tests, fixtures, collector and independent verifier before the sole comparative capture. Capture from the detached frozen source revision. Preserve parked P19 unchanged; do not include or requalify its range-predicate patch.",
+  "hypothesis": "A per-client, per-key immutable fill promise can cover the remote read and lifecycle-checked cache publication, suppressing late duplicate fetches and duplicate publications while preserving document ownership, errors, cache policy and scope isolation.",
+  "discovery": {
+    "revision": "257ed4ac0b809aa196e5f3789aafe14b18c2fd7b",
+    "observation": "Two snapshot point callers produce two remote reads and two cache publications when the first publication is delayed after its remote read settles. Results and caller ownership remain correct.",
+    "source": "readImmutableRemote removes its promise when readRemote settles. The three immutable readers publish the result afterwards, under a separate lifecycle lock.",
+    "limit": "The controlled discovery is not a production frequency or latency measurement and does not establish the cause of the parked P19 native observation."
+  },
+  "scope": {
+    "production": ["src/browser/client.ts"],
+    "change": "Extend the existing immutable-read promise through cacheSetIfActive and update its snapshot, secondary-index and trie-node callers. Keep cache lookup before joining a pending fill; retain active-only cleanup on success and failure.",
+    "preserve": [
+      "Public API, options, defaults, query predicates and planner",
+      "Stored pages, keys, definitions, hashes and protocol formats",
+      "Per-caller result ownership and input preservation",
+      "Cache policy, cache admission, sequential cold retry and warm-hit behaviour",
+      "Independent keys and independent client scopes",
+      "Remote failure propagation, retry after settlement and logout generation checks",
+      "HEAD publication, bundle coalescing, offline fallback and existing persistent ordering"
+    ],
+    "excluded": [
+      "P19 range-predicate repair or a rerun of its frozen qualification",
+      "Cross-client, cross-tab or distributed request coalescing",
+      "A retained value cache inside the pending-promise map",
+      "New cancellation, negative caching, timeouts, options or dependencies",
+      "Production incidence, latency, throughput, disk/ciphertext or provider performance claims",
+      "Shared runtime, infrastructure, CI workflow, cloud campaign, release or production deployment changes"
+    ]
+  },
+  "matrix": {
+    "recipes": [
+      "publication-gap", "remote-overlap", "sequential-cold", "warm-hit",
+      "different-keys", "different-clients", "remote-failure-retry", "logout-during-fill"
+    ],
+    "paths": ["snapshot-point", "trie-point", "index-covered"],
+    "payloads": ["ascii", "multibyte"],
+    "fanouts": [2, 8],
+    "replicates": [0, 1],
+    "trialsPerArm": 192,
+    "rawRows": 384,
+    "recipeTrialsPerArm": 24,
+    "clock": "Date.now fixed at 2026-12-04T00:00:00.000Z plus replicate and restored after each case.",
+    "permutations": ["forward caller launch order", "reverse caller launch order"],
+    "data": "Ordinary JSON documents with id=record, kind=kept and nested label={text:cargo or caf\\u00e9-\\u96ea,detail:{count:scope+1}}. Each target has one document. Different-key/client cases use distinct nested counts to detect accidental sharing.",
+    "fixtures": "Actual TieredObjectCache and MemoryObjectCache with a recording in-memory PersistentObjectCache delegate. Fresh HEAD and trie ancestors are seeded; covering queries use a one-entry equality index including label and a one-candidate budget. Every seed, lookup, clone, reader/delegate operation and cleanup is retained.",
+    "pathsMeaning": {
+      "snapshot-point": "A point get whose uncached target is the snapshot data page.",
+      "trie-point": "A point get with cached HEAD/root/branch and an uncached leaf target.",
+      "index-covered": "A projected equality-index query with a cached snapshot HEAD and uncached covering index; no snapshot document read is permitted."
+    }
+  },
+  "schedules": {
+    "publication-gap": "Hold the client lifecycle Web Lock before cache publication. Start the first caller and wait until it requests publication after its remote result. Then launch the other callers, await all target cache misses and drain one host task before releasing the lock.",
+    "remote-overlap": "Hold the remote response until all callers miss the target and one host task drains; release the response and await every caller.",
+    "sequential-cold": "Run callers sequentially, deleting the target from memory and the recording persistent delegate before every request. Pending promises must not serve settled results.",
+    "warm-hit": "Seed the target, then launch callers; no target remote fetch or exercise publication is permitted.",
+    "different-keys": "Each caller has a distinct collection/target key in one client. Each key must be fetched and published once.",
+    "different-clients": "Each caller has its own client/cache/scope with the same logical target key and distinct nested data. Hold remote responses until all callers miss, then release; there must be no cross-client sharing.",
+    "remote-failure-retry": "Hold a single 503 response until all callers join; every caller must reject. After all settle, one new request succeeds and publishes once.",
+    "logout-during-fill": "Use the publication-gap schedule, log the client out while publication remains queued, then release the lifecycle lock. All callers must reject, queued writes must not publish, and cleanup must leave no cache entries.",
+    "lockProvider": "Native engines delegate to their actual Web Locks manager when present. A queued exclusive-lock compatibility model is used when unavailable, including local Node 22. Record the provider. Temporary instrumentation observes requests and is restored after every case.",
+    "liveness": "Each awaited driver barrier has a 10-second failure deadline. Gates are always released in finally. Deadlines and the zero-delay host-task drain are scheduling controls, not timing samples.",
+    "armOrder": "Alternate arm order per specification. Native pairs use the same rule with isolated clients/caches and complete teardown between arms."
+  },
+  "expectedExerciseWork": {
+    "publication-gap": { "baseline": ["fanout", "fanout"], "candidate": [1, 1] },
+    "remote-overlap": { "baseline": [1, "fanout"], "candidate": [1, 1] },
+    "sequential-cold": { "baseline": ["fanout", "fanout"], "candidate": ["fanout", "fanout"] },
+    "warm-hit": { "baseline": [0, 0], "candidate": [0, 0] },
+    "different-keys": { "baseline": ["fanout", "fanout"], "candidate": ["fanout", "fanout"] },
+    "different-clients": { "baseline": ["fanout", "fanout"], "candidate": ["fanout", "fanout"] },
+    "remote-failure-retry": { "baseline": [2, 1], "candidate": [2, 1] },
+    "logout-during-fill": { "baseline": ["fanout", 0], "candidate": [1, 0] },
+    "tuple": ["target remote attempts, including the deliberate 503", "completed exercise cache publications and persistent set calls"]
+  },
+  "controls": {
+    "recipes": ["sequential-cold", "warm-hit", "different-keys", "different-clients", "remote-failure-retry"],
+    "pairs": 120,
+    "rule": "Exact semantic results/errors, ownership, preserved inputs/pages/plans, event payloads and complete phase/operation/key/owner work counts and multisets must match between arms. Global interleaving is recorded, not required to be identical.",
+    "normalisation": "Only event sequence numbers/global order are removed for work-multiset comparison. Preserve phase, operation, key, owner, response/error, entry metadata, clone input/output/error and all scalar counts. No omitted setup, miss, re-query, failure or cleanup work.",
+    "policies": "Focused source tests additionally cover none/locations policy and refetch after settlement, plus 401/403 cleanup and existing ownership, bundle and HEAD regressions."
+  },
+  "capture": {
+    "source": "Normalised SHA-256 identities for every tracked src input, package manifests, experiment scripts/configuration/attributes and relevant test/configuration files; exact Git revisions and loaded modules for both complete public-entrypoint executable graphs.",
+    "rows": "Every specification, fixture objects/encoded pages, independent expected results, plans, outcome/error, input/ownership probes, complete ordered cache/remote/delegate/lock events, metrics and structuredClone input/output/error.",
+    "costScope": "Publish exercise target counts and complete fixture phase/all-event totals. Seeded metadata and instrumentation are explicit; do not imply end-to-end cold startup or production cost.",
+    "derivatives": "Per-trial CSV, remote-attempt and cache-publication SVG graphs generated from every raw row.",
+    "independentVerification": "Reconstruct fixtures and references without production read predicates, validate every event and count, rebuild both exact-Git executable graphs, replay all 384 rows, verify all control multisets, CSV cells, SVG geometry and artifact digests.",
+    "retention": "One scored comparative capture and one native invocation. Retain every original attachment and any failure. No recapture after inspecting comparative results."
+  },
+  "native": {
+    "recipes": [
+      "publication-gap", "remote-overlap", "sequential-cold", "warm-hit",
+      "different-keys", "different-clients", "remote-failure-retry", "logout-during-fill"
+    ],
+    "paths": ["snapshot-point", "trie-point", "index-covered"],
+    "fanouts": [2, 8],
+    "payload": "multibyte",
+    "replicate": 0,
+    "pairsPerEngine": 48,
+    "engines": ["chromium", "firefox", "webkit"],
+    "tests": 144,
+    "observations": 288,
+    "rule": "One invocation, zero retries, both retained exact-revision bundles per test. Record versions and all original observations. Independently validate semantic/state correspondence with matching Node rows, every raw event, declared per-arm counts and same-runtime control multisets. Do not require unjustified cross-runtime global scheduling equality. Windows WebKit does not qualify Apple Safari."
+  },
+  "qualification": [
+    "Focused candidate cases and exact-historical substitutions",
+    "Default content behaviour, none/locations refetch, independent ownership and 401/403 cleanup",
+    "Existing browser-client, browser ownership, cache policy/persistence, HEAD, bundle, collection, query and index regressions",
+    "Repository/Studio/Worker and explicit experiment/native-test types",
+    "Package build, isolated packed-consumer/browser-isolation qualification and built-entrypoint probes",
+    "Canonical documentation and website-link checks; normal supported-Node CI site build",
+    "Exact-publication-head full CI and CodeQL with every job/step and all PR checks"
+  ],
+  "hardGates": [
+    "All 192 candidate rows satisfy exact independent semantic, ownership, input and per-recipe work contracts",
+    "All 192 historical rows reproduce their predeclared work contracts without lost/wrong results",
+    "All 120 declared control pairs preserve full normalised work and semantics",
+    "Pages, plans, persisted formats, cache policy and caller/client/key isolation remain unchanged",
+    "Failure retry and logout do not retain settled promises or publish after cancellation",
+    "All raw rows, full executable replay and derived artifacts reconcile independently without omission",
+    "All 288 native observations satisfy their per-arm contracts and matched same-runtime controls",
+    "All required local, native, package, documentation and exact-head checks pass"
+  ],
+  "limits": {
+    "maximumRunMinutes": 15,
+    "maximumRawBytes": 67108864,
+    "maximumRows": 384,
+    "maximumNewProductionModules": 1,
+    "nativeWorkers": 3
+  },
+  "score": {
+    "threshold": 85,
+    "semanticCorrectnessAndFit": 40,
+    "compatibilityAndWork": 25,
+    "reproduction": 20,
+    "simplicity": 15,
+    "rule": "Score after qualification. Every hard gate is mandatory regardless of total score. Disclose controlled schedules, unmeasured runtime/production effects, already warm/sequential poor fits and per-client-only coordination."
+  },
+  "rejectionCriteria": [
+    "Any document/error, ownership, lifecycle, policy or client/key isolation contract fails",
+    "Any declared count/control changes unexpectedly or an independent/native replay fails",
+    "Completed fills are retained, or new callers cannot retry failures/cold reads",
+    "Stored bytes, query predicates, planner or public API/options change",
+    "The change requires dependencies, another production module, infrastructure or migration",
+    "Evidence is incomplete or the final score is below 85"
+  ],
+  "sources": [
+    {
+      "url": "https://pkg.go.dev/golang.org/x/sync/singleflight",
+      "checked": "2026-12-04",
+      "application": "Duplicate suppression covers completion of one per-key function, including shared errors; this introduces no Go dependency."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid?view=aspnetcore-10.0",
+      "checked": "2026-12-04",
+      "application": "HybridCache describes same-instance per-key get/create coordination through storing a fetched value. This does not claim distributed or cross-client coordination or adopt .NET."
+    }
+  ]
+}
