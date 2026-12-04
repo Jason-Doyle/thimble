@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" viewBox="0 0 1000 680" role="img">
+<title>Persistent delegate get calls</title><desc>All trials, including unchanged HEAD metadata and safety cases. Exercise counts, not timings.</desc>
+<rect width="1000" height="680" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Persistent delegate gets, including unchanged metadata controls</text>
+<text x="350" y="53" fill="#4267a4">Baseline</text><text x="460" y="53" fill="#24834b">Candidate</text>
+<text x="20" y="93">overlapping-hit</text>
+<rect data-recipe="overlapping-hit" data-arm="baseline" data-count="160" x="300" y="80" width="250.00" height="10" fill="#4267a4"/>
+<rect data-recipe="overlapping-hit" data-arm="candidate" data-count="96" x="300" y="93" width="150.00" height="10" fill="#24834b"/>
+<text x="830" y="93">160 / 96</text>
+<text x="20" y="138">overlapping-miss</text>
+<rect data-recipe="overlapping-miss" data-arm="baseline" data-count="192" x="300" y="125" width="300.00" height="10" fill="#4267a4"/>
+<rect data-recipe="overlapping-miss" data-arm="candidate" data-count="128" x="300" y="138" width="200.00" height="10" fill="#24834b"/>
+<text x="830" y="138">192 / 128</text>
+<text x="20" y="183">sequential-cold</text>
+<rect data-recipe="sequential-cold" data-arm="baseline" data-count="160" x="300" y="170" width="250.00" height="10" fill="#4267a4"/>
+<rect data-recipe="sequential-cold" data-arm="candidate" data-count="160" x="300" y="183" width="250.00" height="10" fill="#24834b"/>
+<text x="830" y="183">160 / 160</text>
+<text x="20" y="228">warm-hit</text>
+<rect data-recipe="warm-hit" data-arm="baseline" data-count="0" x="300" y="215" width="0.00" height="10" fill="#4267a4"/>
+<rect data-recipe="warm-hit" data-arm="candidate" data-count="0" x="300" y="228" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="228">0 / 0</text>
+<text x="20" y="273">different-keys</text>
+<rect data-recipe="different-keys" data-arm="baseline" data-count="160" x="300" y="260" width="250.00" height="10" fill="#4267a4"/>
+<rect data-recipe="different-keys" data-arm="candidate" data-count="160" x="300" y="273" width="250.00" height="10" fill="#24834b"/>
+<text x="830" y="273">160 / 160</text>
+<text x="20" y="318">different-instances</text>
+<rect data-recipe="different-instances" data-arm="baseline" data-count="160" x="300" y="305" width="250.00" height="10" fill="#4267a4"/>
+<rect data-recipe="different-instances" data-arm="candidate" data-count="160" x="300" y="318" width="250.00" height="10" fill="#24834b"/>
+<text x="830" y="318">160 / 160</text>
+<text x="20" y="363">invalidated-set</text>
+<rect data-recipe="invalidated-set" data-arm="baseline" data-count="160" x="300" y="350" width="250.00" height="10" fill="#4267a4"/>
+<rect data-recipe="invalidated-set" data-arm="candidate" data-count="96" x="300" y="363" width="150.00" height="10" fill="#24834b"/>
+<text x="830" y="363">160 / 96</text>
+<text x="20" y="408">replacement-generation</text>
+<rect data-recipe="replacement-generation" data-arm="baseline" data-count="320" x="300" y="395" width="500.00" height="10" fill="#4267a4"/>
+<rect data-recipe="replacement-generation" data-arm="candidate" data-count="192" x="300" y="408" width="300.00" height="10" fill="#24834b"/>
+<text x="830" y="408">320 / 192</text>
+<text x="20" y="453">invalidated-delete</text>
+<rect data-recipe="invalidated-delete" data-arm="baseline" data-count="16" x="300" y="440" width="25.00" height="10" fill="#4267a4"/>
+<rect data-recipe="invalidated-delete" data-arm="candidate" data-count="16" x="300" y="453" width="25.00" height="10" fill="#24834b"/>
+<text x="830" y="453">16 / 16</text>
+<text x="20" y="498">invalidated-clear</text>
+<rect data-recipe="invalidated-clear" data-arm="baseline" data-count="16" x="300" y="485" width="25.00" height="10" fill="#4267a4"/>
+<rect data-recipe="invalidated-clear" data-arm="candidate" data-count="16" x="300" y="498" width="25.00" height="10" fill="#24834b"/>
+<text x="830" y="498">16 / 16</text>
+<text x="20" y="543">invalidated-destroy</text>
+<rect data-recipe="invalidated-destroy" data-arm="baseline" data-count="16" x="300" y="530" width="25.00" height="10" fill="#4267a4"/>
+<rect data-recipe="invalidated-destroy" data-arm="candidate" data-count="16" x="300" y="543" width="25.00" height="10" fill="#24834b"/>
+<text x="830" y="543">16 / 16</text>
+<text x="20" y="588">invalidated-policy</text>
+<rect data-recipe="invalidated-policy" data-arm="baseline" data-count="16" x="300" y="575" width="25.00" height="10" fill="#4267a4"/>
+<rect data-recipe="invalidated-policy" data-arm="candidate" data-count="16" x="300" y="588" width="25.00" height="10" fill="#24834b"/>
+<text x="830" y="588">16 / 16</text>
+<text x="20" y="660">Controlled schedules; no latency or production-frequency measurement.</text></g></svg>

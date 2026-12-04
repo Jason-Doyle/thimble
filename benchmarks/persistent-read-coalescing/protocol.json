@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "experiment": "P21: Coalescing overlapping persistent-cache reads",
+  "date": "2026-12-04",
+  "baseline": "8e35a70a587b9b9e66d77a2fa1afbf751ef03df2",
+  "qualifiedP20Publication": "c2e85729af5c7ffd196026556d30ed1e600a24f9",
+  "parkedP19": "5a993edbac2bf5575c26de4ddfc664b6c0e1cfe9",
+  "publicationRule": "Publish this prospective protocol before production edits. Publish source, tests, fixtures, collector and independent verifier before the sole comparative capture. Collect from detached frozen source, retain every attempt and never overwrite original evidence. P19 and P7 remain parked; this does not retry or relax their gates.",
+  "preparation": {
+    "firstProtocol": "e30150dcca3ae6ecf128888b25321ca59203b3de",
+    "status": "Superseded before source freeze, comparative collection or native qualification",
+    "finding": "The broad first prototype passed 34 new cache cases but four existing both-layout/policy client hydration cases timed out. A separate deterministic eight-observation counterexample proves that HEAD publication joins an earlier held persistent read, whereas baseline publication proceeds independently.",
+    "retention": "Preserve preparation/first-prototype.patch and preparation/first-prototype.json, including both exact 19-module executable graphs and all observations. Original focused/type failure reports remain retained with their identities.",
+    "revisionRule": "Publish this narrowed revision before implementing its production exclusion. Keep HEAD.json and current.json reads independent, without changing publication code or weakening the four existing client tests. All metadata-head specifications become complete-work controls. No scored/native capture has run, and the original prospective protocol remains available at its exact commit."
+  },
+  "discovery": {
+    "revision": "8e35a70a587b9b9e66d77a2fa1afbf751ef03df2",
+    "observation": "The exact merged-main 19-module public entrypoint issues two PersistentObjectCache.get calls for two same-key TieredObjectCache.get calls while their persistent responses are held. Results and memory are correct and independently owned; active distinct-key bookkeeping drains to zero.",
+    "source": "pendingReads currently shares only a reader count and invalidation identity. Each waiter invokes the persistent delegate separately, including its IndexedDB lookup, decryption and JSON decoding when using the built-in adapter.",
+    "limit": "A controlled structural reproduction, not a production frequency or latency measurement."
+  },
+  "hypothesis": "One persistent-read promise per active non-publication-metadata key and invalidation generation can remove duplicate delegate reads while preserving best-effort failure handling, per-caller metrics, independent mutable results, cache admission, mutation fences and independent HEAD publication progress.",
+  "scope": {
+    "production": ["src/browser/cache.ts"],
+    "change": "Extend the existing active pending-read token with a shared delegate promise except for keys ending in /HEAD.json or /current.json. Those publication-metadata reads remain independent. Preserve per-caller hydration, eligibility checks and metrics. Give every concurrently returned cache entry an independent JSON object; do not expose one shared mutable entry to multiple callers.",
+    "preserve": [
+      "Existing interfaces, options, defaults, storage keys, encrypted formats and algorithms",
+      "Set/delete, memory/all-cache clear, destroy and changed-policy invalidation",
+      "Old-generation completion cannot delete a replacement generation",
+      "Different keys and different TieredObjectCache instances remain independent",
+      "Warm hits, sequential cold reads, disabled/filtered policies and memory rejection",
+      "Best-effort persistent failure, synchronous custom-get throws and memory-only fallback",
+      "Caller-owned cache and public-client results, input preservation and future cache reuse",
+      "Independent HEAD/current metadata reads, HEAD publication, immutable remote fills, bundle paths and persistent mutation ordering"
+    ],
+    "excluded": [
+      "P19 predicate changes or requalification and the parked P7 cloud campaign",
+      "Cross-instance, cross-tab, external-delegate or distributed read consistency",
+      "Negative caching, completed-read retention, cancellation, timeout or queue limits",
+      "Dependencies, shared runtime upgrades, infrastructure, CI workflow or deployment changes",
+      "Latency, throughput, heap, allocation-size, production incidence or provider-cost claims"
+    ],
+    "compatibility": "Overlapping same-key custom get hooks outside the explicit HEAD/current exclusions follow active read generations rather than caller count. Waiters share a read snapshot or failure. A custom delegate requiring one side effect or a distinct progressive snapshot per logical caller is a poor fit. No generic immutability or read linearizability is inferred from arbitrary custom keys."
+  },
+  "matrix": {
+    "recipes": [
+      "overlapping-hit", "overlapping-miss", "sequential-cold", "warm-hit",
+      "different-keys", "different-instances", "invalidated-set", "replacement-generation"
+    ],
+    "policies": ["content", "locations"],
+    "shapes": ["head", "branch"],
+    "payloads": ["ascii", "multibyte"],
+    "fanouts": [2, 8],
+    "replicates": [0, 1],
+    "mainTrialsPerArm": 256,
+    "recipeTrialsPerArm": 32,
+    "safetyRecipes": ["invalidated-delete", "invalidated-clear", "invalidated-destroy", "invalidated-policy"],
+    "safetySelection": "Each safety recipe under both policies, head shape, multibyte payload, fanout eight, forward order: eight additional trials per arm.",
+    "trialsPerArm": 264,
+    "rawRows": 528,
+    "clock": "Date.now fixed at 2026-12-04T00:00:00.000Z plus replicate and restored after each case.",
+    "permutations": ["forward caller launch order", "reverse caller launch order"],
+    "fixtures": "Actual MemoryObjectCache and TieredObjectCache from each complete exact-Git public API graph. A recording in-memory persistent adapter snapshots on get entry and holds completion. Ordinary nested JSON values use cargo or caf\\u00e9-\\u96ea and distinct key/instance counts. Record every seed, persistent operation, memory operation, result, probe, clone and cleanup.",
+    "nativeBackend": "The same schedules use actual IndexedDbObjectCache with fresh isolated databases, AES-GCM, native IndexedDB and WebCrypto. Hold completion after the real persistent get and decryption. Retain all delegate events, actual object-store get counts, crypto operation counts, plaintext and metadata/byte lengths. Random cryptographic key material, ciphertext and IV bytes are not exported.",
+    "costScope": "Complete setup, exercise, ownership and cleanup phases are retained. Instrumented JS structuredClone counts and logical UTF-8 input bytes are separate from intrinsic IndexedDB cloning. Do not equate either with allocations or heap."
+  },
+  "schedules": {
+    "overlapping-hit": "Launch fanout same-key callers before releasing the held read. Every result equals the seeded entry and is independently mutable.",
+    "overlapping-miss": "No target is stored. Launch fanout same-key callers before releasing misses, then perform one additional read after all settle. The new read must reach persistence; no negative caching.",
+    "sequential-cold": "Clear memory before each of fanout sequential reads. Each settled generation must reach persistence independently.",
+    "warm-hit": "Seed memory, launch fanout callers and require no exercise persistent reads.",
+    "different-keys": "Launch one caller per distinct key in one cache and hold all responses. Every key reaches persistence independently.",
+    "different-instances": "Launch one caller per independent cache with the same logical key and distinct nested data. No cross-instance sharing.",
+    "invalidated-set": "Hold fanout old reads, complete an accepted same-key set to revision two, then release the old reads. Every caller receives an independent copy of the newer eligible memory entry; persistence retains revision two.",
+    "replacement-generation": "Hold fanout old reads, clear memory to invalidate their token, place revision two directly in the controlled backing store and start another fanout cohort. Release the old cohort first: it returns misses and cannot remove the still-live new token. Release the new cohort: it returns revision two and drains bookkeeping.",
+    "invalidated-delete": "Hold old reads, complete same-key deletion, release reads and require misses with no resurrection.",
+    "invalidated-clear": "Hold old reads, complete clearAll, release reads and require misses with empty memory/persistence.",
+    "invalidated-destroy": "Hold old reads, complete destroy, release reads and require misses with empty memory/persistence.",
+    "invalidated-policy": "Hold old reads, change policy to none and back, release reads and require misses with the original persisted row retained.",
+    "liveness": "Start all callers synchronously and record their registration before release. Observe active token identity and reader counts directly in the fixture; never wait for the optimised-away duplicate delegate calls. Ten-second driver deadlines fail the case; release all gates and drain all operations in finally. No timer is a performance sample.",
+    "armOrder": "Alternate arm order by specification with fresh caches/backing state. Native pairs also fully tear down each arm."
+  },
+  "expectedExerciseWork": {
+    "tuple": ["persistent delegate get calls, including any post-settlement retry"],
+    "metadataExclusion": "For every head-shape specification, candidate get counts equal historical counts, not the shared counts below. The entire normalised observation is an unchanged control. The shared candidate counts below apply only to branch shape.",
+    "overlapping-hit": { "baseline": "fanout", "candidate": 1 },
+    "overlapping-miss": { "baseline": "fanout+1", "candidate": 2 },
+    "sequential-cold": { "baseline": "fanout", "candidate": "fanout" },
+    "warm-hit": { "baseline": 0, "candidate": 0 },
+    "different-keys": { "baseline": "fanout", "candidate": "fanout" },
+    "different-instances": { "baseline": "fanout", "candidate": "fanout" },
+    "invalidated-set": { "baseline": "fanout", "candidate": 1 },
+    "replacement-generation": { "baseline": "2*fanout", "candidate": 2 },
+    "invalidated-delete": { "baseline": "fanout", "candidate": 1 },
+    "invalidated-clear": { "baseline": "fanout", "candidate": 1 },
+    "invalidated-destroy": { "baseline": "fanout", "candidate": 1 },
+    "invalidated-policy": { "baseline": "fanout", "candidate": 1 },
+    "native": "Each built-in hit performs one objects-store get and one decrypt; each miss performs one objects-store get and no decrypt. Generation replacement and explicit mutations add their declared work. No extra storage retry is permitted.",
+    "ownershipCopies": "Copies needed to detach returned shared branch entries are a mandatory cost, not a regression to hide. Singleton/unchanged/head-metadata controls must add no JS clones. Report all JS clone inputs/outputs and bytes; show native extra explicit copies alongside reduced intrinsic object-store gets and decryptions. Preserve per-caller hydration and public cache metrics."
+  },
+  "controls": {
+    "recipes": ["sequential-cold", "warm-hit", "different-keys", "different-instances"],
+    "additionalControls": "Every head-shape specification, including all eight safety cases, is also a complete-work control.",
+    "pairs": 200,
+    "rule": "Complete same-runtime normalised observations must match: outcomes, metadata, inputs, ownership, memory/persistent state, every phase/op/key/owner event and clone input/output/error, all metrics and work counts.",
+    "normalisation": "Remove only global event order/sequence and sort keyed observations for multiset comparison. Native backend identifiers and environment are attachment metadata outside the observation; do not discard result, state, clone or operation fields. Global scheduling order remains in raw evidence.",
+    "crossRuntime": "Require native semantic/state correspondence with matching recording-backend rows and independent backend-specific event/count contracts. Do not impose equal intrinsic clone behaviour or global scheduling order across runtimes."
+  },
+  "capture": {
+    "source": "SHA256 identities of all tracked src inputs, package manifests, experiment scripts/configs/attributes and relevant tests/configuration; exact revisions and loaded modules for both complete 19-module public-entrypoint executable graphs.",
+    "rows": "Every specification, initial entry, caller result/error, generation observation, independent ownership probe, input/state assertion, metrics, full event ledger and structuredClone input/output/error with UTF-8 logical input bytes.",
+    "derivatives": "Per-trial CSV, persistent-get SVG and native read/decryption work SVG based on all retained observations; no sampled or discarded rows.",
+    "verification": "Independent fixture/reference and event validation, exact-Git graph rebuilding, all 528 complete recording-backend replays, 200 full-work controls, every CSV cell, SVG geometry, original native attachment identity and backend-specific count. Replay all eight first-prototype preparation observations without replacing that evidence.",
+    "retention": "One scored comparative capture and one zero-retry native invocation. Retain failed setup/test/capture output. No recapture after inspecting scored results."
+  },
+  "native": {
+    "selection": "All main recipes/policies/shapes/fanouts with multibyte payload and forward order, plus the eight safety specifications.",
+    "pairsPerEngine": 72,
+    "engines": ["chromium", "firefox", "webkit"],
+    "tests": 216,
+    "observations": 432,
+    "controlPairs": 168,
+    "retries": 0,
+    "workers": 3,
+    "rule": "One archived invocation; load both retained exact-revision bundles. Record all observations and browser versions, use actual IndexedDB and WebCrypto, verify every per-arm contract and same-runtime control. Windows WebKit does not qualify Apple Safari.",
+    "hostSafety": "Do not start the existing e2e helper unless its owned .thimble-e2e directory and ports 5173/8787/8790 are absent/free. Never delete or stop pre-existing data/processes. Remove only positively identified new helper artifacts after qualification."
+  },
+  "qualification": [
+    "Focused candidate tests and exact-historical substitutions for the targeted coalescing schedules",
+    "Ownership including immediate per-caller mutation, singleton, filtered/none/no-persistent policies, rejected memory admission and sequential misses without retained key history",
+    "Asynchronous and synchronous delegate failures, best-effort metrics, independent keys/instances, all mutation fences and old/new generation cleanup",
+    "Existing client/cache/connection, ownership, immutable-fill, bundle, HEAD, mutation-ordering and namespace regressions",
+    "Keep every existing client hydration test unchanged. Restore the two initially adapted head-shape hydration schedules: HEAD reads remain independent, so their original schedules still apply. Do not edit historical benchmark fixtures or evidence.",
+    "Repository/Studio/Worker and explicit experiment/native types",
+    "Package build, isolated packed-consumer/browser-isolation qualification and built public-entrypoint probes",
+    "Canonical docs, website/discovery links and normal supported-Node CI site build",
+    "Exact-publication-head full CI and CodeQL, every job/step and all PR checks"
+  ],
+  "hardGates": [
+    "All 264 candidate and 264 historical rows satisfy exact independent semantic/ownership/state/metadata and declared per-arm work contracts",
+    "All 200 complete-work controls match without added ordinary/head-metadata path clones or storage work",
+    "No shared mutable cache result, memory rollback, resurrection, retained settled promise or negative cache",
+    "Active bookkeeping is bounded by active distinct keys/generations, invalidation remains effective and every final token drains",
+    "All 528 exact-Git replays, every derivative and all raw input/log identities reconcile",
+    "All 432 native observations and 168 native same-runtime controls qualify without failures, retries, flakes or skips",
+    "All required focused, related, package, docs and exact-head checks pass"
+  ],
+  "limits": {
+    "maximumRunMinutes": 15,
+    "maximumRawBytes": 67108864,
+    "maximumNativeBytes": 67108864,
+    "maximumRows": 528,
+    "maximumNewProductionModules": 1
+  },
+  "score": {
+    "threshold": 85,
+    "semanticCorrectnessAndFit": 40,
+    "compatibilityAndWork": 25,
+    "reproduction": 20,
+    "simplicity": 15,
+    "rule": "Score after qualification; every hard gate is mandatory regardless of total. Disclose the rejected broad prototype, unchanged HEAD/current metadata, extra native explicit-copy work, shared snapshot/failure semantics, per-instance scope, unmeasured runtime costs and poor-fit workloads."
+  },
+  "rejectionCriteria": [
+    "Any semantic, ownership, policy, invalidation, generation or isolation contract fails",
+    "Any declared count/control changes unexpectedly or independent/native verification fails",
+    "The change adds completed/negative caching, another production module, dependencies or infrastructure",
+    "Frozen gates/evidence are edited or failed scored collection is rerun",
+    "Publication-head checks fail or the final score is below 85"
+  ],
+  "sources": [
+    {
+      "url": "https://isaacs.github.io/node-lru-cache/classes/LRUCache.LRUCache.html#fetch",
+      "checked": "2026-12-04",
+      "application": "Same-key asynchronous fetch calls coalesce within one cache instance. Its documented shared first-fetch options illustrate why the shared snapshot/failure boundary must be explicit; no dependency or cancellation semantics are adopted."
+    },
+    {
+      "url": "https://pkg.go.dev/golang.org/x/sync/singleflight",
+      "checked": "2026-12-04",
+      "application": "Per-Group same-key duplicate suppression shares one in-flight result/error; it does not establish cross-instance or distributed consistency."
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/get",
+      "checked": "2026-12-04",
+      "application": "A successful IndexedDB get returns a structured clone. Reducing gets may replace intrinsic clones with explicit per-caller copies; decryption, copy and storage counts must be reported separately."
+    }
+  ]
+}

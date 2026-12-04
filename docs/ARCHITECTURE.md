@@ -108,6 +108,15 @@ keys or clients remain independent. Slow or hung publication can retain pending
 values and waiters beyond resident-cache limits. See
 [immutable read fills](BROWSER-CACHE.md#immutable-read-fills) for scope and costs.
 
+Within one tiered cache, overlapping same-key memory misses also share their
+pending persistent read outside `/HEAD.json` and `/current.json` metadata.
+Those metadata reads remain independent so publication can pass an older read.
+Waiters retain separate mutable entries and per-caller metrics; extra copies
+can replace duplicate IndexedDB reads/decryptions. Settled reads are forgotten,
+and different keys/instances remain independent. See
+[persistent read coalescing](BROWSER-CACHE.md#persistent-read-coalescing) for
+custom-adapter compatibility, pending-work retention and measured copy costs.
+
 Pending persistent reads cannot undo an intervening mutation made through the
 same tiered cache instance. Invalidated reads use current eligible memory or
 miss instead of installing an old snapshot. This does not coordinate

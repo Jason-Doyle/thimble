@@ -231,6 +231,37 @@ work reduction. The
 records complete controlled work and native observations, without measuring
 production frequency, encrypted IndexedDB cost or network performance.
 
+## Persistent read coalescing
+
+Within one `TieredObjectCache`, overlapping memory misses for the same key
+share one pending persistent read. Keys ending in `/HEAD.json` or
+`/current.json` keep independent reads: publication must be able to pass an
+older metadata read. Different keys and tiered instances remain independent.
+
+Each caller still checks policy and invalidation, hydrates memory and updates
+its own metrics. Returned entries remain independently mutable. Earlier
+waiters copy a successful shared entry before the final waiter receives it;
+memory retains its own copy. Singleton and metadata reads add no ownership
+clone. Rejected memory admission does not permit shared mutable results.
+
+The token disappears after its final waiter settles. Misses are not negatively
+cached, and a later cold read reaches persistence again. Local mutation fences
+below still apply; an old generation cannot remove its replacement.
+
+Custom `get` hooks outside the explicit metadata exclusions run per shared
+generation rather than caller. Waiters share a snapshot or failure. Adapters
+requiring per-caller side effects or progressive snapshots are a poor fit;
+arbitrary custom-key immutability is not inferred. A hung read can hold all its
+waiters indefinitely. Resident budgets do not bound pending work, and CPU or
+latency costs of scheduling and copies are unmeasured.
+
+The [persistent-read qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/persistent-read-coalescing/README.md)
+records fewer controlled encrypted IndexedDB gets/decryptions alongside extra
+explicit ownership copies. It includes the rejected broad HEAD-sharing
+prototype. It establishes no production incidence, total-allocation, heap,
+device-storage or latency benefit. Warm, sequential, unrelated-key/instance
+and metadata workloads show no work reduction.
+
 ## Concurrent reads and local invalidation
 
 Within one `TieredObjectCache`, accepted same-key writes and deletes invalidate
@@ -241,8 +272,9 @@ round trip cannot restore an old read's eligibility.
 An invalidated read returns the current eligible memory entry, or a cache miss
 if none remains. It never returns or installs its earlier persistent snapshot.
 Unrelated-key operations, rejected writes and assigning the same policy do not
-invalidate a valid read. Guards track active reads only; they do not
-deduplicate, cancel or serialise persistent requests.
+invalidate a valid read. Guards track active reads only. The separate
+coalescing rule above shares eligible same-key delegate work; it does not
+cancel requests or serialise unrelated keys.
 
 This adds local bookkeeping and at most one memory lookup for an invalidated
 read, without extra persistent calls. A resulting miss can require the normal
@@ -333,13 +365,14 @@ Read `db.metrics().cache` or `connection.cache.metrics()`:
 
 | Field | Meaning |
 | --- | --- |
+| `indexedDbHits` | Eligible persistent results returned to callers, including each waiter on a shared read; this is not a physical IndexedDB request count. |
 | `evictions` | Memory entries removed by capacity eviction. Oversized objects rejected before insertion do not count as evictions; accepted tiered write attempts still count in `writes`. |
 | `persistentAvailable` | Persistence is configured and has not been disabled by a cache failure. This does not confirm a browser persistence grant or complete offline coverage. |
 | `persistentEvictions` | Objects removed by committed budget or quota eviction in this built-in adapter instance, including an old copy removed for an oversized replacement. |
 | `persistentQuotaRetries` | Recovery retries attempted after committed quota eviction. |
 | `persistentQuotaRecoveries` | Recovery retries that completed successfully. |
 | `persistentSkippedWrites` | Incoming objects excluded because they exceed the byte budget. |
-| `persistentErrors` | Persistent-operation failures observed by the tiered cache. |
+| `persistentErrors` | Persistent-operation failures observed by callers in the tiered cache; a shared read failure can increment it for each waiter. |
 
 Built-in adapter counters are per instance, not aggregated across tabs.
 Discarded persistent results do not count as IndexedDB hits. A replacement

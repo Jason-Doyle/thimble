@@ -6,6 +6,14 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Coalesced overlapping same-key persistent reads within a tiered cache,
+  excluding `/HEAD.json` and `/current.json` publication metadata. Waiters
+  retain independent entries, per-caller metrics and mutation fences; settled
+  reads are forgotten. Native controlled cases reduce IndexedDB gets and
+  decryptions while adding explicit ownership copies. Custom hooks share a
+  snapshot/failure and run per generation rather than per caller. Public
+  options, defaults, encrypted formats and independent metadata reads are unchanged.
+
 - Extended same-client immutable-read coalescing through lifecycle-checked
   cache publication for snapshots, secondary indexes and trie nodes. Followers
   no longer duplicate fetches during the publication gap or publish the same
