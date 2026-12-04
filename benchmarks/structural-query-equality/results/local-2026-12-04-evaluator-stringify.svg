@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img">
+<title>Pure-evaluator JSON.stringify calls</title><desc>All retained profiles and arms; counts, not timings.</desc>
+<rect width="1000" height="440" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Pure-evaluator JSON.stringify calls</text>
+<text x="350" y="53" fill="#4267a4">Baseline</text><text x="460" y="53" fill="#24834b">Candidate</text>
+<text x="20" y="93">latin-collision</text>
+<rect data-profile="latin-collision" data-arm="baseline" data-count="128" x="300" y="80" width="111.11" height="10" fill="#4267a4"/>
+<rect data-profile="latin-collision" data-arm="candidate" data-count="0" x="300" y="93" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="93">128 / 0</text>
+<text x="20" y="143">ring-collision</text>
+<rect data-profile="ring-collision" data-arm="baseline" data-count="576" x="300" y="130" width="500.00" height="10" fill="#4267a4"/>
+<rect data-profile="ring-collision" data-arm="candidate" data-count="0" x="300" y="143" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="143">576 / 0</text>
+<text x="20" y="193">ordinary-object</text>
+<rect data-profile="ordinary-object" data-arm="baseline" data-count="384" x="300" y="180" width="333.33" height="10" fill="#4267a4"/>
+<rect data-profile="ordinary-object" data-arm="candidate" data-count="0" x="300" y="193" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="193">384 / 0</text>
+<text x="20" y="243">ordered-array</text>
+<rect data-profile="ordered-array" data-arm="baseline" data-count="192" x="300" y="230" width="166.67" height="10" fill="#4267a4"/>
+<rect data-profile="ordered-array" data-arm="candidate" data-count="0" x="300" y="243" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="243">192 / 0</text>
+<text x="20" y="293">strict-scalar</text>
+<rect data-profile="strict-scalar" data-arm="baseline" data-count="0" x="300" y="280" width="0.00" height="10" fill="#4267a4"/>
+<rect data-profile="strict-scalar" data-arm="candidate" data-count="0" x="300" y="293" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="293">0 / 0</text>
+<text x="20" y="343">prototype-keys</text>
+<rect data-profile="prototype-keys" data-arm="baseline" data-count="256" x="300" y="330" width="222.22" height="10" fill="#4267a4"/>
+<rect data-profile="prototype-keys" data-arm="candidate" data-count="0" x="300" y="343" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="343">256 / 0</text>
+<text x="20" y="420">Pure evaluator only: both permutations, four primary queries and one budget rejection each. No runtime-speed inference.</text></g></svg>

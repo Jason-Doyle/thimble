@@ -1,0 +1,3606 @@
+{
+  "schemaVersion": 1,
+  "diagnosticVerified": true,
+  "nativeGatePassed": false,
+  "promotionQualified": false,
+  "scope": "Read-only diagnosis of the sole original native report, plus an isolated installed-parser counterexample; no browser, collection or corrected native series is run",
+  "native": {
+    "path": "native-2026-12-04.json",
+    "bytes": 50303769,
+    "sha256": "7f8267c5a7b9c555b110ad696dd9803c5eaac85cf355dc03dec2ac49a3ffbe90",
+    "plannedTests": 90,
+    "passedTests": 75,
+    "failedTests": 15,
+    "retries": 0,
+    "flakes": 0,
+    "skips": 0,
+    "originalObservations": 180,
+    "fullyValidObservations": 150,
+    "rejectedObservations": 30,
+    "validSemanticIoCopyControls": 45,
+    "requiredSemanticIoCopyControls": 60,
+    "validCompleteWorkControls": 13,
+    "requiredCompleteWorkControls": 15
+  },
+  "parser": {
+    "package": "playwright-core",
+    "version": "1.63.0",
+    "lockedVersion": "1.63.0",
+    "sourcePath": "node_modules/playwright-core/lib/coreBundle.js",
+    "sourceSha256": "549070af3acabb3efcc4f55bfe6210f9f7c2fcf633cf7eaa59bfe60719969171",
+    "functionSha256": "17b263c66f11318ea2bdf5966cf277efa23daee20d1946c8f59881d0498ce6e5",
+    "firstLine": 12028,
+    "lastLine": 12098,
+    "inputOwnKeys": [
+      "__proto__",
+      "constructor",
+      "toString"
+    ],
+    "decodedOwnKeys": [
+      "constructor",
+      "toString"
+    ],
+    "structuredTransportLosesOwnProto": true,
+    "decodedPrototypeKept": 1,
+    "globalPrototypeUnchanged": true,
+    "jsonTextTransportPreservesOwnProto": true,
+    "limit": "The JSON-text counterexample is not qualification of an edited driver or a replacement native capture"
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "153.0.8010.12",
+      "plannedPairs": 30,
+      "passedTests": 25,
+      "failedTests": 5,
+      "validObservations": 50,
+      "rejectedObservations": 10,
+      "arms": {
+        "baseline": {
+          "fullyValidatedPrimaryQueries": 100,
+          "correctPrimaryQueries": 60
+        },
+        "candidate": {
+          "fullyValidatedPrimaryQueries": 100,
+          "correctPrimaryQueries": 100
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "155.0",
+      "plannedPairs": 30,
+      "passedTests": 25,
+      "failedTests": 5,
+      "validObservations": 50,
+      "rejectedObservations": 10,
+      "arms": {
+        "baseline": {
+          "fullyValidatedPrimaryQueries": 100,
+          "correctPrimaryQueries": 60
+        },
+        "candidate": {
+          "fullyValidatedPrimaryQueries": 100,
+          "correctPrimaryQueries": 100
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.6",
+      "plannedPairs": 30,
+      "passedTests": 25,
+      "failedTests": 5,
+      "validObservations": 50,
+      "rejectedObservations": 10,
+      "arms": {
+        "baseline": {
+          "fullyValidatedPrimaryQueries": 100,
+          "correctPrimaryQueries": 60
+        },
+        "candidate": {
+          "fullyValidatedPrimaryQueries": 100,
+          "correctPrimaryQueries": 100
+        }
+      }
+    }
+  ],
+  "rejections": [
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/evaluator/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": null,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/evaluator/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": null,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/trie-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/trie-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/snapshot-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/snapshot-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/trie-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/trie-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/snapshot-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/snapshot-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/evaluator/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": null,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/evaluator/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": null,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/trie-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/trie-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/snapshot-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/snapshot-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/trie-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/trie-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/snapshot-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/snapshot-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/evaluator/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": null,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/evaluator/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": null,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/trie-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/trie-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/snapshot-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/snapshot-scan/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/trie-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/trie-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "candidate",
+      "rejection": "prototype-keys/snapshot-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "baseline",
+      "rejection": "prototype-keys/snapshot-covered/0: independent input documents",
+      "structuredInputOwnKeys": [
+        "constructor",
+        "toString"
+      ],
+      "pageTextRetainsOwnProto": true,
+      "observedIds": [
+        {
+          "operator": "eq",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "ne",
+          "ids": [
+            "other"
+          ]
+        },
+        {
+          "operator": "in",
+          "ids": [
+            "match"
+          ]
+        },
+        {
+          "operator": "contains",
+          "ids": [
+            "match"
+          ]
+        }
+      ],
+      "browserReportedFatal": null,
+      "browserReportedInputsUnchanged": true,
+      "browserReportedCleanup": {
+        "empty": true,
+        "restored": true
+      }
+    }
+  ],
+  "controlMismatches": [
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/trie-covered/0",
+      "fields": [
+        "computations",
+        "work"
+      ],
+      "baselineWork": {
+        "all": {
+          "readerGets": 2,
+          "readerBytes": 638,
+          "cacheGets": 19,
+          "cacheSets": 2,
+          "memoryOperations": 33,
+          "clones": 72,
+          "cloneBytes": 15038,
+          "stringifyCalls": 575,
+          "stringifyBytes": 4504,
+          "localeCalls": 259,
+          "localeInputBytes": 2797,
+          "events": 99
+        },
+        "setup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 0,
+          "clones": 8,
+          "cloneBytes": 106,
+          "stringifyCalls": 80,
+          "stringifyBytes": 516,
+          "localeCalls": 40,
+          "localeInputBytes": 411,
+          "events": 0
+        },
+        "exercise": {
+          "readerGets": 2,
+          "readerBytes": 638,
+          "cacheGets": 11,
+          "cacheSets": 2,
+          "memoryOperations": 17,
+          "clones": 34,
+          "cloneBytes": 7889,
+          "stringifyCalls": 275,
+          "stringifyBytes": 2492,
+          "localeCalls": 127,
+          "localeInputBytes": 1370,
+          "events": 57
+        },
+        "ownership": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 8,
+          "cacheSets": 0,
+          "memoryOperations": 15,
+          "clones": 30,
+          "cloneBytes": 7043,
+          "stringifyCalls": 220,
+          "stringifyBytes": 1496,
+          "localeCalls": 92,
+          "localeInputBytes": 1016,
+          "events": 39
+        },
+        "cleanup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 1,
+          "clones": 0,
+          "cloneBytes": 0,
+          "stringifyCalls": 0,
+          "stringifyBytes": 0,
+          "localeCalls": 0,
+          "localeInputBytes": 0,
+          "events": 3
+        }
+      },
+      "candidateWork": {
+        "all": {
+          "readerGets": 2,
+          "readerBytes": 638,
+          "cacheGets": 19,
+          "cacheSets": 2,
+          "memoryOperations": 33,
+          "clones": 72,
+          "cloneBytes": 15038,
+          "stringifyCalls": 575,
+          "stringifyBytes": 4504,
+          "localeCalls": 256,
+          "localeInputBytes": 2772,
+          "events": 99
+        },
+        "setup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 0,
+          "clones": 8,
+          "cloneBytes": 106,
+          "stringifyCalls": 80,
+          "stringifyBytes": 516,
+          "localeCalls": 40,
+          "localeInputBytes": 411,
+          "events": 0
+        },
+        "exercise": {
+          "readerGets": 2,
+          "readerBytes": 638,
+          "cacheGets": 11,
+          "cacheSets": 2,
+          "memoryOperations": 17,
+          "clones": 34,
+          "cloneBytes": 7889,
+          "stringifyCalls": 275,
+          "stringifyBytes": 2492,
+          "localeCalls": 124,
+          "localeInputBytes": 1345,
+          "events": 57
+        },
+        "ownership": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 8,
+          "cacheSets": 0,
+          "memoryOperations": 15,
+          "clones": 30,
+          "cloneBytes": 7043,
+          "stringifyCalls": 220,
+          "stringifyBytes": 1496,
+          "localeCalls": 92,
+          "localeInputBytes": 1016,
+          "events": 39
+        },
+        "cleanup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 1,
+          "clones": 0,
+          "cloneBytes": 0,
+          "stringifyCalls": 0,
+          "stringifyBytes": 0,
+          "localeCalls": 0,
+          "localeInputBytes": 0,
+          "events": 3
+        }
+      },
+      "differingComputations": [
+        {
+          "baseline": 2,
+          "candidate": 0,
+          "observation": {
+            "bytes": 11,
+            "kind": "localeCompare",
+            "left": "payload",
+            "locales": null,
+            "options": null,
+            "phase": "exercise",
+            "query": "contains",
+            "right": "kind",
+            "sign": 1
+          }
+        },
+        {
+          "baseline": 2,
+          "candidate": 0,
+          "observation": {
+            "bytes": 7,
+            "kind": "localeCompare",
+            "left": "label",
+            "locales": null,
+            "options": null,
+            "phase": "exercise",
+            "query": "contains",
+            "right": "id",
+            "sign": 1
+          }
+        },
+        {
+          "baseline": 0,
+          "candidate": 1,
+          "observation": {
+            "bytes": 11,
+            "kind": "localeCompare",
+            "left": "include",
+            "locales": null,
+            "options": null,
+            "phase": "exercise",
+            "query": "contains",
+            "right": "name",
+            "sign": -1
+          }
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/snapshot-covered/0",
+      "fields": [
+        "computations",
+        "work"
+      ],
+      "baselineWork": {
+        "all": {
+          "readerGets": 2,
+          "readerBytes": 688,
+          "cacheGets": 19,
+          "cacheSets": 2,
+          "memoryOperations": 29,
+          "clones": 72,
+          "cloneBytes": 15668,
+          "stringifyCalls": 575,
+          "stringifyBytes": 4554,
+          "localeCalls": 259,
+          "localeInputBytes": 2797,
+          "events": 95
+        },
+        "setup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 0,
+          "clones": 8,
+          "cloneBytes": 106,
+          "stringifyCalls": 80,
+          "stringifyBytes": 516,
+          "localeCalls": 40,
+          "localeInputBytes": 411,
+          "events": 0
+        },
+        "exercise": {
+          "readerGets": 2,
+          "readerBytes": 688,
+          "cacheGets": 11,
+          "cacheSets": 2,
+          "memoryOperations": 17,
+          "clones": 34,
+          "cloneBytes": 8229,
+          "stringifyCalls": 275,
+          "stringifyBytes": 2542,
+          "localeCalls": 127,
+          "localeInputBytes": 1370,
+          "events": 57
+        },
+        "ownership": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 8,
+          "cacheSets": 0,
+          "memoryOperations": 11,
+          "clones": 30,
+          "cloneBytes": 7333,
+          "stringifyCalls": 220,
+          "stringifyBytes": 1496,
+          "localeCalls": 92,
+          "localeInputBytes": 1016,
+          "events": 35
+        },
+        "cleanup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 1,
+          "clones": 0,
+          "cloneBytes": 0,
+          "stringifyCalls": 0,
+          "stringifyBytes": 0,
+          "localeCalls": 0,
+          "localeInputBytes": 0,
+          "events": 3
+        }
+      },
+      "candidateWork": {
+        "all": {
+          "readerGets": 2,
+          "readerBytes": 688,
+          "cacheGets": 19,
+          "cacheSets": 2,
+          "memoryOperations": 29,
+          "clones": 72,
+          "cloneBytes": 15668,
+          "stringifyCalls": 575,
+          "stringifyBytes": 4554,
+          "localeCalls": 256,
+          "localeInputBytes": 2772,
+          "events": 95
+        },
+        "setup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 0,
+          "clones": 8,
+          "cloneBytes": 106,
+          "stringifyCalls": 80,
+          "stringifyBytes": 516,
+          "localeCalls": 40,
+          "localeInputBytes": 411,
+          "events": 0
+        },
+        "exercise": {
+          "readerGets": 2,
+          "readerBytes": 688,
+          "cacheGets": 11,
+          "cacheSets": 2,
+          "memoryOperations": 17,
+          "clones": 34,
+          "cloneBytes": 8229,
+          "stringifyCalls": 275,
+          "stringifyBytes": 2542,
+          "localeCalls": 124,
+          "localeInputBytes": 1345,
+          "events": 57
+        },
+        "ownership": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 8,
+          "cacheSets": 0,
+          "memoryOperations": 11,
+          "clones": 30,
+          "cloneBytes": 7333,
+          "stringifyCalls": 220,
+          "stringifyBytes": 1496,
+          "localeCalls": 92,
+          "localeInputBytes": 1016,
+          "events": 35
+        },
+        "cleanup": {
+          "readerGets": 0,
+          "readerBytes": 0,
+          "cacheGets": 0,
+          "cacheSets": 0,
+          "memoryOperations": 1,
+          "clones": 0,
+          "cloneBytes": 0,
+          "stringifyCalls": 0,
+          "stringifyBytes": 0,
+          "localeCalls": 0,
+          "localeInputBytes": 0,
+          "events": 3
+        }
+      },
+      "differingComputations": [
+        {
+          "baseline": 2,
+          "candidate": 0,
+          "observation": {
+            "bytes": 11,
+            "kind": "localeCompare",
+            "left": "payload",
+            "locales": null,
+            "options": null,
+            "phase": "exercise",
+            "query": "contains",
+            "right": "kind",
+            "sign": 1
+          }
+        },
+        {
+          "baseline": 2,
+          "candidate": 0,
+          "observation": {
+            "bytes": 7,
+            "kind": "localeCompare",
+            "left": "label",
+            "locales": null,
+            "options": null,
+            "phase": "exercise",
+            "query": "contains",
+            "right": "id",
+            "sign": 1
+          }
+        },
+        {
+          "baseline": 0,
+          "candidate": 1,
+          "observation": {
+            "bytes": 11,
+            "kind": "localeCompare",
+            "left": "include",
+            "locales": null,
+            "options": null,
+            "phase": "exercise",
+            "query": "contains",
+            "right": "name",
+            "sign": -1
+          }
+        }
+      ]
+    }
+  ],
+  "originalAttachments": [
+    {
+      "engine": "chromium",
+      "case": "latin-collision/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 17237,
+      "sha256": "eff9d636241b267e3beb0358dce9e0d8cb356e6db3648abdf5d69ff1e1320b6c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 6037,
+      "sha256": "f1b5492a56d87a2d9ea17c89a85f63c3c0d87b180ce4cb4744dcd5dd38998d1c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 162892,
+      "sha256": "2b38963b3743efde3c957cbcd5dde7aa16d7780b56b0b22169a0bda91a7a623e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 150061,
+      "sha256": "fb19bcac3503e9186d1db7ec2a879d58ecaf2eaa6ef64271e27d3d7668ba1004",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 126417,
+      "sha256": "d2aef6a3f0b130b5588f6b4e76792e71ba0b814d7b65fa18a6d5ecf163df8e2c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 142244,
+      "sha256": "5f2bf78bf31e24959d7769141cd8063781868b89574eb983ea5968f9194f19fc",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 253756,
+      "sha256": "fc37abb7595b81b5dba756853c7b5fb64dbe90fd180d7b18d547f96f90259745",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 222812,
+      "sha256": "73bd0524acb1ea0b1f6921f964fc483b416449611d10713c13d97ff3c79db6a7",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 221823,
+      "sha256": "1acf021dece431390ac7d106a559d3dbd583de404989a034a4c8ab830d571034",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "latin-collision/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 253280,
+      "sha256": "bfe16a9e72e3fe3dd1dd8e0556a08ad1a43b1fbc217c940a61de8ffcc1a1fe5c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 9352,
+      "sha256": "07160cb47bf0949e6452e69661d6d48e0adaeeba8afdf178256b1b061f5e7731",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 65787,
+      "sha256": "bd20fa48ea6c64fdd717501528f06473e91f69944c7fc85e1c4234b0b7d46278",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 246095,
+      "sha256": "29f407d2373594707552a59757bf189dd804b5b145c05c68a5fc9be53d8700d2",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 196364,
+      "sha256": "e89f24957367e4c1490c4d86f44e3eec2750377e1263dab52d2e0201ab856911",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 270248,
+      "sha256": "39b9e16da50a9b8741b6578a4f048fd787b61517ac5217525adbd0d82d22f1d7",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 292032,
+      "sha256": "cb79171ec9b41a6f068dcb2392a29dc0b54f9619c0f29908a1cb0c08c49afc1b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 431380,
+      "sha256": "bc3ff24e9870eaba05872fc58fd6f45d50396daf61310c4c485a31d574c8db5a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 423476,
+      "sha256": "01cbbbde625cbd4c0eab1fabd7388f51a2e36d4febcb03f13c912a58eb70b921",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 423000,
+      "sha256": "e9eeaee9e65243733e14b3c22c6bfe92ebe8c61c9e72b01e2df0b3422031fabb",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ring-collision/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 430391,
+      "sha256": "2038d767a5c033a99d2b076b4d88d63f8b94a48c73a8a1d53b2ae10074fcbcf8",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 44968,
+      "sha256": "fe55043271e172402dc4d962f19627a591ac3ef587e593ab1eba037b40f06e12",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 8424,
+      "sha256": "38ded3b0736fdfa7a4797a6ab4484d2ca6941a57eb2971c93c9a62b4e7dfd118",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 186941,
+      "sha256": "49ecffd6bc8da86a035eea68eb4b75fed9c77e4f7d2d09e9078062ab3319e752",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 263277,
+      "sha256": "32aca153df3adf3b084791ea644eb68c654fdeede8bcc9c03da380878d83580e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 293767,
+      "sha256": "63f14f0f3e8a89a93594c2f89c41ec9c7ccc8e81ecee35500c452ced56c3cfc2",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 217062,
+      "sha256": "2bdfaf27a761311aabf52254025584d2beafc258fdce90e80e24cd344d711c0e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 352460,
+      "sha256": "d06677d670ae706bd9c23b83c831ef8f60201483ba92c18f8220f0673590e24d",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 429340,
+      "sha256": "5314b0b7d27807de81f508ab51e25216a9a4f7b0fc89c1c34c805d313550a4bc",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 428864,
+      "sha256": "a6f0b50d378367ee5d6d2fe508cb1fd507c6571e83e4d3c1c4deb79cf814468a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordinary-object/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 351984,
+      "sha256": "15f95824ab6bf618aafdc67dea6ea92f43b11e00dfff85fdc73dd11f1dbe59eb",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 6932,
+      "sha256": "91ebf7f85d8926b91cea2bdc4c8a26e105178243db726db89e78151cc786f69a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 23776,
+      "sha256": "465f8ddb39a05c2c3aebd46939aa073f966f3d7c5b3dbbccf32c2d025b08bba9",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 207203,
+      "sha256": "efb6c07344fe8dcc5da46a9ab50da278a4f3c9ecdfad1e31e4df10a02466a73e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 171928,
+      "sha256": "539e81a3fcd2e293242f29352034e4d6a88b9766215bd722b595eed0dc9d7370",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 161789,
+      "sha256": "bd43b046304d2bce4ed2a64103e0dfe3a90d7a601b7f232d18ba419d795a2c70",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 197132,
+      "sha256": "92b55dbeecc5aa58dd27102a5fe0334a61979c410629a02c6603a23477aa2be6",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 314727,
+      "sha256": "7f0e93ca266c026528fbd7595ec2556293b0e1649d350a26d84b862c9d7b53c3",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 279160,
+      "sha256": "27d793a331d02f7a11095660af67c3db64c713b706ffa0c6d1c851a2e6d85b0a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 278684,
+      "sha256": "f98a0708ca10c58abae2a1dae69800f11fa7a72f1acb2b8ecb32755738754502",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "ordered-array/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 314251,
+      "sha256": "c5a751f04e2792acdbf03538eb258a36a89ededa64e47c1cc636c4901238ae1b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 5579,
+      "sha256": "74358edda20632660fe49888d08ade61355f1f7ac60794eb10e7c6c5a7adc864",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 5580,
+      "sha256": "494bbb71caa018f31ffe7ec4178b883a028ab61589a0de0a5a13c8d99ec039e6",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 158435,
+      "sha256": "6ef6cbd9cbfee7932afc0fc8a818e9b961a5748187eed2aa4a1679692c70bd1b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 158434,
+      "sha256": "30f9143c5d5450b6da511be9f25bd29b464bf9740125e44c12932595a63af61a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 118466,
+      "sha256": "f5b17ec4af07c084d466e8412101fea15eb6d38a13e177a377972eff75cbe2aa",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 118467,
+      "sha256": "2131604f62076dd10102d24c71831832a9302addb66d3816f6f4777d1339cc41",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 222176,
+      "sha256": "717a584a3922fad15b77d70e9da11fb6ef18813ac75d91efc8e1ff72fed9bc11",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 222175,
+      "sha256": "735ceb369141b73bf5ca049a7e86a7317a86bc29462d4ca06ce1d50b3df6d8f4",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 221700,
+      "sha256": "79c5c0077064ea9c7bbfa916540474c8f327ce6c7d507f0bc8a313ccc6a9f036",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "strict-scalar/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 221701,
+      "sha256": "2f6c8ec2d49284f43494a82992594774a7b3d4b1e5cb9c8e4e1213407e3ed2ef",
+      "independentlyValid": true
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 7213,
+      "sha256": "e29a1889903c52c72dca6f87fcbbde76c59cf66f4068db9bc88d72fe4534d3d5",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 33729,
+      "sha256": "bebfee06ea1d04fa717a1937a47fb1506d200a29689f239e07333694fa4a7c90",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 230304,
+      "sha256": "322e13e2b24eccd621ebb4110bb4be8d978c4607bdee289c40c7f5fb9ebd17ef",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 174961,
+      "sha256": "e1fa3fdb7bb283c0444bdcc557803c540b1f784a151bd11c215ff62b886cebe8",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 182024,
+      "sha256": "728c2366f815fa20e493cf7d65ddd22b25cac6a166f86dd869c501df14049b00",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 237435,
+      "sha256": "a50e6608b2ef71bac1368d13b64bfff73ac1d1d41f16186d0b23b3e67dc548b1",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 362155,
+      "sha256": "13d9012af72f2c2161da9eae7a651887d651323ce31a7ef0e62d046797052485",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 306411,
+      "sha256": "048a685e8a64d5d0cd30da558a6ddd36924396a2e32c6ee2391dfe3bbea59141",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 305935,
+      "sha256": "e4aed5d0f1d840ab7c6cfb581e15a928db28cf76175633a86fadc2cb829c1b72",
+      "independentlyValid": false
+    },
+    {
+      "engine": "chromium",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 361679,
+      "sha256": "685f68b90ec3a3d08b4193da4954145d406adc645211f35cd160b8f2a452ba14",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 17230,
+      "sha256": "5e8863377470ce483a1e73ddc363154128abefdf9f5fe523e0b067ef661c4e52",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 6029,
+      "sha256": "d64e906b10631e2a7eda1389023d6b8754ecd092391847d81aa16bb69a3895e1",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 162885,
+      "sha256": "b54f0ff402593dae3a6328f10e0bac77ffaccdd44d2ab82f6347990b92e4493d",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 150057,
+      "sha256": "c4bbf5552644ef552cb476052fb9b96defdb24b3673d7fdfe4347b0db2d5f3c2",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 128337,
+      "sha256": "6deaea78ad1d9672a5bb29a5f0473fc3f2b1b5b06d66e71d078b680caba25c43",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 144844,
+      "sha256": "bee3d1dad08fdc5783985253f54c7ae2204857938f874016e556d586e6d8dd7e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 250279,
+      "sha256": "2ade9cbc1bc460ac581e62dde449b0e64d139f7abdafc1cf1c78f1f13b593d3e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 220344,
+      "sha256": "0a7a80c4f3f5fdf7e4e3b54094cae5912fbc93d431086f59f6dd583e6592ac8c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 219355,
+      "sha256": "e354df8dd858ea4d5b2bb5621df0ab95da10c7f32384c1cbc5dece05dbf1401c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "latin-collision/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 249803,
+      "sha256": "17562b8e7e63b8d34f8a1035c760d325f4992cfa0f7901dfe7c3ed7c982dee07",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 9344,
+      "sha256": "e2e112810a2df9613331bc9308236f34d1110172be34aa774d067bb7039058a1",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 65780,
+      "sha256": "38796eef3ffde154e24e93d50d17539acd99c44ad76707469ded1778f4649dfe",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 246091,
+      "sha256": "57291d70adb068595696babdd32277637d7a51dced6e7d8a7b0c05dd3affed58",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 196357,
+      "sha256": "d81c727b23a99a86665c5a125ecf246899143b375c2c775d4dd3f24007cb45b9",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 272928,
+      "sha256": "b866a9d01d4a336ded33688db61194d2cc765cc2fcfbe52c8dd5df13b86cc446",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 294011,
+      "sha256": "0a100f79bbc961dda37aae8bad1d7496d4ce995b72dfb6dc44a14a39f3fad2f8",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 429048,
+      "sha256": "2a1d062ba29cc7d854acbfd4b35703b79f70813fed04bf73059958870922ad3f",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 420159,
+      "sha256": "d616411b380b79d1f9ebb5c5305825fd1b9029f2ed382aa40f13187f10b24d0a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 419683,
+      "sha256": "0f4fb5c318089647c84562797a7a40cdf9cfc3d7cb9e985ef15c3a8429016ee3",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ring-collision/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 428059,
+      "sha256": "df0ce0c9966e95085f6cbbe7033101c8f9e4694237588f387fce4653eb01ceb9",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 44960,
+      "sha256": "7967b4da2adb0ed9e815dafab608016ffe0944fa5cfaff57d0d309b6ed28d1e1",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 8416,
+      "sha256": "d9e37a3b18cd6bbd919d1760b557fbf41a0016b9fbac81760d0209ef2efe6dfc",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 186932,
+      "sha256": "a40d144d18b85f8bb48831c47ab44ad7c94b31d619631659e35d51018974e939",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 263268,
+      "sha256": "bd3d5f747346a9799ada88404044875e94c22c0611cae15dc29b5aae48be702e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 296479,
+      "sha256": "ffd622fec9becd0da55fe356ff17cec185d4e7d0d86f47d8f249fd97d6f38dde",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 219758,
+      "sha256": "c84bbb28f283cdf8ffbd877af8dee809b506124b0ac976708382f32b16cf1db2",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 349115,
+      "sha256": "6ed05ee3623460d28842a0bcbccc4160888a8cd884a33eb2cc498e3acb41df3c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 425995,
+      "sha256": "bcab8aac04bb542e33b9b662a2d2692b573ef3e122aac5dddb7ca132b928af51",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 425519,
+      "sha256": "feef67b7e84704fe2c349d812df9a51505ec5f5ba6f5e741c382ee6fdd31e05c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordinary-object/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 348639,
+      "sha256": "49714fa2b23e90bb770341333720eb0da28374856129c8bce4f955044fcbec5c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 6924,
+      "sha256": "0577fec9e2d600d2aa3d3cff3f39f80920a5551de3b5091f2e5786c0a26ef1bb",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 23768,
+      "sha256": "14c63f1ac8fdcb56ab300975fd1931769d160afa227b97af362db43dacda28e5",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 207196,
+      "sha256": "468f6a038b8f1a16d409c052164a273988aa553b9b0b3d8a736400203d6cd057",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 171921,
+      "sha256": "005dba3a124b5f69e3b890c702c507468e81efa8acc851b01dbb246407b8e515",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 164421,
+      "sha256": "b3ad84e0db414e511ad5dc4b929c0b2bf9d35022db9d61bf6bf9e4de74456613",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 199766,
+      "sha256": "a98844751dd1359600f047306e7f52b1d42c6976cecad062643cec50f91bf664",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 311294,
+      "sha256": "713c0182813119d92a0a77336d0a6ea215df6e6a5f55c5850dd590356815ad94",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 275727,
+      "sha256": "5e16c8211d26d8dcb1bbd547a1c481e4bdcffa7c5ecc1684f37ecfa81fb68131",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 275251,
+      "sha256": "a1aa21b0be2439b542c20f13f9af594dc0fd1d91ca1de0c0ca87effeee6e9a13",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "ordered-array/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 310818,
+      "sha256": "bded1766718ad26a81f5667814b3deef3d3794305fc0fd574e8fc220e441542e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 5571,
+      "sha256": "b9ca6dc3f1fd17b2776b4db67fe4fef6de35bc0c9ba853c822376fbab898db7b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 5572,
+      "sha256": "05a5efa0ee32c6eb9d9b69e9531870e7ea70d3232372c06bcb14977f19936bcf",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 158444,
+      "sha256": "16abc0860402c0cc6df3ee602e5ffc53b25ebd3940a7852172478b7f72331ca3",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 158443,
+      "sha256": "2348dac6c9ad22d73daf8eeb7f3924e2a36ea2821ce7ccf86757b6440041a242",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 121066,
+      "sha256": "67750844c41a8f631bed6e39ddfc9907e5279b9f3b2f13fb9a99ddc770e41816",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 121067,
+      "sha256": "a68e97d46cc82362e4dd42d6a885cab7cb01281f9789bc5730a90e193fb8307d",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 218720,
+      "sha256": "423edc931ded58be02d64aa4cc06ef115330c1ead9fca51e2de00bbfe72eed8b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 218719,
+      "sha256": "8fd157166305a3ea0f999b8dbfdb6f917f72c2a7605ee9110fa9e631cd096c88",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 218244,
+      "sha256": "90ed30701504e7c9606a1f6caba9d243be56f9a9852eb557a076bd150e62c30b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "strict-scalar/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 218245,
+      "sha256": "255e0dec070e85fef2f7086e0fd8c6479129e59f7c833f897bb2e70e21b5043d",
+      "independentlyValid": true
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 7205,
+      "sha256": "e1714639aff867f997b2c89f5a5d3e0d3f83f96d69882d5df228d0736e974b84",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 33713,
+      "sha256": "2cdf0a4fa55b0c37864cc95f399131baa619eaeccb8540f01dbdf502a4f8baa1",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 230281,
+      "sha256": "e02136c1f04b74dee40c3fc68de0b6416d22ffb27ca73e4618af50a6f0318ea0",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 174954,
+      "sha256": "ca467731e2ef130ba9b4fa54a9961e98d58279a25563c446b837286625914e8c",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 184690,
+      "sha256": "7a43e0075e3df181cd4f331bd1bf929ae0c1944761b04e6b791d2ae30da46744",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 240099,
+      "sha256": "21a766addd574c5c7cd24e374bd31a700d19af3f163764d27d7417dfcc1b2015",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 358750,
+      "sha256": "9893fe4ba579515c46f895139641fe680ab40ffb4bed34d9c24376dc20b23807",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 303022,
+      "sha256": "0d800752dbeadcc32fe41d09e3c80b0b8cdb35f082e09b1ac9e62ff6e6fb68bf",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 302546,
+      "sha256": "ac468663e12182afac23342b7f1a5cc39713d2edeae92549b804e535efec9881",
+      "independentlyValid": false
+    },
+    {
+      "engine": "firefox",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 358274,
+      "sha256": "72ca73f695bc66fe8e986c0777352bf98b5b39b79c44fb941bfb4ea627bb5e1f",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 17228,
+      "sha256": "75d79891e9f4948baba1d1144d17c0aa33e691a9f39a099f35853651ad91f58b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 6028,
+      "sha256": "8b0a41783e3393f8a15ccf18195132eb3dc95fc117dc06e98b7dc39970901218",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 162883,
+      "sha256": "24dbbd4e2acad1e81a52cda61332ec98aac383cb01735d09c3260ec482adcf85",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 150052,
+      "sha256": "33e2596c03d9dcabc034be30093135551d5569d2e0a316b5648734fb3038fed2",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 127084,
+      "sha256": "f9cc1131a51c6f6c75b5d185547a3fe0a49fd4151f2eb6c14cfcf4d8490aed76",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 142923,
+      "sha256": "219dbc22b883833d1aa3295b537293cdaf5072c0cbf85baf6038c28976cdb9bf",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 250819,
+      "sha256": "9c8b1a37dfba5990d5e7da3fa4eac314bc319f07d6e4ba52f97b92dc08b45db2",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 220440,
+      "sha256": "f297910c6bda0fd6c3368858554438509de0873e9d8e7a53a7d144225b71d6d6",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 219451,
+      "sha256": "e2db2a05df7a46711762653ead0d52f0148dc3fca528ec345fd61e3957e0bbdf",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "latin-collision/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 250343,
+      "sha256": "3f6d794f66013f642a091adc468c9e7c127e87af92f1f60d7b8f253e962e62d7",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 9343,
+      "sha256": "37d7f55156eab915bcedf4e184391fed17cb6c10b3eb977ee3f3ec358966a098",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 65778,
+      "sha256": "c9329f58ee716f91859e69f5d6c22debfc96c1d538696ba52d5b6396b176a31d",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 246086,
+      "sha256": "c7ed7dce764ad4d2e184e86cc790a167508c9845df8f375173d04999ea5f076b",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 196355,
+      "sha256": "a115906fc6fd35ac9ec248b69db76701c40728fb206c7a8ac9f7a4cb56a1d484",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 271937,
+      "sha256": "682091316535f468946c5261087e8b0a6e1220a5ebcf839490646fbaf4b27ca3",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 293003,
+      "sha256": "3414d07957fbb56482521142888b3eefa8379191a3b20e40422cba8b8fd64c01",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 428539,
+      "sha256": "fff04cae626e8307dcda27523c12ff1f9a395b317e711954d5fb26e100060ac3",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 419631,
+      "sha256": "c834e41389fe501a4c9a3bcbecd1b23e0ff6a8b38e544d1aca2ab307c18d7643",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 419155,
+      "sha256": "b34492991213a96a340cc0c452631cdfcbf10b1120579221e5f7ea78519c14ed",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ring-collision/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 427550,
+      "sha256": "c804c6a8115ac1dcc9b2bd93df593bf3813edbacfc398e1ff965838f6a7fdba6",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 44959,
+      "sha256": "a53d5bc157022a5f3014609df323828f8b0fa691872fee97ff796ec9018dee2c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 8415,
+      "sha256": "3a1c10e6a4193a102d314046868ce696985fa376e468693073e8600015961e97",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 186932,
+      "sha256": "10a39464bbec0028dc530a763a77a7b52037280fab26436d2f5df1ecf76ba67a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 263268,
+      "sha256": "70c2d9be55be1e775083a857bf03b378ebfe4fde82599ca6ceb48d6f54e982f2",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 295770,
+      "sha256": "108b8ea07f8fd9667a3fe41a6862a3cb8bf2d7554dc49a93a75e8788a1a98d46",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 218417,
+      "sha256": "7e90dcabaf0ea5f43df8e0698ea5743dcffe30a4bc879e79195015fb58374586",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 348615,
+      "sha256": "ec3f679104bece4e29c3877ace5ec64d4e056864c9a01748a496fddf9849921a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 425495,
+      "sha256": "a8d3fc7721cc0c41f609a23c32ff8d0f8ceae945bec3981e0b1f14ca114e58bf",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 425019,
+      "sha256": "cc2f5140bf10ed35c6b360c74a96359c28e44e5d272010bf5d0b73caa53b32e8",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordinary-object/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 348139,
+      "sha256": "ea9f5686ce745fbfa646e8d7cef252cbdcaf105343f67cfa6a7310b690105cb8",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 6923,
+      "sha256": "fda9bc3447b2049106d463966329e86b1c2153454ab2901965fb495319aeaebe",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 23767,
+      "sha256": "95ee71a32e78568be5d35bda170aa4b3c85f25f8cb134da087a599e77ef99524",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 207194,
+      "sha256": "371e81f34a0b8a81a7a7a473d3fd2d38c25b50b44951776aa74e02ba557ef103",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 171919,
+      "sha256": "b25a077818a01040bb04cd837ad7c453de583af8719c5f7b98865f9a07584365",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 163144,
+      "sha256": "8583fd0aae253d33ba125bed0dd24548d384cbb9aae268121067e9cb97a92f43",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 198812,
+      "sha256": "0e8e80d4ef937bfe7636d18174569041030332d4fc6dce6bf13e02b370dd9867",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 310882,
+      "sha256": "50903e47a0b5cb4f3e7224b2b64a84392ecff3790a83524c650c34a373baacd8",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 275769,
+      "sha256": "8ba413e7848244151ab376addc83d86b290139546790ecffd2e1ec7794c504da",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 274839,
+      "sha256": "62d1c4fd503f2de54ad2e6d06fc8bd84c1502d2db9b38306d2a5297a5f96483c",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "ordered-array/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 310406,
+      "sha256": "d2335e781a40ceac5221f5a49c13a22c4d1c2c1c3b50d446ad1e57f93b6e5e6e",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/evaluator/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 5570,
+      "sha256": "7efb18cfb2221bf3c856f4d48fccf96e5444a22fb66ef8c9953d2b0fbac4f68a",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/evaluator/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 5571,
+      "sha256": "c5c1f554cf56c44f0e30268bcac888f563909891e6a13fc64c91a26701a7ae49",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/trie-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 158426,
+      "sha256": "43a700f0c030925bd52abbe61e3308b384cd5ee158389a84355090d6c62458c1",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/trie-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 158425,
+      "sha256": "60a6c094a3b5e77116bab9e5927bdeb0914f19ac06030ff63291bdf49aa74a97",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 118457,
+      "sha256": "73ec15cb25651f456f455f825db899692fff7cf011065d5c0ded8b4b1d164539",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 118458,
+      "sha256": "07cff03ec1dc70543c71f3ef94d7d11fb52546d39c0c06ee5a0b60fd742633d1",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/trie-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 219256,
+      "sha256": "2d514845b39bc060be3cf26f351b677df4b3c92cfe33741c1d649f07c79a32e0",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/trie-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 219724,
+      "sha256": "bd56758bf7bb287724e14d61a32c9d5d936311a811213dc1128b862bd00daf07",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 219249,
+      "sha256": "78bb77ed345722664d5276450b136c824be0cf3afbc3506cb00e9d1df0fc8277",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "strict-scalar/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "passed",
+      "retry": 0,
+      "bytes": 218781,
+      "sha256": "998d14d01c51bb8d4025c4b1090a8a42441ff8671d204cfaec3d83f3211d3d78",
+      "independentlyValid": true
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 7204,
+      "sha256": "48355eb868dcc05883cd26fa3ce84f2a40424cfe44df02b714ba4828a379259b",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/evaluator/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 33720,
+      "sha256": "5d5ff1151b22084c84d1d370df9e6788d072d79e131580accd028c1b402ca2c0",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 230295,
+      "sha256": "dc045852841ce453457a78e3a79f7306dcc9dcacf8abe1339401890e8fcc0fc1",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-scan/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 174952,
+      "sha256": "7b81b1d051d5a78bdc78923dc1b3733667fc42cd6d70bd75b359c1cfb3bc3ef8",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 183380,
+      "sha256": "39e62d0f1b587290f766cee99113e82731c95fb0e2cf55e66f9c50966a406827",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-scan/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 239124,
+      "sha256": "66a27f767bc4252dba1901cb4a71bc03dfb1185af0c813072b931e94dd53c7e4",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 358310,
+      "sha256": "75913684617eec48cd91be73e900135c6d24f7df80e224084163b4dc534b02e5",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/trie-covered/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 303020,
+      "sha256": "b609e3d7d87b073d59bc337357126c44c55cc2a4f1ade8e126a71f7e7de52362",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "candidate",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 302544,
+      "sha256": "bcf58b5acb6b1e7cd998afb478592f44fb5f5d3ea1854bab39075d81162a155d",
+      "independentlyValid": false
+    },
+    {
+      "engine": "webkit",
+      "case": "prototype-keys/snapshot-covered/0",
+      "arm": "baseline",
+      "status": "failed",
+      "retry": 0,
+      "bytes": 357834,
+      "sha256": "879c2fecb67608a7f3daaabe6317e13384cf39cdfe6ef747d40806604d8d48f0",
+      "independentlyValid": false
+    }
+  ],
+  "frozenInputsEdited": false,
+  "originalCaptureUnchanged": true,
+  "nativeInvocationRerun": false,
+  "conclusion": "The structured browser-to-runner observation transport loses own __proto__ members. Encoded page text retains them in all 24 client-path rejected observations. All 30 affected observations remain invalid; the frozen native gate remains failed."
+}
