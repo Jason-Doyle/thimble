@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img">
+<title>Immutable target remote attempts</title><desc>All 24 trials per recipe and arm. Exercise counts, not timings.</desc>
+<rect width="1000" height="560" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Immutable target remote attempts (24 trials per recipe and arm)</text>
+<text x="350" y="53" fill="#4267a4">Baseline</text><text x="460" y="53" fill="#24834b">Candidate</text>
+<text x="20" y="93">publication-gap</text>
+<rect data-recipe="publication-gap" data-arm="baseline" data-count="120" x="300" y="80" width="500.00" height="10" fill="#4267a4"/>
+<rect data-recipe="publication-gap" data-arm="candidate" data-count="24" x="300" y="93" width="100.00" height="10" fill="#24834b"/>
+<text x="830" y="93">120 / 24</text>
+<text x="20" y="147">remote-overlap</text>
+<rect data-recipe="remote-overlap" data-arm="baseline" data-count="24" x="300" y="134" width="100.00" height="10" fill="#4267a4"/>
+<rect data-recipe="remote-overlap" data-arm="candidate" data-count="24" x="300" y="147" width="100.00" height="10" fill="#24834b"/>
+<text x="830" y="147">24 / 24</text>
+<text x="20" y="201">sequential-cold</text>
+<rect data-recipe="sequential-cold" data-arm="baseline" data-count="120" x="300" y="188" width="500.00" height="10" fill="#4267a4"/>
+<rect data-recipe="sequential-cold" data-arm="candidate" data-count="120" x="300" y="201" width="500.00" height="10" fill="#24834b"/>
+<text x="830" y="201">120 / 120</text>
+<text x="20" y="255">warm-hit</text>
+<rect data-recipe="warm-hit" data-arm="baseline" data-count="0" x="300" y="242" width="0.00" height="10" fill="#4267a4"/>
+<rect data-recipe="warm-hit" data-arm="candidate" data-count="0" x="300" y="255" width="0.00" height="10" fill="#24834b"/>
+<text x="830" y="255">0 / 0</text>
+<text x="20" y="309">different-keys</text>
+<rect data-recipe="different-keys" data-arm="baseline" data-count="120" x="300" y="296" width="500.00" height="10" fill="#4267a4"/>
+<rect data-recipe="different-keys" data-arm="candidate" data-count="120" x="300" y="309" width="500.00" height="10" fill="#24834b"/>
+<text x="830" y="309">120 / 120</text>
+<text x="20" y="363">different-clients</text>
+<rect data-recipe="different-clients" data-arm="baseline" data-count="120" x="300" y="350" width="500.00" height="10" fill="#4267a4"/>
+<rect data-recipe="different-clients" data-arm="candidate" data-count="120" x="300" y="363" width="500.00" height="10" fill="#24834b"/>
+<text x="830" y="363">120 / 120</text>
+<text x="20" y="417">remote-failure-retry</text>
+<rect data-recipe="remote-failure-retry" data-arm="baseline" data-count="48" x="300" y="404" width="200.00" height="10" fill="#4267a4"/>
+<rect data-recipe="remote-failure-retry" data-arm="candidate" data-count="48" x="300" y="417" width="200.00" height="10" fill="#24834b"/>
+<text x="830" y="417">48 / 48</text>
+<text x="20" y="471">logout-during-fill</text>
+<rect data-recipe="logout-during-fill" data-arm="baseline" data-count="120" x="300" y="458" width="500.00" height="10" fill="#4267a4"/>
+<rect data-recipe="logout-during-fill" data-arm="candidate" data-count="24" x="300" y="471" width="100.00" height="10" fill="#24834b"/>
+<text x="830" y="471">120 / 24</text>
+<text x="20" y="540">Controlled schedules; no latency or production-frequency measurement.</text></g></svg>

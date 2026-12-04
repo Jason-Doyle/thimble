@@ -307,6 +307,18 @@ repair or durable logout. See
 [failed-decryption cleanup](BROWSER-CACHE.md#failed-decryption-cleanup) and the
 [qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/conditional-corrupt-cache-cleanup/README.md).
 
+### Immutable read fills
+
+Within one browser client, a same-key immutable fill covers the remote read
+and lifecycle-checked cache publication. Cache lookup occurs first, eligible
+hits remain usable, and settled promises are forgotten on success or failure.
+Snapshot, secondary-index and trie-node callers still receive independently
+owned public results. Different keys, clients, HEAD and bundle paths retain
+their separate behaviour. Pending values and waiters can outlive resident-cache
+budgets while publication is slow or hung. See
+[immutable read fills](BROWSER-CACHE.md#immutable-read-fills) and the
+[qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/immutable-fill-coalescing/README.md).
+
 ### Memory-cache admission
 
 An object larger than the memory cache's entire accounted byte budget is not
