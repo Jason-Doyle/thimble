@@ -27,6 +27,22 @@ a telemetry service. Review [record semantics, delivery limits, and measured
 cost](REQUEST-DIAGNOSTICS.md) before enabling it. Worker wrappers should
 forward their execution context as the third `fetch()` argument.
 
+## Collection option ownership
+
+Browser-client layout/index maps and immutable-engine index maps use a
+collection's own entries. Missing own entries mean the existing trie/no-index
+defaults; inherited JavaScript properties are not settings. Legal names such
+as `constructor`, `toString` and `__proto__` do not acquire built-in configuration.
+Own accessors and null-prototype maps remain supported.
+
+Programmatic configurations that inherited intended settings must declare
+them as own properties. For `__proto__`, use JSON configuration or
+`Object.fromEntries` rather than object-literal prototype syntax. Existing
+stored indexes still need matching explicit definitions or the existing
+maintenance path; this correction does not silently drop index references.
+See the [own-option qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/own-collection-options/README.md)
+for exact contracts, measured work and limits.
+
 ## Common authority settings
 
 These settings are supported by both the Node and Cloudflare authorities

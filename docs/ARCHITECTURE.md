@@ -70,6 +70,12 @@ encryption. Private scopes use a versioned AES-256-GCM data key.
 
 ## Read path
 
+Browser collection layouts/indexes and immutable-engine index configurations
+use own dictionary entries. Missing own entries keep the existing defaults;
+inherited JavaScript members are not settings for otherwise legal collection
+names. Existing stored-index mismatches still require explicit configuration
+or maintenance. See [collection option ownership](CONFIGURATION.md#collection-option-ownership).
+
 1. The browser first checks the authority-and-scope cache namespace.
 2. On a cold point read, a version 3.1 authority can return a bounded HEAD and
    immutable-object bundle in one browser request.

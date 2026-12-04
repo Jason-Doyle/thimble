@@ -23,7 +23,7 @@ scope and one collection.
 - [Should you use ThimbleDB for a vibe-coded app?](${site.url}/vibe-coded-apps/): Exact fit and rejection criteria for AI-assisted small apps.
 - [Quickstart](${site.url}/docs/quickstart/): Install the package and configure Cloudflare, Node, and browser clients.
 - [Local development](${site.url}/docs/development/): Scaffold a complete local app with the safe development identity.
-- [Configuration reference](${site.url}/docs/configuration/): Authority options, environment variables, defaults, provider settings, and template coverage.
+- [Configuration reference](${site.url}/docs/configuration/): Authority options, own collection-option entries, inherited-setting compatibility, environment variables, defaults, providers, and templates.
 - [ThimbleDB Studio](${site.url}/docs/studio/): Package-owned management UI, bounded queries, NDJSON exports, explicit TOON API output, and guarded operations.
 - [Starter examples](${site.url}/examples/): Local notes and Cloudflare authority examples.
 - [Node starter repository](https://github.com/Jason-Doyle/thimbledb-node-starter): Local-first authenticated notes application.

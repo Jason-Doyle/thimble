@@ -1,0 +1,3257 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P23: Own collection-option entries",
+  "localNativeAndDocsComplete": true,
+  "baseline": "48be1414f9a55393c14a91cf3441e0c4fe3935b5",
+  "sourceCommit": "43b030ff54beead27ab1ef12326c0248678a4f67",
+  "protocol": "d0a1de6e80ef24efd3841e8b1c260a26211abe0b",
+  "score": {
+    "total": 93,
+    "threshold": 85,
+    "components": {
+      "correctnessAndFit": 37,
+      "compatibilityAndWork": 23,
+      "reproduction": 19,
+      "simplicity": 14
+    },
+    "allGatesMandatory": true,
+    "publicationHeadCiCodeQl": "Required after publication; not asserted by this pre-publication manifest"
+  },
+  "local": {
+    "rows": 120,
+    "sourceInputs": 84,
+    "independentReplays": 120,
+    "controls": 45,
+    "successfulContracts": {
+      "baseline": 45,
+      "candidate": 60
+    },
+    "totals": {
+      "baseline": {
+        "setup": {
+          "gets": 72,
+          "puts": 192,
+          "putBytes": 32232,
+          "readerGets": 0,
+          "events": 456
+        },
+        "exercise": {
+          "gets": 234,
+          "puts": 140,
+          "putBytes": 22786,
+          "readerGets": 20,
+          "events": 534
+        },
+        "cleanup": {
+          "gets": 0,
+          "puts": 0,
+          "putBytes": 0,
+          "readerGets": 0,
+          "events": 0
+        },
+        "all": {
+          "gets": 306,
+          "puts": 332,
+          "putBytes": 55018,
+          "readerGets": 20,
+          "events": 990
+        }
+      },
+      "candidate": {
+        "setup": {
+          "gets": 72,
+          "puts": 192,
+          "putBytes": 32232,
+          "readerGets": 0,
+          "events": 456
+        },
+        "exercise": {
+          "gets": 300,
+          "puts": 176,
+          "putBytes": 26680,
+          "readerGets": 32,
+          "events": 684
+        },
+        "cleanup": {
+          "gets": 0,
+          "puts": 0,
+          "putBytes": 0,
+          "readerGets": 0,
+          "events": 0
+        },
+        "all": {
+          "gets": 372,
+          "puts": 368,
+          "putBytes": 58912,
+          "readerGets": 32,
+          "events": 1140
+        }
+      }
+    }
+  },
+  "native": {
+    "tests": 180,
+    "observations": 360,
+    "controls": 135,
+    "failures": 0,
+    "retries": 0,
+    "flakes": 0,
+    "skips": 0,
+    "stats": {
+      "startTime": "2026-12-04T21:04:35.344Z",
+      "duration": 39352.418000000005,
+      "expected": 180,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "versions": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    },
+    "transport": "JSON text inside browser; own __proto__ sentinel validated in every observation",
+    "originalAttachments": [
+      {
+        "engine": "chromium",
+        "case": "notes/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 6106,
+        "sha256": "00ee8609530fd7bbe74e33e85f99d6c9a792daa1c291390c13fb475baa436a80"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6107,
+        "sha256": "2244c9d946518c0352036867d73708f0a6e8d877ccec0f9437deb115366c8f38"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 11920,
+        "sha256": "a4804f2eac98910e5d801e19c308c751abebdca43f3407eba76365dd1e2a14b7"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 11919,
+        "sha256": "4e2f1cb125d155f9fa40da06cd1db38064c39adc6994d8dfcecd33561a82d31b"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 11260,
+        "sha256": "f4b028c506e527b8cedefa32ba1f13e43a9f4e475c59bddeabcd0dd4eccf9043"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11261,
+        "sha256": "d115d2e7abf8ca38231c08b7fab2e13483947fd34d91861ef160d1258b0ff733"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1081,
+        "sha256": "27258324873f4704599944e77fa430ac8a6ee2c809346d622124279816938234"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1080,
+        "sha256": "01e3e244ea3b008ae74df0e3e528a6582ff6098cf5027f2d94e873290951a50c"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9433,
+        "sha256": "4dfa117262c9ae51de5ae3a3aa4c81d18c173db04b2441dbfd34d7313915820d"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9434,
+        "sha256": "3c145a25d9a067105cc176f457255df7803972a203cc4a13dd080f647ced6b54"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 9982,
+        "sha256": "8acee787d37c8448aa52a927bdadbe7ff229ccde1d91e9d4ece1b22b874e52bc"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 9981,
+        "sha256": "d0b9785342e55a1a364df6bc8ca5f3cfc6aa520f7215847caa1b9d2c2885a0bf"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15770,
+        "sha256": "cc3529b2d1c21ad61262a2e5389b5b4077dfff2a0fad4146f601e59ac5e495e5"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15771,
+        "sha256": "c1c84a7e6bfa4c07fab41f1dcc1a8b504767f95c50bebd0544f6e486e88ab521"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10497,
+        "sha256": "ef21a784cc6dd75299112ce539740edfd5f2897a5c49e292bb3c04547b2656d3"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10496,
+        "sha256": "1a4c1aab6f3f41cdcc8ea0bf1caf4e602c508c24931ecd402c0317dbdac0dd83"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1195,
+        "sha256": "fb1c63733989b6b92b3f16d182c2015e476cca4681a0a62255c1e246688ee9b6"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1196,
+        "sha256": "4962180fe34a7247f4a96dd57c676c1a2e42ca5ef4244fdda47fb836ae75a39a"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9599,
+        "sha256": "02eab25a58736bcb3583f259aef0c4a280fed489b8c63c7482c2f432b32902bd"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9598,
+        "sha256": "e0231219b5a34da9a110c3bd1831de85db194430fcb95b83703df7a72f37c3b4"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10002,
+        "sha256": "d57dc01e0c4aa77e2cf05841a7c5c6f2c20f83ea415f4e3fb639a933c8b2a516"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10003,
+        "sha256": "d13ca656c6041c850c5bd7357b7075e7e180d8d757e1e53b1b3df23b44ee8938"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15792,
+        "sha256": "374e4b91a0ecb4ebf746488970076f0f3e9b2339630bdfc570fffc35e82d6a23"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15791,
+        "sha256": "b7ac63b701eec151fe550e31b542cfe2c41a9e0fbf3aa697b40bc6cb4f17e617"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10517,
+        "sha256": "e2400ce79eb18fc7e8162def41204b5c3c0e72c90135c6aba515881d46b643bf"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10518,
+        "sha256": "1ad15b06ed7bcbdb2be811649350fb6ff518e66b571b1e222bb6d3a592f10824"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1217,
+        "sha256": "122947cb5b1499f85132b2a3712ce2eb18be68cb60f41c0ca1c530f58f22701c"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1216,
+        "sha256": "80f8644bb975552d14305264582ec4a057a85849e791a31d7d7a1f0ebe23b943"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9619,
+        "sha256": "1ad2a970bb626b78606783e841861b6f88a75e44c53af7d00c61eeffdad4050b"
+      },
+      {
+        "engine": "chromium",
+        "case": "notes/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9620,
+        "sha256": "7e7315116af5029a5b8a0329f8ad131d1d4a8fdde5391778a169ef69eb2352d9"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6227,
+        "sha256": "5e3bbaf24bae1c082ffa986d8aab3a004b8d21719c56346358a4cc8578ff8850"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1201,
+        "sha256": "4c693fef6f4fa3c4620e350fa8f5bdfde652af8e8a1650befbb4a4228e3b25e1"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1291,
+        "sha256": "fb85f70c686b903e86e0ac3f4ebbc6dc8ef612d918efee1d3a313d4bc28b1a68"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12154,
+        "sha256": "dfcf39ba687fbdda109ea2c091c3d62e8b69d6be87f6d31fe8a25bd920507259"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11483,
+        "sha256": "d0fb03ba97dc07d099de8b84821780b26ca76608c8e971aa7a51be52948d34c1"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9219,
+        "sha256": "fab8e6fedd1ae279ed1380736720c3a0bf0c72f4463ed86415d85dea70af58c1"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1058,
+        "sha256": "a94ed49d9bc919413f61bdc0dbbf42a46ee80301a5c641591a3fb90e58945e0e"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1093,
+        "sha256": "b4ea2000e4cee01efa5c50e7006d050a1778cfde23b2f7d878f81c4b7600904f"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9614,
+        "sha256": "3e22ee8bcef41d637b354e385807c84793a65374bc90c5d4d4bfb8af90441547"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9233,
+        "sha256": "5a945c0cc7cc7eb22e7e7bfebcbc3b8b66b79aea6d1a172bec90bc30237e8524"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10167,
+        "sha256": "f94651012dec962afadcc86cf353bda3452826b5951160b3080b37d29356157a"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10168,
+        "sha256": "bc33e85ef11772c8499b9cb1c7a517f90eb88ad83d41f02ac6363a90bc963c0d"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 16071,
+        "sha256": "f5fe0e72a3b5c9550a01cc21a9ce954376e5c08790938a2676d2783d159b63ec"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 16070,
+        "sha256": "2eea558b45e3a40c8f6f02900167ce9b7f3287b13b5511153035abec83e03d84"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10718,
+        "sha256": "d5e0030fb371d2b0054d80b9f9e9d0c932d78e6763b44f89dbf9ff7e9fe16dd6"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10719,
+        "sha256": "dde4b2b4732e0b7594c520735af7b458183017380d3568c9aabb94439a28d23f"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1232,
+        "sha256": "09b978ffba1d9882dcee22c6a9011dc3cdffe837c707581a7e0253cffb46fb33"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1231,
+        "sha256": "236137d35aeb3712e97a87825ef91dd4c03466a03fb7618850f1b9d563a1abc1"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9802,
+        "sha256": "687b889d0af9225fc05f7e19a3cccec441f454decf834aa794d222680b5ccbf0"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9803,
+        "sha256": "a60ac74536b1ee7915c6bcfa667f4d020c32e4a668c341bb56b3dbf8056f654e"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10189,
+        "sha256": "179ac1699da4938a298f0cd7824998e5cd28d787ffcc7a4708b4e6dbf9aeda8c"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10188,
+        "sha256": "2da08c0d4ae038f859c588103ec723d90653a2824499d66d28b49cd88e036c14"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 16091,
+        "sha256": "4dfac003a6fabfe863ad28da079c87db668df385fa5a9687f807ac82c52bf819"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 16092,
+        "sha256": "d1d16cbbb2c0a6534e905df5d0a9c9a555d9fdbeca805e550506d0113beca222"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10740,
+        "sha256": "c3380526d8711d75e512e579fc1758f377a548d7be6643eb4fb1de4509db96b3"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10739,
+        "sha256": "010bfe1a91e38a200358331683183bd6b717e4703481e8bc4bc40dc5eb31a9cd"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1252,
+        "sha256": "f15f18a707dc0eb0f4958c1343fc173210e35998991d74ae60402322877a7647"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1253,
+        "sha256": "6214e6a9a05975f9ae223ea63e7f01fdc6689d6d08cfe4239f08a2baf15e1ac9"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9824,
+        "sha256": "045f6e9540393a1f96985cd96f366271375363296d5d691181b3bc939ecad8bd"
+      },
+      {
+        "engine": "chromium",
+        "case": "constructor/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9823,
+        "sha256": "ddfe63169147a310434973b5582b32feff78a35dfccb4a0a99acaa80e8eb641f"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1192,
+        "sha256": "a0ea73f3e9182b495f2549cf197b4939d4da9d80dad9c042116e9842040b7c5c"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6167,
+        "sha256": "83813d622c79268039d30ce3c210b8d5489677ccad4e77e08960eacf44d9d1af"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12037,
+        "sha256": "1cf4b56b6024fa2e711037eded75f47ccd20a446732fd701fc12b8e57de30e38"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1279,
+        "sha256": "57d10f83869367a52c0565d9bfd2edbdc26e767f6be7ff4fa98ddb149e0ba4ef"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9132,
+        "sha256": "13cee7ff7988f4332171471341d0fea9346646bd959097ce67cb5720be75f00b"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11372,
+        "sha256": "705938dd6b630e1503e3d2b57a95cc1c59df8b94d811db988365a09d349b8915"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1087,
+        "sha256": "19f9b894e68e81b8d2a5336429fabcb1644d77dd74266ab32fb14e5fb5c5ae59"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1052,
+        "sha256": "045a0cde62eeef5056eb813694fb706811049a0c06be8487531e4e76eaa0b788"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9146,
+        "sha256": "485f036602562a29c93390c8734e8f8c5f7f5ba367b14f6294426cf8994cc112"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9524,
+        "sha256": "26d5d0a7dcc40d386c9032c1344330f52963f0f5241249e5238a8159ad6c2245"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10075,
+        "sha256": "7b0c511bf220ad0a4ad6d074e2d00f4d340708708c742e94b93a9e324759878d"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10074,
+        "sha256": "d4685a5506bb8655c4161ea5b26255e4d5f895cadd1b7e14ca1b2de95451e0f6"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15920,
+        "sha256": "f20044fc6227718ba8a5f643fd7c5d63d624ddb9fa73c47ad09abe7db6451a21"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15921,
+        "sha256": "57e87b60b86fbaa570e8c882a4246453160fc1a342ab8812c23cd950dd539af9"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10608,
+        "sha256": "a6662299269778d402832191ff1d32915332005ec5a39399c4ade9f8574bd018"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10607,
+        "sha256": "145faaf6f4c885f2b4bc015005d5fb63d6b1763b73cb6b62e26ab8ed4d616f18"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1213,
+        "sha256": "8ad47d7e4a144b7dc72338005862fa3dffbb1c430b945ad3d01cd44a45c4ebff"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1214,
+        "sha256": "7d8e3282e42b4d3962e7a0709ae2eed8f5e1f2732d6df79031778690c0c2678a"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9701,
+        "sha256": "9675ed97c111687167b0365fadc4b6e2ef9866025fc5fa6882185b7205b80553"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9700,
+        "sha256": "e5161d4f1aeaf08cf7b7174417a40bebeb22602f9db1a46bb7194b24dbbd3a12"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10095,
+        "sha256": "659b9729a5aa85a970dd7017a3d79b84252aaef49fc894dbde08d5c06f9dc49a"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10096,
+        "sha256": "a8786568799295d813bcc418d2365b51368f84b86bfe314beeff43086fe9ef1c"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15942,
+        "sha256": "ed0775a534b1fc2d51bec510f21a056aede3800d59e4c364239e1d86fa893700"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15941,
+        "sha256": "5faf138411ddf7b25443eeda873d191d2bddca748ebc59cff5f4ff585abd1bab"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10628,
+        "sha256": "84f755c85de7132f76fa116ff0b299051ad53e3ec31c3432ec469f22dc3fd61c"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10629,
+        "sha256": "1a1eedb867ce4506cf2bbc5ee680ef3b2204c07fcc90885cd4bf14f19c5ec25e"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1235,
+        "sha256": "cde8deb596f2d720a9eb721ba1dc7737665f97d7a538046b9aeddb46b4169015"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1234,
+        "sha256": "d1a79b88a3b0a600b4963355b6139b6e571296bd16f58e60aa33a09193efddd2"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9721,
+        "sha256": "d030139044b43e276e72abb6de4f1702534b1c3b655f826dfb79cd6ef74d5472"
+      },
+      {
+        "engine": "chromium",
+        "case": "toString/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9722,
+        "sha256": "d9822843a6903d9df00a0985e687dee859e376cf2896d12025e5cfa15616d902"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6187,
+        "sha256": "992a7665651af245903c5a85e27ab70be5e5518cf18dfd5b076a51882f533a88"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1195,
+        "sha256": "88f8ea635cbb63c8ecad0ff96d24e8542d746b822c702444d2159f5b8eab0ef4"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1283,
+        "sha256": "34c95ee4c4356ce65b7132a674ab34ab4050306755c857fb78f05a1003485e5b"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12076,
+        "sha256": "ed31e343a5345c4acbe659f90de123544a61129d9cbd08cb8e0c8b0f0d8b0b20"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11409,
+        "sha256": "6e560d64961865d7d9d92717c7bd8fe0bdd4e3dfa1bbc052c129cecbe6410086"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9161,
+        "sha256": "46c890b61857240b7de07621f740d3d23888ad5de892b3727b2fd9f887e79855"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1054,
+        "sha256": "6c871afda59a8bcedc770143b33cc05db507acdf22d296e6a5f5d5c8924e3879"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1089,
+        "sha256": "a1465f320bb93667b31fab214c4a7ca4fdc98c1cb9a4a7fa8cce40eba049edaa"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9554,
+        "sha256": "ced48717f9e68dea9e05f57222d6ec39fbbcf3ac0d67d85aeea27694175c6cb3"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9175,
+        "sha256": "7813ee2674845c7feac165373c05dd9207e01864d8a97425cd6d723ec098d60a"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10105,
+        "sha256": "5f61d4117bce25de9399af4399a6ac2f202e9db2b96d72cf1fff5cc738b9201d"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10106,
+        "sha256": "483c59879d15c39f7fe6d2d96b72aee234000aa9f93cf974a46f27d95e045eef"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15971,
+        "sha256": "7c3a2ab2625e3a0a33edea4aa2a93a74a8d4dac8abdc9e8ac16940b1df4b5d90"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15970,
+        "sha256": "0b4419761b2eefdf6241503f5f02595840185769c0a234d49f85c675a1825d91"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10644,
+        "sha256": "8f3e220cea4d55fc07156e86c4444b3de9c504d9f3296c866d7dafeb5edf3748"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10645,
+        "sha256": "0fd4969cef819df566e249da66d0b6a8b75bc0e6dbb507081af5f21ec5a4888c"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1220,
+        "sha256": "bbb8da7e6e0e013bd0d7b5e7a0f9e494addd99e8e8f474cada501a8294081f93"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1219,
+        "sha256": "91e6249b2a9c4833573df1c368883d24e8056e18aa8c448b5b84da8668e0f0a2"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9734,
+        "sha256": "6d0694b424dd3bd20964d5dda20d81c70343e0fbb203c29f5cc09a48a8fdebf4"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9735,
+        "sha256": "dda3eee4d9704c977792fdf94ed06df71f77b03ee551583ab5211ccdcbe3049c"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10127,
+        "sha256": "59db10a4854b78d143ce96e85b2eaa326d671dabdd7cb1d1fbae6cc5a23db736"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10126,
+        "sha256": "b46b7a6b5dd2242d9fc0bab7f7c72457cac6a884206d7ea7da36e3541fc7f8c1"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15991,
+        "sha256": "02cf0c8fdaf966d604df742bc9c3effc572dede223a540653e160c08ccae871c"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15992,
+        "sha256": "eb53add352cb3a6a7f92d3567a4ed2d8fbd5fa0f829b2f483356fe8bf189d5e3"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10666,
+        "sha256": "ea1d7f5c552db4cec5650e8756e1d5e226ec7087ba1df78ce53748227eedc32f"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10665,
+        "sha256": "003bb8e67607ad3a2c78709607d323ac7ba97341f99bddd1dccfe38e3c479e8d"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1240,
+        "sha256": "ca4119dc5b7fede5cbce4e5b619cb8111e113531a3dbce7a776c4493996d88a3"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1241,
+        "sha256": "d4d169d0161fbd69b6aafd79c415bcc5f8483e7094dab2ee2e0764d6ef5a4ce8"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9756,
+        "sha256": "89bc5845ffbb58e73dfbdd3b38c4fbd1759b24409e6f94d901b876dcbf7243cb"
+      },
+      {
+        "engine": "chromium",
+        "case": "__proto__/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9755,
+        "sha256": "ec53728fc929032338a4524660b35a086e7e82600856fb34daf94fccdd7f2968"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 6098,
+        "sha256": "8954e8cc4be2e36cf6dfe35231767b9dc52e1a017a803ee600f2a713b4c48830"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6099,
+        "sha256": "5cab15e8760777204685c80260b1f46127db8cfa17a383a307f6b8031bee413b"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 11912,
+        "sha256": "a6db82e3a6c391bb152a862aafba7645cd17473d44835206875a2e71a458410a"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 11911,
+        "sha256": "f38d7ac98b11bd33ebc80059146644106d8b9d33602d56289b175784c58eae15"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 11252,
+        "sha256": "45d2ace9cb3799e1aecb9254428c51aad1301fd89bc9657c6b330abbdff5dac9"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11253,
+        "sha256": "ebb50c0b9883400c3b1c1da85c6d3ef046c7172a80dc46bd5f6dff2a2383e063"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1073,
+        "sha256": "0c52b2bcaea4ce55d34ed0474546dcf6ef0c3c9654593d7edbc705d110d5fab3"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1072,
+        "sha256": "8d0b9341379776070962ba357b71063d4ac379374d7b2e905afa36b90998797f"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9425,
+        "sha256": "f2c689f3077798e58cfdf7cbb5fbaa061a28a766e7639a4d8d8d744212044d41"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9426,
+        "sha256": "ca7476f507873f5e5ca27463937d9e15f15bcfaa7d62808b43f32334248d5bdb"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 9974,
+        "sha256": "cf5cbae5eb9d765b366400d95732b667cfc77cbba5f445c8e3270bfcc6d9e2f7"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 9973,
+        "sha256": "0b5d87483c5e608f8a12a4a33927f0d1d3c1890caf7222d336a13005370f87d7"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15762,
+        "sha256": "60926546860b00ee1efceeb051b6a1d84cae6649ab48d0a053566c1867c90e41"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15763,
+        "sha256": "b1e7c438ea64a111183d862d8dda39b27fe46fa8f37bd5a07ead3320fdde4e08"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10489,
+        "sha256": "5355db8f5e70e2838ccf2d6f1f97d2a77fe15ab24eb4572ec4b005952774c7c1"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10488,
+        "sha256": "14a8a282e623f15db4ff66bd4d5c206e9f840bf7fdc6a9cfa68e514da7915854"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1187,
+        "sha256": "b5456258f4ce24f5f72727d40cf2c4e9495fc43cdf1b8e4bdc70eb2d0053683d"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1188,
+        "sha256": "008b932f7df45e1ad0e20a4bcf62bd55bbbbbda9d7de44a0ecd4c180112f7e6a"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9591,
+        "sha256": "54edba67ea32e2905f16f17761c04215127194cf209d59974c2f6f1d2e1f048c"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9590,
+        "sha256": "9b4857473e830ca06c0d4aab1bd46852baab46f2ada8446df4587a9ce89869dc"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 9994,
+        "sha256": "1c55cbad8ef9e0459efed50f5f283a76f7b541c189850dc062d7c981a9b33932"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 9995,
+        "sha256": "42d55e3e9447b057478e24ede5ed2cd580599eac1730d02bacb637ec5b66f47b"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15784,
+        "sha256": "c44ea1de61b0bfbb6b61ef15d23192916157df2629cfc936367b90e9f4aacff5"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15783,
+        "sha256": "0de1c67afa7902f1fd7f2f2d7fead822ff57eda02f5bfd5a9c0f8021ad042573"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10509,
+        "sha256": "615811f21312142e85a1a49733bc7c86f011f899248ceda120668694d208fe5e"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10510,
+        "sha256": "2c9df40108a45025555712e997495e18e4dda715364df258b6ea42350db63c49"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1209,
+        "sha256": "86d10f6fe742d76d9cf65d9f98c937cb64466a634b200018e2ca5defe6ba6a65"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1208,
+        "sha256": "bf723c03625163684df96fd2c434e7be9233db2b6a3f68bac3966984811d909d"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9611,
+        "sha256": "625943ac11875a8038f97aa9c7d1361e619353dbbe353ea8993806a3da73eedb"
+      },
+      {
+        "engine": "firefox",
+        "case": "notes/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9612,
+        "sha256": "f08cee82e5acb6e9b64f9bb0c7ed9ce980a247ab472805742e37df2eb28abac7"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6219,
+        "sha256": "35a96922bcb302259bc379374c68e9520e4776e8660e9bbda6a89495626520d9"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1170,
+        "sha256": "370ff73be49b82c1d2b67423aaae6812d571b7a73154cc4e99d8f7dc3b4f4b78"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1260,
+        "sha256": "03dc03b2c0f4de6276fac139446eee1f7ca0c40de6379c469241d2ab569bac7b"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12146,
+        "sha256": "1cb90ebba6eb240c79fee3d29a2767e658940b89344141832d82ad655c2d9978"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11475,
+        "sha256": "485939a2b01735851fa58038caee3c001167a24e6edf6c8a3ed6d0fcecb694ed"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9211,
+        "sha256": "1e5972e102ad2eb765cf7cf0cc685538a87f4e286c116fdcbd06049e95669a9f"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1050,
+        "sha256": "9db08753ac774a5b77cf4cb0432a3b60bbe5bdad0daa037c700d7c57d5e1d577"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1085,
+        "sha256": "f85fcf0eed2ff97c4b8b9e838173f5c8aa9b58dfe17f8f0151260c92d6bd4b78"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9606,
+        "sha256": "88b06c9d829bb9aac07d7177dc21cbe12f9a45d502338e9998955b19bfe5595c"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9225,
+        "sha256": "b67e9f705312dab8e2f3c31c98a6200e6edfa21c7ce63507267c9011db052c14"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10159,
+        "sha256": "c2322e43d86e51195b18aa9d9fa489f427c1b59b7d9159a4390c463bfbe432c7"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10160,
+        "sha256": "c735902b08364ded9dd5427be0d865293434312d1ab41b0cc0d97b5e583cc2a1"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 16063,
+        "sha256": "565917ed79d4af536c8343a1dd0316a1f7ccc5af48bca09fdec675f1d7f311cd"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 16062,
+        "sha256": "d6d6ebc0fcf01f74a0677c23760d91ef6619041b3abbbf1501b82b4ded70a13e"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10710,
+        "sha256": "5c75cb337cfc79e378cde4262c4c3a554143fca525cc690ea117b245bc70db7a"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10711,
+        "sha256": "a36c971ac10a376bcaf3695621f38fb067a84ede5947f5aab015fbaedc228aca"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1224,
+        "sha256": "3b3e87e3c3dfd4a4566917f00c0bbce0d0d61d1254b46a3c7e1b368bf80fb6d0"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1223,
+        "sha256": "8cc79cd319faa5c1b6f8e548fb53494c01bc20696accc68f06669b3ad0975f15"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9794,
+        "sha256": "c9ddabb52e4302190ae07cc2ba1249a4f26786cdc70e4204eb7380f9ec3063a2"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9795,
+        "sha256": "5c28bf3c11d406204480f1b24d3a624858d2d297b5db536562d6c811db87e56d"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10181,
+        "sha256": "4c24f9837a06cb6602a2b2dc35299c0a804979c41adf79377afd7479eaf186d6"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10180,
+        "sha256": "5efeabb8ffd3ea355a335d8b0a1efba3bf1d593acc48c96011c6b83228ba5b14"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 16083,
+        "sha256": "16a52a594ac9458364f9406e94827ae4fa80ed6253a424f13fecbadd271f40a6"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 16084,
+        "sha256": "3579cfb5222fb918c21f98876a205ee5d02267668d00f245f9e7e1e3794459d7"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10732,
+        "sha256": "99cb4af56ec03fd1b392cce9eae984ed7ea661fe3272a8773d837864f67ec4f1"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10731,
+        "sha256": "5f691b740ac124bb6dc3555b13341d108ea09ad01aaddf498dcea76837c561e8"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1244,
+        "sha256": "45f078e3d1d4863a7b1a9fa9ea227d48bb117d62ca71b218926d9578601a3802"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1245,
+        "sha256": "4908de818ef10ed1b71a8a0c1f2e304a132f12fba20182d00a6e6f1bbc8e8969"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9816,
+        "sha256": "a0bf1f72fdecde15541d07f0316cc556af10e48fd08bc25eeba50661f3fda77a"
+      },
+      {
+        "engine": "firefox",
+        "case": "constructor/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9815,
+        "sha256": "22e32be114a456988ed7a06c682c8f6f5c6ee14b9a62ecd30ac80dd432604472"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1161,
+        "sha256": "65cee544ec62b630117e8e58bf439b1d9f0019d5ca6145acb73708e652c446f8"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6159,
+        "sha256": "e6de447f8b54a4673a3738cdf08508aa476396cea722f88047a866d7cc581b4b"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12029,
+        "sha256": "dd4aad44709399e537f0d77c4c5279460f1535ee012cd7ef24ff2322ee5d06a2"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1248,
+        "sha256": "cb1f0f6e996c868a2a0aad3ca9039f5d533c402af5f7d8d1bc57d63e050825c4"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9124,
+        "sha256": "145950f6a8f69349e69bb1f4116499b361489a079f2d96025d4e6216472aefab"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11364,
+        "sha256": "a948d186979d81e15995b20e65588ca07b5f206b58200d379b0c465cbe66c508"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1079,
+        "sha256": "f69a91d7d8a11a6d4841e7fb765bffb79a6c030356d633433770b896463bf8bd"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1044,
+        "sha256": "3d8bf6c877085daf99a5e43798fe35c3164d5b24e7137cc352efded2709e5e34"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9138,
+        "sha256": "abec3e0fde45806877fced83ccba65d33f3007459cb857ad0175de4ea8f86414"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9516,
+        "sha256": "a3f28687d69a059a74757ba3dae66657c41a082db9e1ee0671dd1849d4e4b29a"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10067,
+        "sha256": "1dd31ec2dfed45f604e1d5b5bcbef0fefc8b2b2b5dbb0208eb40b42598290fab"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10066,
+        "sha256": "697f72b0bf47e366eb692483a0cc3eb5a8add004ffff954452d7587614ce8804"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15912,
+        "sha256": "2eff5d37908c2c98105e8984008b6ac1e8b74f805c37b8c2af8a3aa9e4f2d13e"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15913,
+        "sha256": "1f4e050ef1950cd9dc6204bded7665158c1398fe22cba6b5ce52297393c1eff9"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10600,
+        "sha256": "7c380c450119fc0f62ace42777172c15d41ef28cb5430848d44a0a8c5fe920ee"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10599,
+        "sha256": "7816a2f22a6f8886157f92be8f4a6fa6bc2e0ecd6f63617be1d24bbcb5003f68"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1205,
+        "sha256": "8b2384db26dace4c1aef18703bfb6f2cb4e0c0adcbb19208cf028f4785c9ba90"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1206,
+        "sha256": "7eddfe8acc200c0ca63e7408ca3326971dfcb799f88a26b728942a6066207896"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9693,
+        "sha256": "d0545e3f47243e9328752465e46ad6d637bdd1dc4afe2565c718ff9d5e90000a"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9692,
+        "sha256": "5bf0b03d05c9892e1d6f2a3f3b75636438a3460fc662303ff1abbcd2bb2ff06a"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10087,
+        "sha256": "b4ed70744b8ad8b96492811b7396cfce0f6e14ca1f6bc5f9d76a73f974287d38"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10088,
+        "sha256": "0445a71fd5ca5348462fd67b1cbde6253ab077f28733aea6022e30f6d8f281c3"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15934,
+        "sha256": "a2c7c318753bc58cef1ae399f355608722448631a7e4b83374a3193d528a688d"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15933,
+        "sha256": "1e5444a4e8e469ef5e11b25168064dfdae4bb997bc703ead37c22ed34c7996a9"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10620,
+        "sha256": "e156828aac50c48346d26383aa2dd560f2663018e82f067ec88c6bdf6907e3d3"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10621,
+        "sha256": "7d519713a80e386bf4e4858f89d97f7b19e947645e4dfea0178bf145413f5503"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1227,
+        "sha256": "d8eff0fa740a1f195ff3416462e37c4ca54e458bc9f9cd83ce08c123038d0b85"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1226,
+        "sha256": "02403c46dfbfca5b13a5ae0782dffa464c541f926b024355dabe63aa2c5e2be2"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9713,
+        "sha256": "1f8881409fe002021d279da78a7a48cf61b515efddb7b6841b11cda46b0fcd4a"
+      },
+      {
+        "engine": "firefox",
+        "case": "toString/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9714,
+        "sha256": "b8a0cea633f03d36e87d22ed757e3df21fb1da02ef22d4d8d7e438e5178fe597"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6179,
+        "sha256": "04bd594b216bb74b61475da6ddbc59587d231847dc6624164ecb8945edb46755"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1164,
+        "sha256": "f0a010c39bc868f9d266b50cc3a8de3d5f1ca9f294344ab177fdbb21bbe3feec"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1252,
+        "sha256": "7b23e938b9a0dad7e4b66e7e30f1fe710d0c718ffd28d84391022075ee7e7c73"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12068,
+        "sha256": "4ca6e7167815d8f5284f119c44fc288d2a5fe96f4543949418db07b58d7804f3"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11401,
+        "sha256": "4073ce1c0370ef109a38932bb636d3a8b0bb9d63f3e87ba1a791e332ca8e94fd"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9153,
+        "sha256": "588888cb39c1adbe393d38132095984f92177ba7783c3bab906a13802901d21c"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1046,
+        "sha256": "e2511acedc5fad88eeb3fe7893d22b10c8f170da0c6e40ccf2e4ea2da09719fe"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1081,
+        "sha256": "039772c86802e26c79f5dfd0a8380ba8e87803e8ce25e235d9398e93b01219ee"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9546,
+        "sha256": "8bede99275ee66ce0b5a63afa0067df70675b72cfc2c9189de4dc067b22a1ec3"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9167,
+        "sha256": "de7bccad042cc3f175b0dffa8658ca729bbe867d672837c9d869bb77a57a68bd"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10097,
+        "sha256": "120127b0179951f921a90d5b599ecabc3dd4b01aa7faa98585e53295f8a33959"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10098,
+        "sha256": "6fc4091aaae1be4c075ebdd81c9709218767d97b4cbc9e401485e573e75475ef"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15963,
+        "sha256": "078a551ceb464f88e3efd36a099bdf671191e8ba18ce2b79c3600bae22552b53"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15962,
+        "sha256": "182a6900d39f639e7612af1c3b87cac7b1fbfa474cc9bf69a517401ed190ddf8"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10636,
+        "sha256": "caa3d6ec0fa8e1c66355445404964da6383ce9b54151d4f2c9a1363344cc2976"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10637,
+        "sha256": "b452eab5cf5a69bfd6d1193fcde5ae12b8b7c61f6b1cfdf12c84988d1fdbb995"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1212,
+        "sha256": "ffbba6c7a9d2ff724f4164a4ede23e66ce7df132fa061f2548065894d247851b"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1211,
+        "sha256": "db9693407203fb5948158fe04d9ca45f6ab94edfeefbde7072301018cb5f8b45"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9726,
+        "sha256": "450cc5543fac4c9c12adf4af838a072a36f55da7e82bdad85f5e398f1af5269e"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9727,
+        "sha256": "b533edd1488398032037637fe2f3a5823f041cb53ab75bd8ec5a1125a2d08707"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10119,
+        "sha256": "3af9202b61ad678f1589b152bfea7e5ab65110262d6042a33f97ee886e9be42f"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10118,
+        "sha256": "319f297b4d4cfe6b73152ddb49a01ad9c3c6cde3bb3cbed3d4cfef1581f1e88f"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15983,
+        "sha256": "a19bbb09dfd8cad13d4969c8197ae3e014846cd7e998d72b065605d0b8a60321"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15984,
+        "sha256": "2cb21702bdc540c0a19b1afef60bf007749bbe4384cb7a4b26495687a57cd8bc"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10658,
+        "sha256": "b6f745bb43dde007a04b92e668f56f711b3cb445414030bc3d0b19796814aa98"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10657,
+        "sha256": "9aeb33f9e61ad65b42aceee093b93dc34f6df122e528a3c184e8c0826ad0a1f7"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1232,
+        "sha256": "481af4323827c57e52a5571de7fe77b6415a5bb3c7110b5a5caca4c15f10d670"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1233,
+        "sha256": "1d830d1549a56bae897bbd0ce0f9448213809d65ae5ac162b04fe26e5dd87650"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9748,
+        "sha256": "22961762e03f808c8cb1bb8d7fc5a62647ad1c019385f2fc8114430a128a95cd"
+      },
+      {
+        "engine": "firefox",
+        "case": "__proto__/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9747,
+        "sha256": "0aadc76689f58ea1d0551bcef6142ea4e3d62b1b85614ee84624374ed054f4b4"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 6097,
+        "sha256": "045266e1460be18156ad552fcc3e8fe0d36b3cdf3b24fb2336e8db28119a3030"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6098,
+        "sha256": "28d7f8f9d3e61a01cd0abe972a6f92110b7528d1c4c10e8b1665e034a9b46b59"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 11911,
+        "sha256": "98cdb55930121e64e3d1466349f376d5d56f8caf517dab6cc5923e805ca99d00"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 11910,
+        "sha256": "22785ddb62908239416c029aae644c1c6f43876beae8cd4dc36e50df631b5ddb"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 11251,
+        "sha256": "f335f3f77a7fd63ed17b77aad952813b2e7c2adfec701576183b2c6560a15820"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11252,
+        "sha256": "be64171c1386a006261a150e54b99bed9cdaec6437a1e72fab81ecde7bd3c3ca"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1072,
+        "sha256": "7789ffd8825a51b5a9bbc49d899acd27810ec1dae19d4d3b90554225b7468181"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1071,
+        "sha256": "bc32ea34cd205697a93c74b5f4d34b18e183e698e1ec2cb99145f54125b63290"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9424,
+        "sha256": "a639e332bf84fa12ddc03b91cbd2e61566cda49e8bf401ffd8d019a7f18ae47c"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9425,
+        "sha256": "3a880caf6bf38aa548cd8886abded079ca871a4f60317b325208a076b30cd901"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 9973,
+        "sha256": "7eda664baf8bc7507318ca6abdcf47d57c9d126203e3d974059baa4c835ffd8f"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 9972,
+        "sha256": "eee8ccc510730294577b61b86c34e219fcc12a1b9c4b44d20f40757a110c5386"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15761,
+        "sha256": "5113ebab6fdcc3ff1fc81e4ec67000872fee63b3691ee8988d1e67bc01c5d6f9"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15762,
+        "sha256": "c0f029ea58892c65fb35626927dd37a8fc19d25f08597b6221c8fa86ceb633c9"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10488,
+        "sha256": "062ec0595a7ed86f20834ec25f478d2f8c7e3ea68ea38be3b6008e228cf4b8e5"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10487,
+        "sha256": "66e4c15d7ff3c14b77cc6860dd1be24fdac6ce2713ffe1f8fc82511eb0077f63"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1186,
+        "sha256": "22d8b4f6b634c54b11ca4e19406ce7fea67be7aa8e517c8c2af31fe0757157a3"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1187,
+        "sha256": "734b8609b38bc90bbbf9af6c24f97d4f11535ef91ec29117452615f0bbcc56a3"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9590,
+        "sha256": "5efc2f7f49cb2f4101552ace49f8b96885223916285785efd70af23ccf5e994f"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9589,
+        "sha256": "6f7f49b0c8ba98a0eac8b3a8f67fd2dd9cffa2cbcb6f321b5fce4b8dd7c8d53d"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 9993,
+        "sha256": "d063e85dc5ed6e95e6e18c98a26100a772289e1c53adae309a4325ab74c35da8"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 9994,
+        "sha256": "37ab1ff92ee36f64e3e0381f9e735aaaa9f5a21ae5ac047b0daf3f0a8929c848"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15783,
+        "sha256": "3af41be7c0660365e262a593acd9249e39f17f2c3e0c581216123fe8301e3db0"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15782,
+        "sha256": "5ec95d8ccc2013bed5eeea2ff6809a86f891af7b01089acc898715385c5fcf54"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10508,
+        "sha256": "d8f5cb8e8ba363a51ffe0b438e549ffcb2585e6d11bf070b267b2604af5fb7ad"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10509,
+        "sha256": "532e0895a702e35b21de0ba8118a5a16ddfed97938482687fdff277813f53f3d"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1208,
+        "sha256": "a9dddacb4108d9effbbe3daf7ea4fd8b437ab7f1d76cea0313b88f7247c7822e"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1207,
+        "sha256": "bd4c4d21591678c7f2bfe433b7b0f6b52ef91cfe6e81b6ad89c93c0b00f2baea"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9610,
+        "sha256": "9f065a112263bb0b6ede55ae13a4e5a389ae27482787f9efa19f8bd9de59f23b"
+      },
+      {
+        "engine": "webkit",
+        "case": "notes/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9611,
+        "sha256": "16befd967dd78fc0e4be9650cddfa2f60c7e6c45be7d17dca5a318035e34aff7"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6218,
+        "sha256": "d3b06987aabb05884851681583fcfbcc487298dbf8bed628c54b0143a792649b"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1377,
+        "sha256": "311bae7180193e295ca7e50b49df5cfe82d8b0f4eb1428caf17a8d5ed32ef7e8"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1467,
+        "sha256": "7c897ced7c1a2440427466a873a3099f0cfcccadeef93500e56d00c07f731b62"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12145,
+        "sha256": "90c68139b1abedc5d56713582df4caaf1899630d9147ae655d9d42030728bd52"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11474,
+        "sha256": "ac60ddc1d0b59abe77412c20fea5dc2c05e0add8dfa3462e83b75bef94f357ed"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9201,
+        "sha256": "ba4a18c2d9d6b9edae79cc4490fc3d3258de0b66658ecee546c71f57db61dec2"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1040,
+        "sha256": "124ca4474ce6bfa8da2cf6bf05f42afa30f2427399c0b96fc717c04efd50d2f6"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1084,
+        "sha256": "7ec0c218b76f45768058cc00e700d0708a5059ab2a141673cd17f018967eba51"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9605,
+        "sha256": "1e6a8d0d1e1f93d1900af2d11495659bacaf5f2325f3ca15fc837e4b07440378"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9224,
+        "sha256": "fb354189af9feb733131aa0191d6bd9f5825c6a64737b3dd4addb31c23814b99"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10158,
+        "sha256": "0ac92765472afeae58dc90698ca7553b84bc6c0c5b9414e355d35f908c9c116d"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10159,
+        "sha256": "0dc299b070b76c1f89ffcb342c5533088219a5b18e0b15c251910814c1fe5514"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 16062,
+        "sha256": "1848fd5cb96c7d408e91460f8fb5dfb0c777b91ce7a63d60efcba0bdaa743c29"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 16061,
+        "sha256": "6b3e6585ff24c82c59e9b5e9c29d56747581a9a84f2add6285d6c39d6f8b5e31"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10709,
+        "sha256": "c04fb7d0f4f66f0286f456cb1ef609e5e75b92b6adab9b9628ec4470b6769cdb"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10710,
+        "sha256": "a570b0dec6467024b5bbc09032b0b3e2e7bd2d81e3c8e2ba1b2185e0e0f04113"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1223,
+        "sha256": "7bd47a7e5ed6c8026087328e3c048e11a9b8e92b09acc8264c94b54fdfb94f93"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1222,
+        "sha256": "0b8237c9527edfe17a8cd078288392ee257e6a54448327ecfa287d2b96459236"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9793,
+        "sha256": "5abde81b3bc9006ee9c55f2033a18a15e414b1ef254c4194d5ad0ba500cf3aa8"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9794,
+        "sha256": "6208e54817ffef204a6d3c7d1c29af00fcd16c2dac7995d706af5ae6ebd0f463"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10180,
+        "sha256": "2890df1ed3eacda928a2c349a85b52c2c897a632c39949ea3ff07dd0444afebd"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10179,
+        "sha256": "004bff60b2b8c2b81f2a9f6d1f92d5ea5b3583f10990af4ef2989816d93eb1c6"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 16082,
+        "sha256": "0689d9c13c6914adcd11ecbb98f7682b78da925e93ed1afef85fcff236339c54"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 16083,
+        "sha256": "97fbc59984604c93317415370ebd925ceeaa18f2545f37eed0553cb8c7a5c4be"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10731,
+        "sha256": "ed04e66f493cbad371dca5bd81c46057b540613f098b985b6ff9ead7cd251032"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10730,
+        "sha256": "28a470c8d9d2771c61868a7a552a64aae261aaed592b9af70a9cc5a37cfd9df4"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1243,
+        "sha256": "e532489e959e01ace981879fc5f542f98740a03519ebf1bdb17cbf40f614d499"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1244,
+        "sha256": "281f9482cc14e67121bf022f83e3074adcc2944bd65838f3c11b5bdf15bfef8a"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9815,
+        "sha256": "5bf0eddab82b02b4311e2b4e1a13c91636f844708082e63182722b77c09a6122"
+      },
+      {
+        "engine": "webkit",
+        "case": "constructor/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9814,
+        "sha256": "2dc0b3a5cb4761d93f8b7653ab038828c4560aa1ad4c84182fb9873e8868ca3d"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1368,
+        "sha256": "085ba142c1d21935a693384892bc2b66657f711864f0283b5598188b2221b35e"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6158,
+        "sha256": "47f5d5aeaa35025c836e042698a7b53c3647f02616699f76980a5021606cb5ad"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12028,
+        "sha256": "2ba2a20b5ea2182a3a46ab953cf6b3ea7cc1c780e640a8d118a8e5241927c70d"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1455,
+        "sha256": "f3518b8f3e7e1a303f6e8a80510c07a817a434e292f616a4a6655d99ae41bba1"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9114,
+        "sha256": "34684972dc09582511ad723e30c8e8a689a67d5b95047090f10aa1d8ed10f184"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11363,
+        "sha256": "b62d83b13697d37e05f3b4920d732891dc79f99864343097deb273d707af58ca"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1078,
+        "sha256": "d4ab7ce436a7526dd6a7c385726f6bddf574e4e040948979b71ea4eb206d551c"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1034,
+        "sha256": "04253e3c57478aab9ff635c91b8b9a8b482b9c69fe5cb2e5ecfa2802371364a3"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9137,
+        "sha256": "e6843871928a0ce5333850989b4b355c38a4e4d88dab7b82216fa2b9f30e3104"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9515,
+        "sha256": "1345c9422022adf23780396218575c88a2443ecb2f0b3dd616d21ff3ae817c62"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10066,
+        "sha256": "8962eca42392921b68d3a0ae805ff76e24dda3dcea34321f453d3c151df29176"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10065,
+        "sha256": "9b493d0915eeff1da6a69a4de3c6d4c8bc677b9da3b651ed62e244738c6518f3"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15911,
+        "sha256": "1f40f00d7087c58c1e5f6b95d8b742feda4d238dadb39e27a694e633c1b425df"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15912,
+        "sha256": "4994d1f66a1f3b242fb146e394dc44706330de48edb3a78a1a4848ee33758fa6"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10599,
+        "sha256": "128dd585dbac4cbd16dd071ff0010f20e62bdc7b84ddf3f48546cf226dd3d643"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10598,
+        "sha256": "70cf2d049d169f447645cc13009cc29131cba65035963e923611bd96223b6799"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1204,
+        "sha256": "6c483d90943f3002e7114929018438393aec07c38e8c78203bc60976b6b04840"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1205,
+        "sha256": "de2b42e5eb6f5030441cbc22c75305c7e5e5532a59a9bcac9a1122b3bbdcb4e6"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9692,
+        "sha256": "b3cdddde334b732d4614a0426fdaac3c39fdb23fd1078fe6c2e9b0a1d5a3cb4f"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9691,
+        "sha256": "4de7d1b2ba928f10f43530f1edbd7e2635fbe52834b8d19235f99996f93c5069"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10086,
+        "sha256": "38e2665b79972eef098cdaed994544d649170329f63075ed4c4329e1e0964b2b"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10087,
+        "sha256": "901f0ac4881a2cb00c4ddf5870e4c7b762185d76fae1dc5d2b7b46608a8b0443"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15933,
+        "sha256": "a06d637268f51e12e43ed864f86761ba9eeae3c27b0c7000cda6f544965628fb"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15932,
+        "sha256": "a8e1346d467690f41829b06d9f021d83ae768413eecfd93fbd061c652e7f89b4"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10619,
+        "sha256": "2409198bd23b5365c8e7675a4a2a9cdf9de6221f6389efc2ba53f03b875f9fac"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10620,
+        "sha256": "201f20674d2a0d87d734b3405206746fc284785475a7ed787e3e16db07411a81"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1226,
+        "sha256": "b1e37b092b177e9d1d9be92784c3174ef7fff412765aaf3c6383646a8a082408"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1225,
+        "sha256": "8e615e952a11e060da2fea9d060c3cdd7ab0d2c04b1b3fbe4a009201055ff3ec"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9712,
+        "sha256": "af79468a0cd13a67f4e07baa85a0a3d76922f2497c00d1c7c5f7228a38de5264"
+      },
+      {
+        "engine": "webkit",
+        "case": "toString/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9713,
+        "sha256": "afabfd3b71d607e159d934c33d1c6dacffe7ed5a8cc09595cb0df2ecff24fb4d"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 6178,
+        "sha256": "83c05da25dc44345081948281a4f0a09a3c373ac840b5289fa0d25b023355301"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 1371,
+        "sha256": "7b2461dc51a1e7b87be87bceaa88c80dbf318c0e2de409443e96a756d103de98"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/trie-engine",
+        "arm": "baseline",
+        "bytes": 1459,
+        "sha256": "08167c740015491a9e0c4265c7dd21c72943a5d3c11dec278386558203a7b040"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/trie-engine",
+        "arm": "candidate",
+        "bytes": 12067,
+        "sha256": "ccd43106499aff1f61a50bead1d566221aab4149d100c0446b39e2f30baade7d"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/browser-query",
+        "arm": "candidate",
+        "bytes": 11400,
+        "sha256": "930b41ef98aea871c510981bd5518cfa8ee53b84869a3265a23d8bc489878474"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/browser-query",
+        "arm": "baseline",
+        "bytes": 9143,
+        "sha256": "07c5f010f8524f505e4980006cc097ceeda5662595886b8cd3bbafedc1c50692"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/browser-explain",
+        "arm": "baseline",
+        "bytes": 1036,
+        "sha256": "0bf8c9213e18d41af7961d367696fda7cf8dd5ff0a7f1f70fe7c68837c74dcf7"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/browser-explain",
+        "arm": "candidate",
+        "bytes": 1080,
+        "sha256": "76254d5742cd5a7d3b728eeb66baef14afdff0cbaba9bbed576d9c3e79c7b05a"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9545,
+        "sha256": "dd36a0d7bca5345c268fc3b53088ab659ab045cc7c76e9d57453b0511825ae1b"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/empty/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9166,
+        "sha256": "4adfbd78c336bd1b9c429a28a146d9d789f37c51cf2c6f56abea0958abe98154"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10096,
+        "sha256": "178bf82a18740456c0fb8851550e38b8da87533f316d95ae682ff39010441381"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10097,
+        "sha256": "785b3cf0a8f3bdb7058d0e74e3d7dd0de076bbd689c002c9cbb621e798f3009f"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/trie-engine",
+        "arm": "candidate",
+        "bytes": 15962,
+        "sha256": "d740669f3a47fdf10c793d23892a0c274ce601e0d59f19aec1b4229db3692f1c"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/trie-engine",
+        "arm": "baseline",
+        "bytes": 15961,
+        "sha256": "46ed6f83b2340d17923f1936fd21aab50c305029f7c7061393666456edc67e9e"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/browser-query",
+        "arm": "baseline",
+        "bytes": 10635,
+        "sha256": "264a4d19a60428056d00cfe1ad1a4f005c0473b03aca413077ee820b9961aef4"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/browser-query",
+        "arm": "candidate",
+        "bytes": 10636,
+        "sha256": "fb96e0f49a32304392052406e7bc09ff0e560ce344af90eb9e414b980f8beccd"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/browser-explain",
+        "arm": "candidate",
+        "bytes": 1211,
+        "sha256": "1b801d94cacfe517bc149ec3561e39a22851c974ec21045b80679c49696f80b1"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/browser-explain",
+        "arm": "baseline",
+        "bytes": 1210,
+        "sha256": "282eee71e343b8b89308b3ca034f762057bc7b39b71e55d4a9ac15240ce5d71b"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9725,
+        "sha256": "fa82d49bfc8e31634575403ea673b8570a8e9ee1b2c23f221c324d412abd7b6b"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/own/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9726,
+        "sha256": "83cb34ba61824055907a296c535ee6c7bbf6820c9eaec3f8df3b32d95bcabc7c"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/snapshot-engine",
+        "arm": "candidate",
+        "bytes": 10118,
+        "sha256": "5d2fb7f62669ef6a1e47785cf043a204c2506e72649330293e0f620685026f5e"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/snapshot-engine",
+        "arm": "baseline",
+        "bytes": 10117,
+        "sha256": "a286397a13ee5a8518545de65bae53a91d813c6aa9f18d0cf3ab4330f29891c5"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/trie-engine",
+        "arm": "baseline",
+        "bytes": 15982,
+        "sha256": "d688cbccb854593a3530ef433b1f5605a394d718aefd734acd1a9e015430a22b"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/trie-engine",
+        "arm": "candidate",
+        "bytes": 15983,
+        "sha256": "fec8613de7fb95cd25ba54f87e94ff7bed345e0eb3ffb68e2067f2aef1a07f36"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/browser-query",
+        "arm": "candidate",
+        "bytes": 10657,
+        "sha256": "14ebadac57206376eb461f7157a0dbc5d56324d5b7ce951ff31e1122fc717663"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/browser-query",
+        "arm": "baseline",
+        "bytes": 10656,
+        "sha256": "e9dc472ff413a3f0b840edf45234954896da516734501923eafcc2860798970f"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/browser-explain",
+        "arm": "baseline",
+        "bytes": 1231,
+        "sha256": "ddea527bc9c09ef86cb7b75756365c5ede5912924d5a1ae2a58646d4459d1cee"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/browser-explain",
+        "arm": "candidate",
+        "bytes": 1232,
+        "sha256": "7642a1304a71a322074f9699302e8b2cd3640aa3b535e8c04c60344350850940"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/browser-bundle",
+        "arm": "candidate",
+        "bytes": 9747,
+        "sha256": "8fcd69577b7d1de7f8a6de3e4b739a2b221b18eca88d24e8f04521ba160ff9fe"
+      },
+      {
+        "engine": "webkit",
+        "case": "__proto__/null-prototype/browser-bundle",
+        "arm": "baseline",
+        "bytes": 9746,
+        "sha256": "7ce6d97bf122531798c20335347acf7be0ac4c3448dcdaf12bc3919e9e267498"
+      }
+    ]
+  },
+  "tests": {
+    "focusedPassed": 69,
+    "relatedPassed": 937,
+    "relatedFiles": 23,
+    "historicalFocused": {
+      "passed": 47,
+      "failed": 22
+    },
+    "historicalFailures": [
+      "own collection options 'constructor'/'empty'/'snapshot-engine'",
+      "own collection options 'constructor'/'empty'/'trie-engine'",
+      "own collection options 'constructor'/'empty'/'browser-query'",
+      "own collection options 'constructor'/'empty'/'browser-explain'",
+      "own collection options 'constructor'/'empty'/'browser-bundle'",
+      "own collection options 'toString'/'empty'/'snapshot-engine'",
+      "own collection options 'toString'/'empty'/'trie-engine'",
+      "own collection options 'toString'/'empty'/'browser-query'",
+      "own collection options 'toString'/'empty'/'browser-explain'",
+      "own collection options 'toString'/'empty'/'browser-bundle'",
+      "own collection options '__proto__'/'empty'/'snapshot-engine'",
+      "own collection options '__proto__'/'empty'/'trie-engine'",
+      "own collection options '__proto__'/'empty'/'browser-query'",
+      "own collection options '__proto__'/'empty'/'browser-explain'",
+      "own collection options '__proto__'/'empty'/'browser-bundle'",
+      "own collection options ignores inherited index entries without reading their getter",
+      "own collection options retains snapshot/constructor existing-index protection for inherited configuration",
+      "own collection options retains snapshot/toString existing-index protection for inherited configuration",
+      "own collection options retains snapshot/__proto__ existing-index protection for inherited configuration",
+      "own collection options retains trie/constructor existing-index protection for inherited configuration",
+      "own collection options retains trie/toString existing-index protection for inherited configuration",
+      "own collection options retains trie/__proto__ existing-index protection for inherited configuration"
+    ],
+    "ownGetterAndInheritedIndexGuards": "pass"
+  },
+  "preparation": {
+    "fixtureQueryGenericTypingCorrectedBeforeFreeze": true,
+    "originalDiagnosticsRetained": true,
+    "candidateCases": 60
+  },
+  "types": {
+    "repositoryStudioWorker": "pass",
+    "fixtureNative": "pass"
+  },
+  "package": {
+    "build": "pass",
+    "isolatedPackedConsumersBrowserIsolationOptionalProviders": "pass",
+    "completeBuiltProbes": 60
+  },
+  "documentation": {
+    "verified": true,
+    "markdownFiles": 50,
+    "routes": 47,
+    "repositoryLinkTests": 2,
+    "documents": [
+      {
+        "path": "CHANGELOG.md",
+        "bytes": 20010,
+        "sha256": "67a4337103326c3b2a3d27c74bcf1a0890f58ea4e6ad81d33423906b4cd883e9"
+      },
+      {
+        "path": "docs/CONFIGURATION.md",
+        "bytes": 11968,
+        "sha256": "466d8326ac1add77d01aa0b84a5682b6750ec43ce0afc848be916955ebd1957b"
+      },
+      {
+        "path": "docs/QUERIES-INDEXES.md",
+        "bytes": 9616,
+        "sha256": "4118cce674f637d5e703998349bee2296b70914b5a97b251a9c46ba9aeb82a4f"
+      },
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "bytes": 13553,
+        "sha256": "ad00a34dbd29d9728174437ba32eda40f11465e42f7ae70ff757999cdf18ee70"
+      },
+      {
+        "path": "docs/PROTOCOL.md",
+        "bytes": 22078,
+        "sha256": "cfb7f24a54c1af3d6ac8096e83558186cf794bafb6d7506a3d76a1501011ba64"
+      },
+      {
+        "path": "docs/EVALUATION.md",
+        "bytes": 15773,
+        "sha256": "9e37a02b044f9576aee78f56884f3014018a69dad7e9f908b4771e7312935a7b"
+      },
+      {
+        "path": "site/src/pages/llms.txt.ts",
+        "bytes": 5308,
+        "sha256": "eb8f23c005b32e1222fa736b9b53935037bc2547e77fda3f7cc153b7c360d297"
+      },
+      {
+        "path": "benchmarks/own-collection-options/README.md",
+        "bytes": 11579,
+        "sha256": "1bf19bc2fee4ddab3e3174b34e4c6945f832e2740ad4738faf7e263f9f7968cc"
+      }
+    ]
+  },
+  "frozenInputs": [
+    {
+      "path": ".gitattributes",
+      "sha256": "c46d886c24269cd4999f2fc37df9605ffefbf34c7e12afd84cf7dcc5fbad9ebf"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "34320570cfaff7d7cf39c20efce6a3b9bc19b2a4efb9148251bc3dfef6c901b3"
+    },
+    {
+      "path": "benchmarks/own-collection-options/.gitattributes",
+      "sha256": "b1ef2feb32b39630d9395e72fea5785e513ea56a58f457c5a755660d69b7abb4"
+    },
+    {
+      "path": "benchmarks/own-collection-options/baseline-vitest.config.ts",
+      "sha256": "d495154dc537356aceb10be984e697af9bd2f6432090b7ec4ef67c2bb95704b9"
+    },
+    {
+      "path": "benchmarks/own-collection-options/fixtures.ts",
+      "sha256": "8483f6d8f3189f515b3364742fa08ed4c4a5548e5dbd39bf055cb74e5e4dceb2"
+    },
+    {
+      "path": "benchmarks/own-collection-options/protocol.json",
+      "sha256": "41597681eddff55045ccbcfcd3946d1840af197cefc56660ced8c549841d46f0"
+    },
+    {
+      "path": "benchmarks/own-collection-options/run.mjs",
+      "sha256": "0400da2d3ae9a2d363710a2f967331bd6499156cbd748c8b9c132d8f42895b02"
+    },
+    {
+      "path": "benchmarks/own-collection-options/tsconfig.json",
+      "sha256": "686f1b1bfe567e2ec7b0a748bfc250092c3cfcd204d714183179b5964e7608fc"
+    },
+    {
+      "path": "benchmarks/own-collection-options/verify.d.mts",
+      "sha256": "fdf9e733e0e9a53d46a333946069ea8f7e4dd046628cde524dba1c2a766d040e"
+    },
+    {
+      "path": "benchmarks/own-collection-options/verify.mjs",
+      "sha256": "63a32caa487a35ddab55cecc43e48a290b41c8afac5c74be3ee4b356b2b8e38e"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "1cd3149353e5c564b536c3a996d7f2ba37356702141c4605187c433a5ca96a41"
+    },
+    {
+      "path": "package.json",
+      "sha256": "0338e9c35684da0b8a01923a442f7fc5fd3e9149ffe5807d7af3cd3302c88368"
+    },
+    {
+      "path": "playwright.config.ts",
+      "sha256": "a89cceb6f61c458a8d48039e61e0d64aaaf83bd702ab73bb61ec92fd5feb9af2"
+    },
+    {
+      "path": "src/async-lru-cache.ts",
+      "sha256": "c18a9ab4c1306bac2598e5a22b3e4b35b27929e22313a60e24ee05663edfb343"
+    },
+    {
+      "path": "src/auth/dev-identity.ts",
+      "sha256": "14c61dc6991df243ff00f72af17649cda8a56c3cf17d18be88f75d5111ed48d0"
+    },
+    {
+      "path": "src/auth/index.ts",
+      "sha256": "7d17ad2066481660c2b38a120fb33d8c93f65f566b8f3c54129ff5175a2fab31"
+    },
+    {
+      "path": "src/auth/legacy-migration.ts",
+      "sha256": "82b41a4f817bbadd9873b55d4e5efeee77786c1fa11d4541e3ef65bac414d61c"
+    },
+    {
+      "path": "src/auth/oidc.ts",
+      "sha256": "8d53c4da468bb13e149190052b0876f3a18800e88d9825edf2f5637605474f9c"
+    },
+    {
+      "path": "src/auth/policy.ts",
+      "sha256": "1a723af4ca68de677a497373f5573bf5d59b0151d78000f33cf5d63a1db341e6"
+    },
+    {
+      "path": "src/auth/rate-limit.ts",
+      "sha256": "29a705339f25a1fcadd5c71dc08bb5ddd66073d1ad952eb4a03407265b2cef6d"
+    },
+    {
+      "path": "src/auth/repository.ts",
+      "sha256": "2cd7e82dcc1a0ce091e7a10e080027d8b3ce3f52f84eccc9eaec02e82fc1b00a"
+    },
+    {
+      "path": "src/auth/service.ts",
+      "sha256": "1d9079a2da1f8a499916cc47acde5437074faae867044283ebf4ff17ce7fe6b6"
+    },
+    {
+      "path": "src/auth/types.ts",
+      "sha256": "ba06dec883f1653bd5d0e79831d2056f096f35ddc37511993dd85a82ed93161d"
+    },
+    {
+      "path": "src/authority/cloudflare.ts",
+      "sha256": "13bcd296b6b20c327430ae7769c5feda45143bf4b2060b4f676a971ae5920713"
+    },
+    {
+      "path": "src/authority/node.ts",
+      "sha256": "4dc949daec86683e6c3b0798007b8662cb64392d9a98e0c460264162ee9b5be3"
+    },
+    {
+      "path": "src/authority/request-runtime.ts",
+      "sha256": "4a1152af2f077c8cf72f8daf1927d5486bc84b466c2a51362d8adc7365ed3f8a"
+    },
+    {
+      "path": "src/benchmark.ts",
+      "sha256": "9bb0e2d1467e5ec7ed2636cb0e47fd1f41d49de59fd0b0ad5f274f095ef68fc3"
+    },
+    {
+      "path": "src/browser/cache.ts",
+      "sha256": "8f98921f3ca5987eededd99b05353636ae6148f598e189986b921b349e623dfe"
+    },
+    {
+      "path": "src/browser/client.ts",
+      "sha256": "6631f43fd223e9b49faae27c485fc34617e088ca457ed29ad8a39c1bee497195"
+    },
+    {
+      "path": "src/browser/collection.ts",
+      "sha256": "e81b4b6c3c17c45696f884e1c48bd54072671adff5f8f380b410f2ed6d4fd13e"
+    },
+    {
+      "path": "src/browser/connect.ts",
+      "sha256": "19ebd4d614212682867a08fe57333a5db9bb883b510622004383ffadf519f2c7"
+    },
+    {
+      "path": "src/browser/main.ts",
+      "sha256": "5d3030658749d403a34ebd1195106d29f9988e8c540b015d371d441733106be9"
+    },
+    {
+      "path": "src/browser/remote-reader.ts",
+      "sha256": "12bbbdfb9094d85495be15da62edc66f12c58d2fa431d875178d393cbba3f098"
+    },
+    {
+      "path": "src/browser/styles.css",
+      "sha256": "c1bc4253240ee8ede68d4a95814dcacfaad444b06442c839fd693f21b375681e"
+    },
+    {
+      "path": "src/cli.ts",
+      "sha256": "2c627056f5b1e776578b9537ec64aeaaf3a5849a16446ed8fb3068b36c1d8e0c"
+    },
+    {
+      "path": "src/client-ip.ts",
+      "sha256": "dcf33c329f3506aea17f9a8fd10d4f4a3c04f02e1695735be863ecbb1ceef6a6"
+    },
+    {
+      "path": "src/cloudflare-worker.ts",
+      "sha256": "1cd7835e1990d152934e248e3c75585983964dd95fdb3a3bc01b133914c65cb3"
+    },
+    {
+      "path": "src/cloudflare/r2-object-store.ts",
+      "sha256": "2d0e1ea56951ee66d6fab44fb004684b03953ea149e50c1aabf2823b042e7688"
+    },
+    {
+      "path": "src/collection-export.ts",
+      "sha256": "43d613745229dd2f005376f988d5b5c40d984991beabe7a826d76056e1743e99"
+    },
+    {
+      "path": "src/core.ts",
+      "sha256": "1b73693c9c3ea62d60eb5e01d062c232bfa5d0f2a3b0d9709c7430a3c9512f25"
+    },
+    {
+      "path": "src/engines/content-trie.ts",
+      "sha256": "c299ee251e2cefa48c455c893d29c25c17774217d335d89c5c9c93309072bbc0"
+    },
+    {
+      "path": "src/engines/immutable-snapshot.ts",
+      "sha256": "624457ae2da9cc893419ff9cef6392bcd1fe6c84bf5fe60b4361102bd7876f28"
+    },
+    {
+      "path": "src/engines/log-snapshot.ts",
+      "sha256": "b866519a985b79524424d9f7de4fd744c8e21c85a64904dfa5328fef714bfcd7"
+    },
+    {
+      "path": "src/engines/monolith.ts",
+      "sha256": "016641dd5c549d834cca283e68cc39ca5d1584cd0236a4cf1067389a9a19a26f"
+    },
+    {
+      "path": "src/envelope-store.ts",
+      "sha256": "be7fff49bb688bbc7746ad7e672910fc9438e19c8bea3fae9c21304b9fc41cf2"
+    },
+    {
+      "path": "src/envelope.ts",
+      "sha256": "aa4092e18fccf77c10be3856591f61906fb71c69b5fd2d6acc917d9ff925a095"
+    },
+    {
+      "path": "src/index-migrate.ts",
+      "sha256": "96a4902cfdbe94a059dec8f31e94ab8b649ba8a1111c054ffedd4dacf82bdeb1"
+    },
+    {
+      "path": "src/index.ts",
+      "sha256": "dfe16b5bebfa9d48a7eb6606cc550b9fda352d1b9e07b2e2d01b63d4b06f9a4d"
+    },
+    {
+      "path": "src/key-migrate.ts",
+      "sha256": "d84d24b7a10b61c7f99e32f8b8d01cfb2c17cdae410c0274425a74e4700bcbce"
+    },
+    {
+      "path": "src/layout-advisor-cli.ts",
+      "sha256": "fc986433df1298a096b30e400a0a23c88ff19a78838d22dfe09f8d867767ccc2"
+    },
+    {
+      "path": "src/layout-advisor.ts",
+      "sha256": "2a2b864b997edf581b5a37da63b02438709f7d16e1d0e70a3544e9fd29d63b29"
+    },
+    {
+      "path": "src/layout-migrate.ts",
+      "sha256": "6bcb212c1c0eff88fe13dbd292414aacd74aa6397101456b1e44b26821b74cf7"
+    },
+    {
+      "path": "src/metadata-migrate.ts",
+      "sha256": "87465c97369bb31ad9e928c3d6871758a8b0f7a9a50459fc610ab88ae5343593"
+    },
+    {
+      "path": "src/migration/adapters-node.ts",
+      "sha256": "13fbc1150eea574f0ab5e6b908203b5c32fd4ef8f71c94ac53d37160d3d7349c"
+    },
+    {
+      "path": "src/migration/adapters.ts",
+      "sha256": "c4cc5f4700ca95362dd757651c1efe3ba988a05d8148bb9a012b32c4bbfbcf49"
+    },
+    {
+      "path": "src/migration/archive.ts",
+      "sha256": "8f7f9f6fe11a5da3f8b3134a6abda6ccd31205bc2a852b7921f233a4cb811aba"
+    },
+    {
+      "path": "src/migration/index.ts",
+      "sha256": "90b4802fb149b25f5c31dba6aa3a66fd2620c4d93f384f837bd3dbc1564cba63"
+    },
+    {
+      "path": "src/migration/node.ts",
+      "sha256": "a451bc6d402d6512145d6b81cbc8b7cd6a27e1aa7e2890d1e032880391b16446"
+    },
+    {
+      "path": "src/mutation-batch.ts",
+      "sha256": "a043e8e5e4af60c36fa4194e0979edea50cc91023e91e4e7c132774884512983"
+    },
+    {
+      "path": "src/prefix-store.ts",
+      "sha256": "bc3e7d28d1492975cc96d95a260973f29a75063399e33d49d43b08bfdafb1d8f"
+    },
+    {
+      "path": "src/providers/azure.ts",
+      "sha256": "2efd093f913d8dc296b572c03ee04bac93f5f9efa39dd22503e1fef0d5f05474"
+    },
+    {
+      "path": "src/providers/configured.ts",
+      "sha256": "239cf9ef8c238d287526a5d085852774ef01e49a1d3c30d64d1545a2f6dd92d3"
+    },
+    {
+      "path": "src/providers/local.ts",
+      "sha256": "212d13dd9c4fc0ee30d558cb21d05b169ef47177b4a111c5d18cbea38e7f4356"
+    },
+    {
+      "path": "src/providers/s3.ts",
+      "sha256": "94fea72df72db99e3954ecc4d7dd66807e511821a81fe81032a1f74b71098008"
+    },
+    {
+      "path": "src/query.ts",
+      "sha256": "70afa45cc75ccbb889bca4d39dfd572a8a10b7c58cdd9f6420e58c5d533ced58"
+    },
+    {
+      "path": "src/read-bundle.ts",
+      "sha256": "c5faf8852d0ba1d4a565f90371b54deda9fb5f4721bcf93bd9fe89db7192f774"
+    },
+    {
+      "path": "src/remove-local-auth.ts",
+      "sha256": "3ae557078d56bc2a0e2c61fd248b16f51a391d3ec8b19091e0ef3486ee6cc527"
+    },
+    {
+      "path": "src/request-diagnostics.ts",
+      "sha256": "a5fc23ca2d1973496f8e80be94d285cd4bc9297cf009105be6b46c5efdb59a37"
+    },
+    {
+      "path": "src/retention-maintain.ts",
+      "sha256": "cbd935a88144a75090b29080921ab821451b6d2e8006c385495b8827f0490dbc"
+    },
+    {
+      "path": "src/secondary-index.ts",
+      "sha256": "2adf1e7e1dea3347385d22709965b172cfb3f00474e9b80e6739611169f40b87"
+    },
+    {
+      "path": "src/server-keys.ts",
+      "sha256": "090f2b648bb46627bc0013fcf1a25bdc12ac12af01e88c28725880c507e90a3c"
+    },
+    {
+      "path": "src/server.ts",
+      "sha256": "f0b29e1aedb280461d4446d5e6c32e5472dd2f347782909e18487f0ab47373ef"
+    },
+    {
+      "path": "src/shared-utils.ts",
+      "sha256": "3d0eff4c32280431e9ddd824f6894509af9ab355becb797664e083111a6bc05a"
+    },
+    {
+      "path": "src/snapshot-protocol.ts",
+      "sha256": "f7736aed9748d8be8f502fa03ea8f71bd450178370215f5ff25e2f14d971eeae"
+    },
+    {
+      "path": "src/store-utils.ts",
+      "sha256": "66e7b71a9e17534a774def2cfb090f416c4f4619a9c6bf4c53f6b2b0833af49b"
+    },
+    {
+      "path": "src/stores.ts",
+      "sha256": "07a4b8b3f5257b385f35d89c75e37d50c583adf3d1c87de7a931449db91ba0ac"
+    },
+    {
+      "path": "src/studio-api.ts",
+      "sha256": "672fb3a12a0791e0336dfcaf39fd8258520b9004c83d46468740282e6910cc78"
+    },
+    {
+      "path": "src/trie-protocol.ts",
+      "sha256": "96b00f39334575a1982ba7051893716ecae723eee7d756d6058aa4eace893146"
+    },
+    {
+      "path": "src/utils.ts",
+      "sha256": "8782b0e6999b08ff25873d4db7809d7fa984db73531f394dd66b3197f2983848"
+    },
+    {
+      "path": "src/workload.ts",
+      "sha256": "0e150bc40238dfa1b3abf72102803a4683dd7fe3331903f51db5eebb646426e1"
+    },
+    {
+      "path": "tests/e2e/own-options.spec.ts",
+      "sha256": "2de274608c1303ec2ff20ed27320cf58ad61d2040d946d5f5809102c43e8069f"
+    },
+    {
+      "path": "tests/own-collection-options.test.ts",
+      "sha256": "c2e1de069ae216749ce15f5b1aefd7dabe6d4debc0fde5641c6ea79c527d9a91"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "50fcabeaeed63a7341367d3e998fabc30233f19714b5e4f0c98666e879e5bd15"
+    },
+    {
+      "path": "vitest.config.ts",
+      "sha256": "f1c0fb218457f00cc48edfa0c8ff24ce53d42e5b0e2764d2e87cec2333c20c52"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "benchmarks/own-collection-options/results/local-2026-12-04.json",
+      "bytes": 1448387,
+      "sha256": "2dfe3b09caff436680b78a8212cbddf51a60fbfd23df3e43f8deec6172cb904e"
+    },
+    {
+      "path": "benchmarks/own-collection-options/results/local-2026-12-04-trials.csv",
+      "bytes": 11132,
+      "sha256": "98dcb6e70f0605140e4c040077231740c98d89d4b207a070cb66f74c29dd3a59"
+    },
+    {
+      "path": "benchmarks/own-collection-options/results/local-2026-12-04-success.svg",
+      "bytes": 1762,
+      "sha256": "ca669138bc9fe902a08be9af8e4307dcc2520c15e1b1bde5e7792a8fc92f7d0d"
+    },
+    {
+      "path": "benchmarks/own-collection-options/results/local-2026-12-04-work.svg",
+      "bytes": 2264,
+      "sha256": "6bb968af109e106a4b356318c03d34558d093fd0c3717665b69eab5f0bd357c7"
+    },
+    {
+      "path": "benchmarks/own-collection-options/results/native-2026-12-04.json",
+      "bytes": 4379983,
+      "sha256": "51da63364dfa402483caeddd45a7b167532c80aa13fec205950df08cb7ddb642"
+    }
+  ],
+  "originalRetainedLogIdentities": [
+    {
+      "path": "p23-discovery.json",
+      "bytes": 218481,
+      "sha256": "1fa750ce7e689f65600b1037583ebbbf55bc4449a9e9aa4dc3e4f11ab9c3b2ba"
+    },
+    {
+      "path": "p23-source-publication.json",
+      "bytes": 491,
+      "sha256": "8627833fb653d96637e9c120b58b8a85a412191b358a422d62e0223d29e8d2fd"
+    },
+    {
+      "path": "p23-focused-initial.json",
+      "bytes": 16911,
+      "sha256": "80e917480b76b00d982298bbe9242243a54e4911ad0cd7a2e7c78a5326e2f58d"
+    },
+    {
+      "path": "p23-focused-initial.log",
+      "bytes": 130,
+      "sha256": "a35e5f228d886aae021fe4b9dfebb12236764e5c74ec7243e072da74eac12d8c"
+    },
+    {
+      "path": "p23-types-initial.log",
+      "bytes": 1556,
+      "sha256": "10bb9055c037068d1908e5c49ab32e22fa6c9430c521de2574482e8f09e3ad6b"
+    },
+    {
+      "path": "p23-preflight.log",
+      "bytes": 74,
+      "sha256": "b169946f35fbb421714325cfae8ed90a37bdfebc4df70a77efe6d00490123e07"
+    },
+    {
+      "path": "p23-historical-focused.json",
+      "bytes": 25196,
+      "sha256": "8f56fbca8bcd07e0abba9e18ceec01b0bd85f488f09bb037883ff33e56b4e77a"
+    },
+    {
+      "path": "p23-historical-focused.log",
+      "bytes": 133,
+      "sha256": "7d239e99d18cb80855c70e27651d95b8f8617a902c5137d247336717ffc18fc3"
+    },
+    {
+      "path": "p23-related-tests.json",
+      "bytes": 314636,
+      "sha256": "d4f2f9d6640bb2c35a0487bc0321156a2f66acd5c99d3ec5d7f59106cf53cf61"
+    },
+    {
+      "path": "p23-related-tests.log",
+      "bytes": 128,
+      "sha256": "b5504ca97e10a6438054f7bed3e942213f8e2bba14d7202a2fbb3a1e858e3c65"
+    },
+    {
+      "path": "p23-repository-types.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    },
+    {
+      "path": "p23-fixture-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p23-historical-final.json",
+      "bytes": 30913,
+      "sha256": "19668e15604ebb5796731f50678290b1da69a561f196355bed6c9ff2e07daaf3"
+    },
+    {
+      "path": "p23-historical-final.log",
+      "bytes": 131,
+      "sha256": "be938afeb1cb77d26ca660bdd5ba406a87b9c6aa1a163c6e9b59be424bdd2712"
+    },
+    {
+      "path": "p23-package-build.log",
+      "bytes": 2963,
+      "sha256": "f6496bce65fa586258b5ba7fbad690349c0997174308b62a6d7903bd4e7d7c4c"
+    },
+    {
+      "path": "p23-package-qualification.log",
+      "bytes": 366,
+      "sha256": "53c880733324a4b218711c82786d5d138d535a4094dba2606de5a2ada087235e"
+    },
+    {
+      "path": "p23-scored-capture.log",
+      "bytes": 158,
+      "sha256": "db0656fd84938a27fcfc56a66e103dd89e8b72e76cefd15256c3f5d74dd73606"
+    },
+    {
+      "path": "p23-independent-replay.log",
+      "bytes": 70,
+      "sha256": "4b29f875d02978469fed96bc41bd8a9eaa8313fe7c54509652e800ca9e0c8c0b"
+    },
+    {
+      "path": "p23-native-launch.json",
+      "bytes": 201,
+      "sha256": "82ca490ba07fc7f6339db5f0adbb0dd4a08cbd1a242cf1d06ebab545b1773786"
+    },
+    {
+      "path": "p23-native-exit.json",
+      "bytes": 99,
+      "sha256": "66f33c8d88ed91cf380511c4947a05f6fad556df8220beed79ad8df230d30bc9"
+    },
+    {
+      "path": "p23-native-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p23-built.json",
+      "bytes": 527828,
+      "sha256": "7bfdadbb032544adeb378655735f20c8e70d61979b33e75e7aa35782dd264db6"
+    },
+    {
+      "path": "p23-built.log",
+      "bytes": 68,
+      "sha256": "d70e70863ec089f1ddf928718f999830b4ab4b026dd17895bbe8bef2191134a7"
+    },
+    {
+      "path": "p23-independent-native.log",
+      "bytes": 61121,
+      "sha256": "a5da69729f1ef51764995a814c9ee037341dbd1cfbb7ac59e9ae92d3e010a1f1"
+    },
+    {
+      "path": "p23-helper-scope.json",
+      "bytes": 649,
+      "sha256": "fa906ad6cf184d4b1ba47a8c52ff304cc21e8710d1e41e0adc53dd4c5cf782a9"
+    },
+    {
+      "path": "p23-helper-cleanup.json",
+      "bytes": 145,
+      "sha256": "2dbc7cfd60c7b368674f81fbae4a88a8965458ebd575a6383505fef33abf1d2b"
+    },
+    {
+      "path": "p23-summary.json",
+      "bytes": 1401,
+      "sha256": "c263b44c75da222ecc594f81f44b3fa706fa3ad9bbdaf1e1fabf02e551c61456"
+    },
+    {
+      "path": "p23-docs.log",
+      "bytes": 127,
+      "sha256": "7892b85f613e908604241a07eec70f713964c140c01fa09dd3f22bb2a00472ca"
+    },
+    {
+      "path": "p23-site-links.log",
+      "bytes": 524,
+      "sha256": "0afdcad8e2f3f593840b4ab14a4d2989e752a422aa58a253e2d412fff69f28ca"
+    }
+  ],
+  "cleanup": {
+    "verified": true,
+    "removedOnlyOwnedPaths": 3,
+    "keyContentsRead": false,
+    "portsFree": true,
+    "originalEvidenceRetained": true
+  },
+  "parkedSeriesUnchanged": [
+    "P22",
+    "P19",
+    "P7"
+  ]
+}

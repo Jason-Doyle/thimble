@@ -5,6 +5,14 @@ access scope.
 
 ## Tree layout
 
+Browser and immutable-engine collection-option maps use own properties.
+Inherited members do not configure legal names such as `constructor` or
+`__proto__`. Missing own entries keep existing trie/no-index defaults.
+This changes no serialized page, address or envelope format. Programmatic
+inherited settings need explicit own entries, and persisted indexes retain
+their configuration-mismatch protection. See
+[collection option ownership](CONFIGURATION.md#collection-option-ownership).
+
 ```text
 scopes/<scope-id>/
   content-trie/<collection>/
