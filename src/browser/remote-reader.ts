@@ -124,9 +124,11 @@ export class HttpByteObjectReader implements ByteObjectReader {
       };
     }
     if (response.status === 404) {
+      discardResponseBody(response);
       return { status: "missing", key };
     }
     if (!response.ok) {
+      discardResponseBody(response);
       throw new HttpObjectReadError(response.status, key);
     }
 
@@ -178,9 +180,11 @@ implements PointReadBundleReader {
       response.status === 409 ||
       response.status === 413
     ) {
+      discardResponseBody(response);
       return { status: "fallback" };
     }
     if (!response.ok) {
+      discardResponseBody(response);
       throw new HttpObjectReadError(
         response.status,
         `bundle:${collection}/${id}`,
@@ -321,6 +325,14 @@ function withoutTrailingSlashes(value: string): string {
     end -= 1;
   }
   return value.slice(0, end);
+}
+
+function discardResponseBody(response: Response): void {
+  try {
+    void response.body?.cancel().catch(() => undefined);
+  } catch {
+    // Cleanup must not replace the original HTTP status outcome.
+  }
 }
 
 function readBundleFromJson(value: unknown): TrieReadBundle {

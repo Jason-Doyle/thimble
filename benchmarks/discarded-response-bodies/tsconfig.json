@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","compilerOptions":{"noEmit":true,"allowImportingTsExtensions":true},"include":["fixtures.ts","baseline-vitest.config.ts","native.config.ts","../../tests/discarded-response-bodies.test.ts","../../tests/e2e/discarded-response-bodies.spec.ts"]}
