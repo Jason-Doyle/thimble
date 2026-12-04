@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P19: Type-faithful range-index candidates",
+  "date": "2026-12-04",
+  "baseline": "257ed4ac0b809aa196e5f3789aafe14b18c2fd7b",
+  "baselinePublication": "8278ed7d30ab7572b60c0ebaba07b7a650d84cb7",
+  "publicationRule": "Commit and push this protocol before production edits. Commit and push source, tests, fixtures, collector and verifier before the sole comparative capture. Capture from the detached source commit and retain both complete public-entrypoint executable graphs.",
+  "hypothesis": "Range-index candidate filtering can apply the existing evaluator's scalar predicate semantics before the candidate budget check, eliminating type and literal-equality false positives without changing persisted pages, ordering or limits.",
+  "discovery": {
+    "numericGtZero": "Four JSON documents with 2, z, true and null produce three candidates instead of one and fail maxScanDocuments=1.",
+    "stringGtA": "The same documents produce four candidates instead of one and fail maxScanDocuments=1.",
+    "literalEquality": "NFC U+00E9 and NFD U+0065 U+0301 collate equally but are unequal strings; range-index eq selects both and fails maxScanDocuments=1.",
+    "contradictoryTypes": "Conjunctive numeric and string gt comparisons select three candidates instead of zero and fail maxScanDocuments=1.",
+    "ordinaryEqualityControl": "Numeric eq selects one candidate and succeeds on the same baseline."
+  },
+  "scope": {
+    "production": ["src/secondary-index.ts: compareIndexedValue"],
+    "behaviour": [
+      "Use strict scalar equality for eq.",
+      "Require matching number or string types for ordered predicates.",
+      "Keep comparePrimitive unchanged for existing same-type ordering and persisted entry sorting."
+    ],
+    "preserve": [
+      "Public API, query validation, planner selection and expression grammar",
+      "Equality-index behaviour and stored index definitions/pages/hashes",
+      "Numeric ordering, string localeCompare ordering and ID tie-breaking",
+      "Candidate-based scan bounds, result limits and residual filtering",
+      "Covering requirements, projections, ownership and cache policies"
+    ],
+    "excluded": [
+      "New collation or Unicode normalisation policy",
+      "Index migration, repair or format/version change",
+      "Arbitrary custom prototypes, getters, proxies or non-JSON values",
+      "Cross-runtime locale reproducibility beyond the observed fixtures",
+      "Production incidence, latency, throughput or security claims",
+      "Dependencies, shared runtimes, infrastructure, CI workflow, cloud campaign, release or production deployment changes"
+    ]
+  },
+  "matrix": {
+    "recipes": [
+      "numeric-gt", "numeric-gte", "numeric-lt", "numeric-lte",
+      "string-gt", "string-gte", "string-lt", "string-lte",
+      "literal-nfc", "literal-nfd", "contradictory-types", "bounded-range",
+      "same-type-numbers", "same-type-strings", "equality-index",
+      "null-eq", "true-eq", "false-eq", "zero-eq", "residual-budget"
+    ],
+    "paths": ["ids", "snapshot-full", "snapshot-covered"],
+    "budgets": ["tight", "wide"],
+    "payloads": ["ascii", "multibyte"],
+    "replicates": [0, 1, 2],
+    "trialsPerArm": 720,
+    "rawRows": 1440,
+    "recipeTrialsPerArm": 36,
+    "data": "JSON-parsed ordinary documents. Mixed fixtures include numbers -2, 0 and 2, strings a and z, false, true, null, a missing field, an array and an object. Literal fixtures contain NFC U+00E9, NFD U+0065 U+0301, a, z, false, null and 2. Homogeneous fixtures contain -2/0/2 or a/z/NFC/NFD. Residual fixtures contain 1/2/3 with only the first marker=keep. Every label is a nested JSON object carrying cargo or caf\\u00e9-\\u96ea; marker and label are included in covering definitions.",
+    "permutations": ["original fixture order", "reverse order", "rotate left one position"],
+    "tightBudget": "max(1, independent indexed-predicate match count), except residual-budget deliberately uses 1 for three genuine indexed matches and a single residual match.",
+    "wideBudget": 64,
+    "clock": "Date.now fixed at 2026-12-04T00:00:00.000Z plus replicate and restored after each case."
+  },
+  "recipeDefinitions": {
+    "numeric-gt": "Mixed, value gt 0",
+    "numeric-gte": "Mixed, value gte 0",
+    "numeric-lt": "Mixed, value lt 0",
+    "numeric-lte": "Mixed, value lte 0",
+    "string-gt": "Mixed, value gt a",
+    "string-gte": "Mixed, value gte a",
+    "string-lt": "Mixed, value lt z",
+    "string-lte": "Mixed, value lte a",
+    "literal-nfc": "Literal fixture, value eq U+00E9",
+    "literal-nfd": "Literal fixture, value eq U+0065 U+0301",
+    "contradictory-types": "Mixed, value gt 0 AND value gt a",
+    "bounded-range": "Mixed, value gte -2 AND value lt 2",
+    "same-type-numbers": "Homogeneous numbers, value gte 0 AND value lte 2",
+    "same-type-strings": "Homogeneous strings, value gte U+00E9 AND value lte U+00E9; preserve both canonically equivalent strings",
+    "equality-index": "Literal fixture and equality-mode index, value eq U+00E9",
+    "null-eq": "Mixed, value eq null",
+    "true-eq": "Mixed, value eq true",
+    "false-eq": "Mixed, value eq false",
+    "zero-eq": "Mixed, value eq 0",
+    "residual-budget": "Residual fixture, value gt 0 AND marker eq keep, limit=1; tight bound=1 must still reject three genuine indexed matches"
+  },
+  "controls": {
+    "recipes": [
+      "same-type-numbers", "same-type-strings", "equality-index",
+      "null-eq", "true-eq", "false-eq", "zero-eq", "residual-budget"
+    ],
+    "pairs": 288,
+    "rule": "Complete outcome, candidate IDs, reader observations, clone events, ownership probes and encoded page bytes must match exactly between arms.",
+    "genuineBudget": "Three matching indexed values with a one-candidate budget must still reject before document reads, even with limit=1 and a residual predicate matching only one document.",
+    "wideResultRule": "Successful browser queries must retain the exact document results. Different truthful scannedDocuments counts are recorded as work, not incorrect document returns."
+  },
+  "reference": {
+    "candidateSet": "Evaluate only the planned indexed conjuncts with an independent explicit scalar predicate interpreter: strict equality; same-type finite number or string ordering; existing localeCompare signs for strings.",
+    "result": "Independently apply the complete expression to all fixture documents, sort by ID using existing locale ordering, apply the result limit and projection, and enforce the budget on indexed-predicate candidates before residual filtering.",
+    "classification": [
+      "Exact versus excess candidate sets; always reject missing true candidates",
+      "Correct document returns, legitimate budget rejections, unnecessary budget rejections and wrong documents",
+      "Truthful reported scannedDocuments versus actual selected candidates",
+      "Expected index plan, unchanged encoded pages and preserved inputs/output ownership"
+    ]
+  },
+  "capture": {
+    "source": "Normalised SHA256 identities for every tracked src input, package manifests, experiment scripts/configuration and relevant tests/configuration; exact Git revisions for both complete public API bundles and their loaded modules.",
+    "rows": "Every specification, input document/query, independent expectation, planned candidates, result/error, page bytes, reader/delegate observation, complete structuredClone input/output/error and ownership mutation probe.",
+    "order": "Alternate baseline/candidate execution order per case; independent clients/caches for every case; no discarded rows or recaptures after observing comparative results.",
+    "derivatives": "CSV with one row per trial; exact-candidate and browser-outcome SVG graphs derived from all raw rows.",
+    "independentVerification": "Reconstruct every case and expectation, replay both retained executable graphs, check each raw work event and pair, independently check every CSV cell, graph data and geometry, and artifact digests."
+  },
+  "native": {
+    "recipes": [
+      "numeric-gt", "string-gt", "literal-nfc", "contradictory-types",
+      "same-type-strings", "equality-index", "null-eq", "residual-budget"
+    ],
+    "paths": ["ids", "snapshot-full", "snapshot-covered"],
+    "budgets": ["tight", "wide"],
+    "payload": "multibyte",
+    "replicate": 0,
+    "casesPerEngine": 48,
+    "engines": ["chromium", "firefox", "webkit"],
+    "totalCases": 144,
+    "rule": "One invocation, zero retries. Retain the actual engine version and full observation for each case; independently reconcile every original attachment with the matching candidate row. Windows WebKit does not qualify Apple Safari."
+  },
+  "qualification": [
+    "Focused candidate predicate cases and exact-historical substitutions",
+    "Real snapshot and trie writes, replacement updates, reopen/read and covering-only queries; genuine budget and residual/limit controls",
+    "Existing query, secondary-index, collection, browser-client and projection regressions",
+    "Repository/Studio/Worker types and explicit fixture/native-test types",
+    "Package build, isolated packed-consumer/browser-isolation qualification and built public-entrypoint probes",
+    "Canonical documentation and website-link checks; normal supported-Node CI site build",
+    "Exact-publication-head full CI and CodeQL, every job/step and all PR checks"
+  ],
+  "hardGates": [
+    "All 720 candidate rows satisfy exact candidate, result/budget, truthful work, ownership and input-preservation contracts",
+    "No baseline or candidate row omits a true indexed-predicate match",
+    "All 288 predeclared complete-work control pairs remain exact",
+    "Every encoded page and plan is unchanged between arms",
+    "No wrong document results in successful browser queries; retain legitimate candidate-based rejection",
+    "Reproduce all four discovery failures in the historical arm and repair them in the candidate",
+    "All raw rows and derived artifacts reconcile independently without omissions",
+    "All required local, native, package, documentation and exact-head checks pass"
+  ],
+  "limits": {
+    "maximumRunMinutes": 15,
+    "maximumRows": 1440,
+    "maximumRawBytes": 67108864,
+    "maximumNewProductionModules": 1
+  },
+  "score": {
+    "threshold": 85,
+    "semanticCorrectnessAndFit": 40,
+    "compatibilityAndWork": 25,
+    "reproduction": 20,
+    "simplicity": 15,
+    "rule": "Score after qualification. Every hard gate is mandatory regardless of total score. Disclose synthetic-only evidence, unmeasured runtime costs, completed formerly rejected work and narrower applicability to already homogeneous fields."
+  },
+  "rejectionCriteria": [
+    "Any true candidate is lost, document results change, or a genuine budget rejection is weakened",
+    "Persisted bytes, equality indexes, ordering/collation or planner selection change",
+    "A declared control changes work or a native/independent replay fails",
+    "The change requires a migration, new option, dependency, infrastructure change or additional production module",
+    "Evidence is incomplete or the final score is below 85"
+  ],
+  "sources": [
+    {
+      "url": "https://www.mongodb.com/docs/manual/reference/bson-type-comparison-order/",
+      "checked": "2026-12-04",
+      "application": "Comparison predicate type bracketing is distinct from cross-type sort order. ThimbleDB retains its own JSON semantics; this does not adopt BSON or MongoDB null/array behaviour."
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+      "checked": "2026-12-04",
+      "application": "Existing scalar query equality uses strict equality, including matching numeric zero signs and exact string code-unit sequences."
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare",
+      "checked": "2026-12-04",
+      "application": "Collation equivalence is an ordering result, not a replacement for strict literal equality. Existing ordered string predicates retain localeCompare."
+    }
+  ]
+}
