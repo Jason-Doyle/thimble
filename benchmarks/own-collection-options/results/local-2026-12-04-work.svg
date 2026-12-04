@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img">
+<title>Complete measured store and reader invocations</title>
+<desc>All retained rows; counts, not timings. Corrected operations can add work.</desc>
+<rect data-group="snapshot-engine" data-arm="baseline" data-count="126" x="250" y="60" width="262.50" height="11" fill="#4267a4"/><text x="10" y="72" font-size="12">snapshot-engine: baseline 126</text>
+<rect data-group="snapshot-engine" data-arm="candidate" data-count="156" x="250" y="74" width="325.00" height="11" fill="#24834b"/><text x="10" y="86" font-size="12">snapshot-engine: candidate 156</text>
+<rect data-group="trie-engine" data-arm="baseline" data-count="228" x="250" y="110" width="475.00" height="11" fill="#4267a4"/><text x="10" y="122" font-size="12">trie-engine: baseline 228</text>
+<rect data-group="trie-engine" data-arm="candidate" data-count="288" x="250" y="124" width="600.00" height="11" fill="#24834b"/><text x="10" y="136" font-size="12">trie-engine: candidate 288</text>
+<rect data-group="browser-query" data-arm="baseline" data-count="172" x="250" y="160" width="358.33" height="11" fill="#4267a4"/><text x="10" y="172" font-size="12">browser-query: baseline 172</text>
+<rect data-group="browser-query" data-arm="candidate" data-count="196" x="250" y="174" width="408.33" height="11" fill="#24834b"/><text x="10" y="186" font-size="12">browser-query: candidate 196</text>
+<rect data-group="browser-explain" data-arm="baseline" data-count="0" x="250" y="210" width="0.00" height="11" fill="#4267a4"/><text x="10" y="222" font-size="12">browser-explain: baseline 0</text>
+<rect data-group="browser-explain" data-arm="candidate" data-count="0" x="250" y="224" width="0.00" height="11" fill="#24834b"/><text x="10" y="236" font-size="12">browser-explain: candidate 0</text>
+<rect data-group="browser-bundle" data-arm="baseline" data-count="132" x="250" y="260" width="275.00" height="11" fill="#4267a4"/><text x="10" y="272" font-size="12">browser-bundle: baseline 132</text>
+<rect data-group="browser-bundle" data-arm="candidate" data-count="132" x="250" y="274" width="275.00" height="11" fill="#24834b"/><text x="10" y="286" font-size="12">browser-bundle: candidate 132</text>
+</svg>

@@ -92,6 +92,13 @@ $env:THIMBLE_COLLECTION_INDEXES = '{"notes":[{"name":"by-title","fields":["title
 
 Code configuration is easier to review and type-check.
 
+Collection-keyed browser and engine options use
+[own configuration entries](CONFIGURATION.md#collection-option-ownership).
+Inherited properties are not layouts/index definitions. Explicit own settings
+remain supported even when a collection is named `constructor` or `__proto__`;
+missing own settings use existing defaults. This does not change planner,
+predicate, index-format or existing-reference mismatch rules.
+
 ## Fluent query
 
 ```ts

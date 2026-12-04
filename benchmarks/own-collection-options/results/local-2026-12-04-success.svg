@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img">
+<title>Successful collection-option contracts</title>
+<desc>All retained rows; counts, not timings. Corrected operations can add work.</desc>
+<rect data-group="notes" data-arm="baseline" data-count="15" x="250" y="60" width="600.00" height="11" fill="#4267a4"/><text x="10" y="72" font-size="12">notes: baseline 15</text>
+<rect data-group="notes" data-arm="candidate" data-count="15" x="250" y="74" width="600.00" height="11" fill="#24834b"/><text x="10" y="86" font-size="12">notes: candidate 15</text>
+<rect data-group="constructor" data-arm="baseline" data-count="10" x="250" y="110" width="400.00" height="11" fill="#4267a4"/><text x="10" y="122" font-size="12">constructor: baseline 10</text>
+<rect data-group="constructor" data-arm="candidate" data-count="15" x="250" y="124" width="600.00" height="11" fill="#24834b"/><text x="10" y="136" font-size="12">constructor: candidate 15</text>
+<rect data-group="toString" data-arm="baseline" data-count="10" x="250" y="160" width="400.00" height="11" fill="#4267a4"/><text x="10" y="172" font-size="12">toString: baseline 10</text>
+<rect data-group="toString" data-arm="candidate" data-count="15" x="250" y="174" width="600.00" height="11" fill="#24834b"/><text x="10" y="186" font-size="12">toString: candidate 15</text>
+<rect data-group="__proto__" data-arm="baseline" data-count="10" x="250" y="210" width="400.00" height="11" fill="#4267a4"/><text x="10" y="222" font-size="12">__proto__: baseline 10</text>
+<rect data-group="__proto__" data-arm="candidate" data-count="15" x="250" y="224" width="600.00" height="11" fill="#24834b"/><text x="10" y="236" font-size="12">__proto__: candidate 15</text>
+</svg>

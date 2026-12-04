@@ -6,6 +6,12 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Fixed collection-keyed browser layout/index and engine index options reading
+  inherited properties as settings. Legal names such as `constructor` and
+  `__proto__` now use the existing defaults when no own entry exists.
+  Own/null-prototype entries, getters, formats and existing-index mismatch
+  guards are preserved. Programmatic inherited settings must become own entries.
+
 - Coalesced overlapping same-key persistent reads within a tiered cache,
   excluding `/HEAD.json` and `/current.json` publication metadata. Waiters
   retain independent entries, per-caller metrics and mutation fences; settled

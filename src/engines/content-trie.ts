@@ -1193,7 +1193,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       SecondaryIndexPage
     >,
   ): Promise<PreparedSecondaryIndex[]> {
-    const definitions = this.indexConfiguration[collection] ?? [];
+    const definitions = ownValue(this.indexConfiguration, collection) ?? [];
     if (definitions.length === 0) {
       return [];
     }
@@ -1264,7 +1264,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     const end = this.requestDiagnostics?.startPreparation();
     try {
       const prepared: PreparedSecondaryIndex[] = [];
-      for (const definition of this.indexConfiguration[collection] ?? []) {
+      for (const definition of ownValue(this.indexConfiguration, collection) ?? []) {
         const page = buildSecondaryIndexPage(
           definition,
           documents,
@@ -1357,7 +1357,7 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       return pages;
     }
     const configured = new Map(
-      (this.indexConfiguration[collection] ?? []).map(
+      (ownValue(this.indexConfiguration, collection) ?? []).map(
         (definition) => [definition.name, definition],
       ),
     );

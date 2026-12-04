@@ -48,6 +48,13 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
+The [own-collection-option qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/own-collection-options/README.md)
+examines legal prototype-name collections in both engines and browser
+query/plan/bundle paths. It retains complete measured store/reader work,
+byte-identical ordinary/own-map controls and paired native observations.
+Corrected operations add work that historical failures never reached.
+Production incidence, CPU, heap and performance effects remain unmeasured.
+
 The [immutable-fill qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/immutable-fill-coalescing/README.md)
 examines same-key followers arriving after remote completion but before cache
 publication, overlapping fetches, warm/sequential controls, independent
