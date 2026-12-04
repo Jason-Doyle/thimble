@@ -1128,15 +1128,11 @@ export class ThimbleClient {
     if (cached) {
       return asSnapshotPage(cached.value);
     }
-    const remote = await this.readImmutableRemote(key);
+    const remote = await this.readImmutableRemote(key, generation);
     this.assertGeneration(generation);
     if (remote.status !== "found") {
       throw new Error(`Immutable snapshot ${key} is unavailable`);
     }
-    await this.cacheSetIfActive(
-      cacheEntryFromRemote(remote, true),
-      generation,
-    );
     return asSnapshotPage(remote.value);
   }
 
@@ -1156,15 +1152,11 @@ export class ThimbleClient {
     if (cached) {
       return secondaryIndexPageFromJson(cached.value);
     }
-    const remote = await this.readImmutableRemote(key);
+    const remote = await this.readImmutableRemote(key, generation);
     this.assertGeneration(generation);
     if (remote.status !== "found") {
       throw new Error(`Secondary index ${key} is unavailable`);
     }
-    await this.cacheSetIfActive(
-      cacheEntryFromRemote(remote, true),
-      generation,
-    );
     return secondaryIndexPageFromJson(remote.value);
   }
 
@@ -1182,16 +1174,11 @@ export class ThimbleClient {
       return asNode<T>(cached.value, expectedKind);
     }
 
-    const remote = await this.readImmutableRemote(key);
+    const remote = await this.readImmutableRemote(key, generation);
     this.assertGeneration(generation);
     if (remote.status !== "found") {
       throw new Error(`Immutable node ${key} is unavailable`);
     }
-    await this.cacheSetIfActive(
-      cacheEntryFromRemote(remote, true),
-      generation,
-    );
-    this.assertGeneration(generation);
     return asNode<T>(remote.value, expectedKind);
   }
 
@@ -1480,12 +1467,22 @@ export class ThimbleClient {
 
   private readImmutableRemote(
     key: string,
+    generation: number,
   ): Promise<RemoteJsonObject> {
     const current = this.immutableReads.get(key);
     if (current) {
       return current;
     }
-    const pending = this.readRemote(key).finally(() => {
+    const pending = this.readRemote(key).then(async (remote) => {
+      this.assertGeneration(generation);
+      if (remote.status === "found") {
+        await this.cacheSetIfActive(
+          cacheEntryFromRemote(remote, true),
+          generation,
+        );
+      }
+      return remote;
+    }).finally(() => {
       if (this.immutableReads.get(key) === pending) {
         this.immutableReads.delete(key);
       }

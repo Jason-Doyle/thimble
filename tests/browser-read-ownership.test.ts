@@ -44,30 +44,36 @@ describe.each(["trie", "snapshot"] as const)("%s public read ownership", (layout
       } finally { state.release.resolve(); await settled; await state.close(); }
     });
 
-    it("keeps an earlier caller's mutation out of a delayed cache write", async () => {
+    it("waits for one delayed immutable fill before returning isolated results", async () => {
       const state = setup(fixture, policy, 2);
       const writeEntered = deferred();
       const writeRelease = deferred();
       const set = state.cache.set.bind(state.cache);
       let writes = 0;
       state.cache.set = async (entry) => {
-        if (entry.key === fixture.targetKey && ++writes === 2) {
+        if (entry.key === fixture.targetKey && ++writes === 1) {
           writeEntered.resolve();
           await writeRelease.promise;
         }
         return set(entry);
       };
-      const pending = [state.client.get("notes", fixture.target.id), state.client.get("notes", fixture.target.id)];
+      let returned = 0;
+      const pending = [state.client.get("notes", fixture.target.id), state.client.get("notes", fixture.target.id)]
+        .map(async (read) => { const document = await read; returned++; return document; });
       const settled = Promise.allSettled(pending);
       try {
         await state.entered.promise;
         state.release.resolve();
         await writeEntered.promise;
-        const first = await Promise.race(pending.map(async (read, index) => ({ document: await read, index })));
-        expect(first.document).toEqual(fixture.target);
-        mutate(first.document!);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(writes).toBe(1);
+        expect(returned).toBe(0);
         writeRelease.resolve();
-        expect(await pending[1 - first.index]).toEqual(fixture.target);
+        const [first, second] = await Promise.all(pending);
+        expect(first).toEqual(fixture.target);
+        expect(second).toEqual(fixture.target);
+        mutate(first!);
+        expect(second).toEqual(fixture.target);
         expect(await state.client.get("notes", fixture.target.id)).toEqual(fixture.target);
       } finally {
         state.release.resolve(); writeRelease.resolve(); await settled; await state.close();
