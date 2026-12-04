@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P23: Own collection-option entries",
+  "baseline": "48be1414f9a55393c14a91cf3441e0c4fe3935b5",
+  "parkedP22": "b17741a68e4daf7eb316354886d0c6ab06bedf25",
+  "parkedP19": "5a993edbac2bf5575c26de4ddfc664b6c0e1cfe9",
+  "publicationRule": "Publish before production edits. Publish implementation, tests, fixtures, collector and independent verifier before the sole scored comparison, collected from detached frozen source. Retain all attempts. One original zero-retry native invocation; no recapture after inspecting scored results.",
+  "discovery": "Exact-main 19-module public API: default snapshot/trie replaceStored and explicitly empty browser option maps fail for legal constructor, toString and __proto__ collection names. Ordinary notes controls pass. Inherited Object.prototype members are treated as layout/index settings.",
+  "hypothesis": "Reuse ownValue for collection-keyed layout/index option dictionaries. Missing own entries use existing defaults; ordinary explicit and null-prototype own entries keep identical behaviour.",
+  "production": ["src/browser/client.ts", "src/engines/content-trie.ts", "src/engines/immutable-snapshot.ts"],
+  "scope": {
+    "change": "Only collectionLayouts/collectionIndexes/indexConfiguration keyed reads, using the existing ownValue helper.",
+    "preserve": ["Legal collection names, public APIs and defaults", "Own entries including null-prototype maps and own accessors", "Nullish fallback behaviour", "Index configuration mismatch protection and explicit maintenance approval", "Stored serialization, addresses, envelopes, planner/predicates, ordering, cache/lifecycle and mutation semantics"],
+    "compatibility": "Programmatic inherited layout/index entries no longer configure a collection. Copy intended settings to own entries. Previously persisted index references still require a matching explicit configuration or the existing maintenance path; do not silently discard indexes.",
+    "excluded": ["P22 query equality or native-series rerun", "P19 range predicates or requalification", "P7 cloud campaign", "Global prototype mutation or a new security guarantee", "Dependencies, infrastructure, shared runtime, workflows, releases or deployment changes", "Production incidence, CPU, throughput, latency, heap or allocation claims"]
+  },
+  "matrix": {
+    "collections": ["notes", "constructor", "toString", "__proto__"],
+    "forms": ["empty", "own", "null-prototype"],
+    "paths": ["snapshot-engine", "trie-engine", "browser-query", "browser-explain", "browser-bundle"],
+    "trialsPerArm": 60,
+    "rawRows": 120,
+    "data": "One document: record/kind=kept/label=v1; successful engine trials replace then put label=v2. Own option forms configure by-kind equality index and browser snapshot layout. Empty forms mean no index and default trie layout.",
+    "fixtures": "Actual public engines and browser client, deterministic recording in-memory ObjectStore and synthetic JSON reader, memory cache with persistence disabled. Browser data is seeded by both real engines with explicit null-prototype own configuration so fixture production does not inherit the defect.",
+    "clock": "Date.now fixed at 2026-12-04T00:00:00.000Z and restored.",
+    "expectedCandidate": "All 60 trials succeed with exact document, revision, layout, index, active-client and configuration contracts.",
+    "expectedBaseline": "The 15 empty-map/prototype-name trials fail: engine/query/explain TypeError; bundle layout-change Error with one invalidation. All 45 controls succeed.",
+    "controls": "Own and null-prototype entries for every name, plus empty notes: 45 paired complete measured-I/O controls, including encoded bytes and final state.",
+    "measurement": "Every store get/put/delete/list, condition/result/error and UTF-8 body; reader request/result; logical outputs, option ownership descriptors, final stored/cached state and cleanup. No global serializer/sort callback instrumentation or timing samples.",
+    "costBoundary": "Measured API/storage/reader fixture work only. Prototype checks, allocations, serialization internals, browser transport and runner overhead are unmeasured."
+  },
+  "verification": {
+    "local": "Reconstruct independent expected outcomes, validate every operation/payload and stored hash/HEAD reference, rebuild both complete exact-Git public API graphs, replay all 120 observations, verify all 45 measured-I/O controls, every CSV cell, both SVG graphs and source/artifact identities.",
+    "normalisation": "Remove global event sequence/interleaving only; retain phase/op/key/conditions/bytes/payloads/results/errors and final state. Do not equate language-engine sort callback counts with an API contract.",
+    "source": "Freeze all tracked src inputs, package manifests, experiment scripts/configs/attributes and relevant test/configuration files; only the three declared production modules may change.",
+    "graphs": "Successful-contract counts by collection and measured store/reader operations by path, including complete setup/verification/cleanup work."
+  },
+  "native": {
+    "engines": ["chromium", "firefox", "webkit"],
+    "pairsPerEngine": 60,
+    "tests": 180,
+    "observations": 360,
+    "controlPairs": 135,
+    "retries": 0,
+    "workers": 3,
+    "transport": "JSON.stringify the complete observation inside page.evaluate and return text; parse once in the runner. Every observation carries an own __proto__ data-member sentinel, independently checked after transport. Do not change or reuse P22's failed series.",
+    "rule": "One invocation, all original attachments/versions retained, per-arm semantic/state/I-O validation and same-runtime paired controls. Do not require runtime error wording or unrelated global scheduling to equal Node. Windows WebKit does not qualify Apple Safari.",
+    "hostSafety": "Require absent .thimble-e2e and free 5173/8787/8790 ports. Never delete or stop pre-existing data/processes; clean only identified owned artifacts."
+  },
+  "qualification": ["Focused candidate and exact-historical substitutions", "Engine put/update/replace and existing-reference guards", "Browser query/explain/bundle, both layouts, explicit/missing/nullish/inherited maps, own getters and shadowed names", "Existing engines, index, browser client/connection/cache, collection, query, ownership, bundle and HEAD regressions", "Repository/Studio/Worker and explicit experiment/native types", "Package build, isolated packed consumers/browser isolation and built-entrypoint probes", "Canonical docs, changelog, website/discovery and links", "Exact-publication-head full CI/CodeQL, every job/step and all PR checks"],
+  "hardGates": ["All 60 candidate trials satisfy exact independent contracts", "Historical 15 defect trials and 45 controls reproduce their specified outcomes", "All 45 complete measured-I-O controls preserve encoded bytes and state", "Every original row, replay, derivative and identity reconciles", "All 360 original native observations and 135 native controls qualify with zero retries/failures/flakes/skips, including sentinel integrity", "All required local/package/docs and exact-head checks pass"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumNativeBytes":67108864,"maximumRows":120,"maximumProductionModules":3},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score after qualification; all hard gates mandatory. Disclose inherited-configuration compatibility, added own checks and unmeasured production/runtime effects."},
+  "rejectionCriteria": ["Any candidate/configuration/guard/lifecycle/ownership or declared I-O control fails", "Any format, serializer, predicate, public option, validation or default changes outside the stated own-entry correction", "Any frozen gate/input or failed scored/native capture is edited or rerun", "Evidence incomplete, publication-head checks fail, infrastructure needed or score below 85"],
+  "sources": [{"url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn","checked":"2026-12-04","application":"Distinguish own configuration entries from inherited members, including null-prototype maps and shadowed property names."},{"url":"https://www.rfc-editor.org/rfc/rfc8259#section-4","checked":"2026-12-04","application":"JSON object members are explicit data; JavaScript prototype members are not additional configuration entries."}]
+}
