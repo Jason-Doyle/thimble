@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img">
+<title>Native encrypted persistent-read work</title><desc>All 72 paired cases per engine. Exercise counts, not timings.</desc>
+<rect width="1000" height="510" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Native object-store gets and decryptions</text>
+<text x="350" y="53" fill="#4267a4">Baseline</text><text x="460" y="53" fill="#24834b">Candidate</text>
+<text x="20" y="93">chromium: objectStoreGets</text>
+<rect data-engine="chromium" data-metric="objectStoreGets" data-arm="baseline" data-count="392" x="300" y="80" width="500.00" height="10" fill="#4267a4"/>
+<rect data-engine="chromium" data-metric="objectStoreGets" data-arm="candidate" data-count="312" x="300" y="93" width="397.96" height="10" fill="#24834b"/>
+<text x="830" y="93">392 / 312</text>
+<text x="20" y="138">chromium: decryptions</text>
+<rect data-engine="chromium" data-metric="decryptions" data-arm="baseline" data-count="344" x="300" y="125" width="438.78" height="10" fill="#4267a4"/>
+<rect data-engine="chromium" data-metric="decryptions" data-arm="candidate" data-count="280" x="300" y="138" width="357.14" height="10" fill="#24834b"/>
+<text x="830" y="138">344 / 280</text>
+<text x="20" y="213">firefox: objectStoreGets</text>
+<rect data-engine="firefox" data-metric="objectStoreGets" data-arm="baseline" data-count="392" x="300" y="200" width="500.00" height="10" fill="#4267a4"/>
+<rect data-engine="firefox" data-metric="objectStoreGets" data-arm="candidate" data-count="312" x="300" y="213" width="397.96" height="10" fill="#24834b"/>
+<text x="830" y="213">392 / 312</text>
+<text x="20" y="258">firefox: decryptions</text>
+<rect data-engine="firefox" data-metric="decryptions" data-arm="baseline" data-count="344" x="300" y="245" width="438.78" height="10" fill="#4267a4"/>
+<rect data-engine="firefox" data-metric="decryptions" data-arm="candidate" data-count="280" x="300" y="258" width="357.14" height="10" fill="#24834b"/>
+<text x="830" y="258">344 / 280</text>
+<text x="20" y="333">webkit: objectStoreGets</text>
+<rect data-engine="webkit" data-metric="objectStoreGets" data-arm="baseline" data-count="392" x="300" y="320" width="500.00" height="10" fill="#4267a4"/>
+<rect data-engine="webkit" data-metric="objectStoreGets" data-arm="candidate" data-count="312" x="300" y="333" width="397.96" height="10" fill="#24834b"/>
+<text x="830" y="333">392 / 312</text>
+<text x="20" y="378">webkit: decryptions</text>
+<rect data-engine="webkit" data-metric="decryptions" data-arm="baseline" data-count="344" x="300" y="365" width="438.78" height="10" fill="#4267a4"/>
+<rect data-engine="webkit" data-metric="decryptions" data-arm="candidate" data-count="280" x="300" y="378" width="357.14" height="10" fill="#24834b"/>
+<text x="830" y="378">344 / 280</text>
+<text x="20" y="490">Real IndexedDB and WebCrypto; no latency or production-frequency measurement.</text></g></svg>

@@ -56,6 +56,15 @@ exact historical/candidate executable graphs, control multisets and paired
 native observations. Work reductions are controlled counts; production
 incidence, CPU, heap, encrypted persistence and latency remain unmeasured.
 
+The [persistent-read qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/persistent-read-coalescing/README.md)
+examines same-instance overlapping memory misses with recording delegates and
+real encrypted IndexedDB. It retains the rejected broad HEAD-sharing prototype,
+unchanged publication-metadata controls, complete historical/candidate replays,
+native storage/decryption counts and added explicit ownership copies.
+The narrower candidate excludes HEAD/current metadata and preserves mutation
+fences and per-caller metrics. No production incidence, total-allocation,
+device-storage, CPU or latency benefit is established.
+
 The [HEAD publication qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/monotonic-head-publication/README.md)
 examines delayed 200/304 responses overlapping newer cached writes in both
 layouts. It changes neither TTLs nor configuration and makes no cloud-latency

@@ -247,6 +247,22 @@ publication and offline fallback rules unchanged. The
 [hydration qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/mutation-aware-cache-hydration/README.md)
 records local schedules and storage/copy counts, not a latency benefit.
 
+### Persistent-cache read coalescing
+
+Overlapping same-key memory misses within one tiered cache share the active
+persistent read, except keys ending in `/HEAD.json` or `/current.json`.
+Metadata reads remain independent so publication can progress past an older
+read. Each waiter retains policy/invalidation checks, separate mutable results
+and per-caller metrics. Settled tokens are removed; misses are not negatively
+cached. Different keys and instances remain independent.
+
+Custom hooks outside those exclusions share a snapshot/failure and run per
+generation rather than caller. Extra ownership copies, scheduling and retention
+behind a slow or hung read are costs. This changes no stored/encrypted format,
+API or pending-write rule and establishes no linearizability or latency claim.
+See [persistent read coalescing](BROWSER-CACHE.md#persistent-read-coalescing) and
+the [qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/persistent-read-coalescing/README.md).
+
 ### Persistent-cache mutation ordering
 
 Admitted persistent sets/deletes within one tiered cache wait for earlier
