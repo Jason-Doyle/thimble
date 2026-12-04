@@ -1,0 +1,953 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "ff311daa63bd4b149f77898cd1ab274217ec00a5",
+  "baseline": "257ed4ac0b809aa196e5f3789aafe14b18c2fd7b",
+  "protocolSha256": "f4d02363312b4607a8114ed0d7818c7fdb0330ad14f94c8284c843bc2a2813a1",
+  "frozenInputs": 80,
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26200",
+    "node": "v22.22.2",
+    "playwright": "1.63.0",
+    "browserVersions": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    }
+  },
+  "focused": [
+    {
+      "file": "p19-candidate-focused-initial.json",
+      "role": "Initial focused candidate cases before real-engine integration expansion",
+      "bytes": 7642,
+      "sha256": "11dd5c87a864d9a6fd9313bb921fea3cf487821f8d1be6ae3b23da252545cda6",
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p19-candidate-controls.json",
+      "role": "Final query, collection, browser-client, own-field, scalar-predicate and real snapshot/trie index cases",
+      "bytes": 63554,
+      "sha256": "e378a48ef98954026449f776ad1e2059b5ed5e4240652a49b4fb08e645e3fe2f",
+      "total": 194,
+      "passed": 194,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p19-ownership-controls.json",
+      "role": "Existing caller-owned browser result/projection controls, non-overlapping with the preceding selector",
+      "bytes": 23537,
+      "sha256": "11681d3557882229ec4417ffad159a86f98ccb66ecf4df74ff0a78012ac34e3d",
+      "total": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeErrors": 0
+    },
+    {
+      "file": "p19-exact-baseline.json",
+      "role": "Exact-historical focused/index substitution; 14 expected failures",
+      "bytes": 20038,
+      "sha256": "cb6af169a77e39fb141ead9216bbf26bc67f4ee48b997e637db35c63b1bd76a1",
+      "total": 51,
+      "passed": 37,
+      "failed": 14,
+      "skipped": 0,
+      "runtimeErrors": 0
+    }
+  ],
+  "finalRelatedTests": 266,
+  "qualified": false,
+  "decision": {
+    "score": 83,
+    "threshold": 85,
+    "recommendation": "Defer; do not merge under the frozen protocol",
+    "components": {
+      "semanticCorrectnessAndFit": 35,
+      "compatibilityAndWork": 24,
+      "reproduction": 10,
+      "simplicity": 14
+    },
+    "failedHardGate": "Nine native observations differ from their fixed-clock Node candidate work ledgers; no gates or sources were relaxed",
+    "featurePullRequest": false
+  },
+  "independentReplay": {
+    "raw": {
+      "verified": true,
+      "rows": 1440,
+      "replayedRows": 1440,
+      "pairs": 720,
+      "controls": 288,
+      "sourceInputs": 80,
+      "clones": 62988,
+      "readerAndDelegateCalls": 8508
+    },
+    "fullNativeReplayPassed": false,
+    "failedLog": {
+      "file": "p19-independent-replay-native.log",
+      "bytes": 2030,
+      "sha256": "66602670ddc63a414b9a78ddb44505722eb010a09f1d42a5bc4167eb91f2a21b"
+    },
+    "diagnosticLog": {
+      "file": "p19-native-diagnostics.log",
+      "bytes": 20650,
+      "sha256": "3687d218c7a09b1574867016a27b5f118077a16a5bc28da3ffa775aca4b08c95"
+    },
+    "originalAttachmentsVerified": 144,
+    "nativeSemanticStateMatches": 144,
+    "nativeExactWorkMatches": 135,
+    "nativeTotal": 144,
+    "summary": [
+      {
+        "engine": "chromium",
+        "cases": 48,
+        "semanticStateMatches": 48,
+        "exactWholeObservations": 45,
+        "frozenVerifierAccepted": 45,
+        "additionalReaderCalls": 3,
+        "additionalDelegateCalls": -2,
+        "additionalCloneAttempts": 0
+      },
+      {
+        "engine": "firefox",
+        "cases": 48,
+        "semanticStateMatches": 48,
+        "exactWholeObservations": 45,
+        "frozenVerifierAccepted": 45,
+        "additionalReaderCalls": 3,
+        "additionalDelegateCalls": -2,
+        "additionalCloneAttempts": 0
+      },
+      {
+        "engine": "webkit",
+        "cases": 48,
+        "semanticStateMatches": 48,
+        "exactWholeObservations": 45,
+        "frozenVerifierAccepted": 45,
+        "additionalReaderCalls": 3,
+        "additionalDelegateCalls": -2,
+        "additionalCloneAttempts": 0
+      }
+    ],
+    "mismatches": [
+      {
+        "engine": "chromium",
+        "id": "same-type-strings/snapshot-full/tight/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "chromium",
+        "id": "same-type-strings/snapshot-full/wide/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "chromium",
+        "id": "residual-budget/snapshot-full/wide/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 11,
+          "cloneAttempts": 36
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 36
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "firefox",
+        "id": "same-type-strings/snapshot-full/tight/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "firefox",
+        "id": "same-type-strings/snapshot-full/wide/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "firefox",
+        "id": "residual-budget/snapshot-full/wide/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 11,
+          "cloneAttempts": 36
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 36
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "webkit",
+        "id": "same-type-strings/snapshot-full/tight/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "webkit",
+        "id": "same-type-strings/snapshot-full/wide/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 40
+        },
+        "originalAttachmentVerified": true
+      },
+      {
+        "engine": "webkit",
+        "id": "residual-budget/snapshot-full/wide/multibyte/0",
+        "differingFields": [
+          "calls",
+          "clones"
+        ],
+        "nonWorkDifferences": [],
+        "exactWholeObservation": false,
+        "frozenVerifierAccepted": false,
+        "verificationError": {
+          "name": "AssertionError",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n- '[\"content-snapshot/notes/HEAD.json\",\"content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json\",\"content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json\"]'\n"
+        },
+        "node": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 3,
+          "delegateCalls": 11,
+          "cloneAttempts": 36
+        },
+        "native": {
+          "remoteKeys": [
+            "content-snapshot/notes/HEAD.json",
+            "content-snapshot/notes/indexes/by-value/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json",
+            "content-snapshot/notes/snapshots/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.json"
+          ],
+          "readerCalls": 4,
+          "delegateCalls": 9,
+          "cloneAttempts": 36
+        },
+        "originalAttachmentVerified": true
+      }
+    ]
+  },
+  "comparative": {
+    "rows": 1440,
+    "pairs": 720,
+    "controls": 288,
+    "baseline": {
+      "trials": 720,
+      "exactCandidates": 288,
+      "contracts": 288,
+      "browserTrials": 480,
+      "expectedResults": 324,
+      "legitimateRejections": 12,
+      "unnecessaryRejections": 144,
+      "otherBrowserOutcomes": 0,
+      "falsePositiveIds": 1080,
+      "missingIds": 0,
+      "readerCalls": 1122,
+      "delegateCalls": 3192,
+      "cloneAttempts": 30900,
+      "cloneSuccesses": 30900
+    },
+    "candidate": {
+      "trials": 720,
+      "exactCandidates": 720,
+      "contracts": 720,
+      "browserTrials": 480,
+      "expectedResults": 468,
+      "legitimateRejections": 12,
+      "unnecessaryRejections": 0,
+      "otherBrowserOutcomes": 0,
+      "falsePositiveIds": 0,
+      "missingIds": 0,
+      "readerCalls": 1182,
+      "delegateCalls": 3012,
+      "cloneAttempts": 32088,
+      "cloneSuccesses": 32088
+    },
+    "gates": {
+      "sourceUnchanged": true,
+      "allCandidateContracts": true,
+      "noTrueCandidatesLost": true,
+      "exactControls": true,
+      "unchangedPagesAndPlans": true,
+      "completePairs": true,
+      "noWrongBrowserResults": true,
+      "wideBrowserResults": true,
+      "discoveryReproduced": true,
+      "withinRunLimits": true,
+      "rawWithinLimit": true
+    }
+  },
+  "native": {
+    "cases": 144,
+    "stats": {
+      "startTime": "2026-12-04T02:42:48.534Z",
+      "duration": 41247.847,
+      "expected": 144,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "runner": {
+      "file": "p19-native.json",
+      "bytes": 4161565,
+      "sha256": "9d2619e6c8e033681ffa27457ae648de598bc2a1dcfde9cd598e671601243227"
+    }
+  },
+  "builtPublicEntrypoint": {
+    "sourceCommit": "ff311daa63bd4b149f77898cd1ab274217ec00a5",
+    "complete": true,
+    "files": [
+      {
+        "name": "index.js",
+        "bytes": 667,
+        "sha256": "1377f981163a74530d0fa176547bff0ba1f75352d132d36077a57e6767e14122"
+      },
+      {
+        "name": "secondary-index.js",
+        "bytes": 16769,
+        "sha256": "33c6f16b41dde105f547834c28ff58e040e37123531bdb9dc0f305d7ee9f02d7"
+      }
+    ],
+    "cases": [
+      {
+        "id": "numeric-gt/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "1f675fa54114b2bbd6ba0d148340e16fb0b1da65c5845607da5fb9abfb9d3e5f"
+      },
+      {
+        "id": "numeric-gt/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "c83dc722b4152280d14827e6927926e94bdc54cbef6427b157a0e1903cec9762"
+      },
+      {
+        "id": "numeric-gt/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "e1ca2341bb86124db8e79342c0dc72f13de1aac1851aa6b00be57d457f10eb39"
+      },
+      {
+        "id": "numeric-gt/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "1ee6480c89a0b22a5ede5e34ba553fe0b59794ecfc09a6615045bc25a099b087"
+      },
+      {
+        "id": "numeric-gt/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "f8394b4dd9bc95b90d41a131822495dd62faf2c1da7be01217fa07e72cff5a39"
+      },
+      {
+        "id": "numeric-gt/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "d1373120ea3827a41544ed64b52e9b867c4d1cab1fd4085ff4ff008a073594fd"
+      },
+      {
+        "id": "string-gt/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "34c0ec45f55cd17498692165ad848e1895269468c0d4259a6ce99469eb1c282a"
+      },
+      {
+        "id": "string-gt/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "72e42fe9b0462e602104c42c0c55496c0122460a5882a5a75cfc794d782ff003"
+      },
+      {
+        "id": "string-gt/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "2c218b36f191c652c8186dc213b852e0380c5bdf5024e58bb6d7eea6f4d8a81a"
+      },
+      {
+        "id": "string-gt/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "8182f91bb2955e6ff0200518932aaa299c03c6175253090f5a7169fe6c7fcf51"
+      },
+      {
+        "id": "string-gt/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "31b5b34194c513326a43eb48732223950a3a3540aec31b1a2c696a246ca82291"
+      },
+      {
+        "id": "string-gt/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "a5137c278f57d3b4f1ea29f5adee991151d8dbec47a4eb57450474204bc21105"
+      },
+      {
+        "id": "literal-nfc/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "2a161d6f3f5ae98302fa6cfe017fba9920ba94a2caf6679fce0c61a7c8ca5dd9"
+      },
+      {
+        "id": "literal-nfc/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "bc12f6684921719c6b2f0eeff89aedbb6561d9afe65359a376333fc1368005d8"
+      },
+      {
+        "id": "literal-nfc/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "5c98d071d388517d7e1a742c6aa48580107abff6b5ddb4e3375f2e8301fe6608"
+      },
+      {
+        "id": "literal-nfc/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "fcc53cf27ad52bf121d2989df70f3bcb92b918a84a4a1900ad1b9a4df817d74a"
+      },
+      {
+        "id": "literal-nfc/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "bfeb087073f59278b8ce39ea216deb6542b889ff965b46e72bd0063fd5b9c037"
+      },
+      {
+        "id": "literal-nfc/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "41549862ff4d8fef6cb983c0d1359522f3981f98c12f8684e7bd18e72c33804c"
+      },
+      {
+        "id": "contradictory-types/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "0f90170c7c89c841c5c40fda3a90dfdc6218b0756fe16577e8c8243a01e22dca"
+      },
+      {
+        "id": "contradictory-types/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "4f5647dd024f017963046b50eb8fa0a893c56d7a7b692df4265b34cf8189034e"
+      },
+      {
+        "id": "contradictory-types/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "b6e660d0896f3e151752a4c7ae70424dfb19dde685ab9bf7507f939fb9025446"
+      },
+      {
+        "id": "contradictory-types/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "d4d48c6fd4d6d5f549be460e50fe479fb7de43216b24af141a7e2cc7182fa7f3"
+      },
+      {
+        "id": "contradictory-types/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "e9470ac50d90878a1f0db5b0a5d9d55968bab8634688e0bab01251c799946f7c"
+      },
+      {
+        "id": "contradictory-types/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "52bd6d29ae199a7cc483cdc231f4ce9c34569a76b9bcaf622ee8b0bdcd41cffd"
+      },
+      {
+        "id": "same-type-strings/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "eb51601254f4bc3a04eeeaef09523deec26395057351f4d8f74407718fdc5204"
+      },
+      {
+        "id": "same-type-strings/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "06f93e380ffad8e7588a15be4f96dc39651c1d18ac5e8212b9de2eed30583d7b"
+      },
+      {
+        "id": "same-type-strings/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "331328c64ffddaab4b0465a89e24946017754b8724dffb2a073d86fc3207ebe9"
+      },
+      {
+        "id": "same-type-strings/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "b75850b250c799a412d87373437cfeab92e961b03dd919f3434301b2db2fd3b9"
+      },
+      {
+        "id": "same-type-strings/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "b15333c4365fa35ba5254636edad6d84310222a869eaa60c816f36ca03c884e7"
+      },
+      {
+        "id": "same-type-strings/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "bbffbe45af9724b7e27a73ed03fa58ed717a33c56204286d3ec2a84c33ad6e39"
+      },
+      {
+        "id": "equality-index/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "8cb69b1610944e3777d3a716f7048e68378f747a0a71b1b670611265801572c9"
+      },
+      {
+        "id": "equality-index/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "780c31606153915032752117f37cfeaa06ca6c88afc97f0c8511425e5898d716"
+      },
+      {
+        "id": "equality-index/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "28bbe33b1d13225f756f1da191a9e5c4f55a8a3122a74f4047a5b4952b6ecbb4"
+      },
+      {
+        "id": "equality-index/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "6aa3f69a34bfd5d74006398ca0141af36b4f19f13469e6a13af97b490f1b8643"
+      },
+      {
+        "id": "equality-index/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "6a01dcffdc097dde35ad8af0437ad6b1e00a1126931110079821f6d0ef6b661e"
+      },
+      {
+        "id": "equality-index/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "d477dccc6de1712fd7891d73afd39894b7ac11984f50546b0f1c4509132c9778"
+      },
+      {
+        "id": "null-eq/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "6a64e8a5b426422d0ff3c1827ab361a6acb35257ea8456cb1c6bf9b4e447b0e4"
+      },
+      {
+        "id": "null-eq/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "74a4bd95760ae73daf6e728017d35f67e95b8c2d0da55336c9147b6c7c626f29"
+      },
+      {
+        "id": "null-eq/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "5f4d1319218f05c6a14f65a5e64bc2be7b1073c6dca96dfe8ee7ba294f9e22d8"
+      },
+      {
+        "id": "null-eq/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "c29c5a28cdeb4aa6ac4a925b3e7c46f43ae77361a8c3653042e4c4e5ca15e278"
+      },
+      {
+        "id": "null-eq/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "836b926ebb685f542315baf04ab07d1706fa11dcd28371087218b3eb7f263f48"
+      },
+      {
+        "id": "null-eq/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "254c586fb9a440e8b0fcbf310a235e15537bd3897c624047767d210fd9704248"
+      },
+      {
+        "id": "residual-budget/ids/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "1a3fd51e61bb9e4b569a80a68e74e83c8567ae6331a16a1750cc9715cfa85940"
+      },
+      {
+        "id": "residual-budget/ids/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "8389a8fbd50a4b955ada0cb63cf81cf1a33d3723b3a07b3e87e0e2443bfba431"
+      },
+      {
+        "id": "residual-budget/snapshot-full/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "34d6d6ae6ba8f0c849b3da233a9a849d48948f054f8dc05314561b9ab8d003a9"
+      },
+      {
+        "id": "residual-budget/snapshot-full/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "01432a6e27cd12d77985deeaf760047dc5d246dc1012d47dd6b20c19905aed0b"
+      },
+      {
+        "id": "residual-budget/snapshot-covered/tight/multibyte/0",
+        "correct": true,
+        "observationSha256": "1096e75abd83bc90d1b184a8417bf08b37b14fc05f7dd13b2d5d626f7667b8e1"
+      },
+      {
+        "id": "residual-budget/snapshot-covered/wide/multibyte/0",
+        "correct": true,
+        "observationSha256": "0e1a830dfc6f73a68bf341e2f9b18b2696545f1ec1ef37d177e3c187b7b50ef2"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "sourceCommit": "ff311daa63bd4b149f77898cd1ab274217ec00a5",
+      "startedAt": "2026-12-04T02:44:43.2569125Z",
+      "finishedAt": "2026-12-04T02:45:02.1638268Z",
+      "buildExitCode": 0,
+      "verifyExitCode": 0
+    },
+    {
+      "sourceCommit": "ff311daa63bd4b149f77898cd1ab274217ec00a5",
+      "startedAt": "2026-12-04T02:58:54.3668127Z",
+      "finishedAt": "2026-12-04T02:58:54.8575800Z",
+      "commands": [
+        {
+          "command": "npm run verify:docs && node --test site\\tests\\repository-links.test.mjs",
+          "exitCode": 0,
+          "log": "p19-docs.log"
+        }
+      ],
+      "scope": "Existing canonical documentation and static website-link checks; no feature promotion or site build"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "local-2026-12-04.json",
+      "bytes": 33635617,
+      "sha256": "27cfdf0466d3df0ae0ae233581e3dd41a34278cb9d812be78701f1d70bc9438c"
+    },
+    {
+      "file": "local-2026-12-04-trials.csv",
+      "bytes": 171947,
+      "sha256": "2f1b67e6bbf59c4935551880b874dd3a988440beb416cc2e36ff3381e84b339c"
+    },
+    {
+      "file": "local-2026-12-04-candidates.svg",
+      "bytes": 7269,
+      "sha256": "b0d7998ca5049faf8d18a322b317ec19b9b0cb6e84cafe417ec3fd3bb299a1d9"
+    },
+    {
+      "file": "local-2026-12-04-outcomes.svg",
+      "bytes": 3670,
+      "sha256": "95770bd93dec17a5ac397880eb8e317d6c43dd42094137af4c7827cffecd0c4c"
+    },
+    {
+      "file": "native-2026-12-04.json",
+      "bytes": 8428721,
+      "sha256": "0f2bddd4d7cfa09e107b0ff55b7bf1d00adde62c80c20b5a3e13da5b1f36ba22"
+    }
+  ],
+  "retainedLogs": [
+    {
+      "file": "p19-build-package.log",
+      "bytes": 830,
+      "sha256": "521f222ceeefee8326dd94a5e36155d25bef119dd59f8db560765ce2b88bfbc4"
+    },
+    {
+      "file": "p19-built-entrypoint.log",
+      "bytes": 104,
+      "sha256": "1f91a5ecfef979243116eec4a6fbb93ef12c46d66ab3e28297b47ed6f79dd899"
+    },
+    {
+      "file": "p19-candidate-controls.log",
+      "bytes": 133,
+      "sha256": "74f406bb0de33a8a339574a4596e932351a8387375736f1db9125f760f3c00a7"
+    },
+    {
+      "file": "p19-candidate-focused-initial.log",
+      "bytes": 140,
+      "sha256": "4ff1966c43a82dcfe9d64730fb6c1a669f08968b12c0e85f5cf36c200eea5fe6"
+    },
+    {
+      "file": "p19-capture.log",
+      "bytes": 13932,
+      "sha256": "e4eac6530a1f34fe8a35dfa68f8e6a44de21a57eaf5b5977af1c93bd59e71880"
+    },
+    {
+      "file": "p19-docs.log",
+      "bytes": 651,
+      "sha256": "2bd2b70e49eaf97912555ced69d1bf622b8fff9a01ac5beadadb54dfa6621e0d"
+    },
+    {
+      "file": "p19-exact-baseline.log",
+      "bytes": 129,
+      "sha256": "636e280d3c9dcada4542bd75a60e25513d19fd45f4caac91d8d202f766d6578e"
+    },
+    {
+      "file": "p19-fixture-types-initial.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "p19-fixture-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "p19-independent-replay-native.log",
+      "bytes": 2030,
+      "sha256": "66602670ddc63a414b9a78ddb44505722eb010a09f1d42a5bc4167eb91f2a21b"
+    },
+    {
+      "file": "p19-native-diagnostics.log",
+      "bytes": 20650,
+      "sha256": "3687d218c7a09b1574867016a27b5f118077a16a5bc28da3ffa775aca4b08c95"
+    },
+    {
+      "file": "p19-native.log",
+      "bytes": 20676,
+      "sha256": "c4d9c633df72fb2fdfe9a3cf18eaf0a29bde3643ed915cd5cb3fcf2d4fa256e4"
+    },
+    {
+      "file": "p19-ownership-controls.log",
+      "bytes": 133,
+      "sha256": "d3a6cb1bd815bfff72f3346bcd16ec01b1e45ca31c6c067db3021f2c60c6cfcf"
+    },
+    {
+      "file": "p19-preflight.log",
+      "bytes": 161,
+      "sha256": "f54aafe6d228ed4a60c9d21f18c8a8c98eae31b6b11e4057762aaec50c005fc3"
+    },
+    {
+      "file": "p19-types-corrected.log",
+      "bytes": 135,
+      "sha256": "0ad695ed44799d43993916ac95b886e7fc0b394e7f3368c62488c6b7ca6e8f89"
+    },
+    {
+      "file": "p19-types.log",
+      "bytes": 721,
+      "sha256": "2ba890dba0deb3185b14c98193aadb30892f00a38380c81eebdf15b6378e19c4"
+    },
+    {
+      "file": "p19-verify-package.log",
+      "bytes": 366,
+      "sha256": "6f8b2914d2fef668a694a427f9afc932b65527894d74fd8b464f1366f1651666"
+    }
+  ],
+  "attempts": {
+    "comparative": 1,
+    "native": 1,
+    "focusedReports": 4,
+    "initialTypes": "The first repository check found an optional where type in a new integration fixture. A NonNullable declaration corrected it before freeze; the corrected repository/Studio/Worker and explicit fixture checks pass.",
+    "initialFixtureTypes": "The initial standalone fixture/native types passed before real-engine fixture expansion.",
+    "cleanup": "Typed UTC bounds, non-recursive exact child enumeration and metadata checks attributed exactly three helper paths to this invocation. The helper/listeners were stopped; no key contents were read.",
+    "preflight": "48 candidate cases independently checked and both complete exact-revision public graphs compiled before capture."
+  },
+  "publication": "No feature PR or normal publication-head CI/CodeQL run is proposed while the frozen native hard gate fails. A new prospective qualification is required before promotion."
+}

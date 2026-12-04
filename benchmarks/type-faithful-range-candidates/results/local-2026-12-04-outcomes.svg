@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="390" viewBox="0 0 1100 390" role="img">
+<title>Browser query outcomes by candidate budget</title><desc>All 240 browser trials per budget and arm; includes genuine budget rejections.</desc>
+<rect width="1100" height="390" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Browser outcomes (240 trials per budget and arm)</text>
+<text x="20" y="58" fill="#24834b">Expected results</text><text x="200" y="58" fill="#6b7785">Genuine rejection</text><text x="390" y="58" fill="#b87719">Unnecessary rejection</text><text x="600" y="58" fill="#bd4141">Other</text>
+<text x="20" y="111">tight/baseline</text>
+<rect data-budget="tight" data-arm="baseline" data-bucket="expectedResults" data-count="84" x="230.00" y="95" width="213.50" height="24" fill="#24834b"/>
+<rect data-budget="tight" data-arm="baseline" data-bucket="legitimateRejections" data-count="12" x="443.50" y="95" width="30.50" height="24" fill="#6b7785"/>
+<rect data-budget="tight" data-arm="baseline" data-bucket="unnecessaryRejections" data-count="144" x="474.00" y="95" width="366.00" height="24" fill="#b87719"/>
+<rect data-budget="tight" data-arm="baseline" data-bucket="otherBrowserOutcomes" data-count="0" x="840.00" y="95" width="0.00" height="24" fill="#bd4141"/>
+<text x="860" y="111">84/12/144/0</text>
+<text x="20" y="169">tight/candidate</text>
+<rect data-budget="tight" data-arm="candidate" data-bucket="expectedResults" data-count="228" x="230.00" y="153" width="579.50" height="24" fill="#24834b"/>
+<rect data-budget="tight" data-arm="candidate" data-bucket="legitimateRejections" data-count="12" x="809.50" y="153" width="30.50" height="24" fill="#6b7785"/>
+<rect data-budget="tight" data-arm="candidate" data-bucket="unnecessaryRejections" data-count="0" x="840.00" y="153" width="0.00" height="24" fill="#b87719"/>
+<rect data-budget="tight" data-arm="candidate" data-bucket="otherBrowserOutcomes" data-count="0" x="840.00" y="153" width="0.00" height="24" fill="#bd4141"/>
+<text x="860" y="169">228/12/0/0</text>
+<text x="20" y="227">wide/baseline</text>
+<rect data-budget="wide" data-arm="baseline" data-bucket="expectedResults" data-count="240" x="230.00" y="211" width="610.00" height="24" fill="#24834b"/>
+<rect data-budget="wide" data-arm="baseline" data-bucket="legitimateRejections" data-count="0" x="840.00" y="211" width="0.00" height="24" fill="#6b7785"/>
+<rect data-budget="wide" data-arm="baseline" data-bucket="unnecessaryRejections" data-count="0" x="840.00" y="211" width="0.00" height="24" fill="#b87719"/>
+<rect data-budget="wide" data-arm="baseline" data-bucket="otherBrowserOutcomes" data-count="0" x="840.00" y="211" width="0.00" height="24" fill="#bd4141"/>
+<text x="860" y="227">240/0/0/0</text>
+<text x="20" y="285">wide/candidate</text>
+<rect data-budget="wide" data-arm="candidate" data-bucket="expectedResults" data-count="240" x="230.00" y="269" width="610.00" height="24" fill="#24834b"/>
+<rect data-budget="wide" data-arm="candidate" data-bucket="legitimateRejections" data-count="0" x="840.00" y="269" width="0.00" height="24" fill="#6b7785"/>
+<rect data-budget="wide" data-arm="candidate" data-bucket="unnecessaryRejections" data-count="0" x="840.00" y="269" width="0.00" height="24" fill="#b87719"/>
+<rect data-budget="wide" data-arm="candidate" data-bucket="otherBrowserOutcomes" data-count="0" x="840.00" y="269" width="0.00" height="24" fill="#bd4141"/>
+<text x="860" y="285">240/0/0/0</text>
+<text x="20" y="366">Candidate-based limits and residual filtering remain enforced. No latency or production-frequency inference.</text></g></svg>

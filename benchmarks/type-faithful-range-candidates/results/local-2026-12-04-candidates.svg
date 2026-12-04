@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="730" viewBox="0 0 1000 730" role="img">
+<title>Exact indexed-predicate candidate sets</title><desc>All 36 trials per recipe and arm. Logical candidate contracts, not timings.</desc>
+<rect width="1000" height="730" fill="white"/><g font-family="sans-serif" font-size="12" fill="#17212b">
+<text x="20" y="28" font-size="18">Exact candidate sets (36 trials per recipe and arm)</text>
+<text x="320" y="54" fill="#4267a4">Baseline</text><text x="430" y="54" fill="#24834b">Candidate</text>
+<text x="20" y="88">numeric-gt</text>
+<rect data-arm="baseline" data-recipe="numeric-gt" data-exact="0" x="300" y="75" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="numeric-gt" data-exact="36" x="300" y="85" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="88">0 / 36</text>
+<text x="20" y="118">numeric-gte</text>
+<rect data-arm="baseline" data-recipe="numeric-gte" data-exact="0" x="300" y="105" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="numeric-gte" data-exact="36" x="300" y="115" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="118">0 / 36</text>
+<text x="20" y="148">numeric-lt</text>
+<rect data-arm="baseline" data-recipe="numeric-lt" data-exact="0" x="300" y="135" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="numeric-lt" data-exact="36" x="300" y="145" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="148">0 / 36</text>
+<text x="20" y="178">numeric-lte</text>
+<rect data-arm="baseline" data-recipe="numeric-lte" data-exact="0" x="300" y="165" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="numeric-lte" data-exact="36" x="300" y="175" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="178">0 / 36</text>
+<text x="20" y="208">string-gt</text>
+<rect data-arm="baseline" data-recipe="string-gt" data-exact="0" x="300" y="195" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="string-gt" data-exact="36" x="300" y="205" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="208">0 / 36</text>
+<text x="20" y="238">string-gte</text>
+<rect data-arm="baseline" data-recipe="string-gte" data-exact="0" x="300" y="225" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="string-gte" data-exact="36" x="300" y="235" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="238">0 / 36</text>
+<text x="20" y="268">string-lt</text>
+<rect data-arm="baseline" data-recipe="string-lt" data-exact="0" x="300" y="255" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="string-lt" data-exact="36" x="300" y="265" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="268">0 / 36</text>
+<text x="20" y="298">string-lte</text>
+<rect data-arm="baseline" data-recipe="string-lte" data-exact="0" x="300" y="285" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="string-lte" data-exact="36" x="300" y="295" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="298">0 / 36</text>
+<text x="20" y="328">literal-nfc</text>
+<rect data-arm="baseline" data-recipe="literal-nfc" data-exact="0" x="300" y="315" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="literal-nfc" data-exact="36" x="300" y="325" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="328">0 / 36</text>
+<text x="20" y="358">literal-nfd</text>
+<rect data-arm="baseline" data-recipe="literal-nfd" data-exact="0" x="300" y="345" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="literal-nfd" data-exact="36" x="300" y="355" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="358">0 / 36</text>
+<text x="20" y="388">contradictory-types</text>
+<rect data-arm="baseline" data-recipe="contradictory-types" data-exact="0" x="300" y="375" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="contradictory-types" data-exact="36" x="300" y="385" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="388">0 / 36</text>
+<text x="20" y="418">bounded-range</text>
+<rect data-arm="baseline" data-recipe="bounded-range" data-exact="0" x="300" y="405" width="0.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="bounded-range" data-exact="36" x="300" y="415" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="418">0 / 36</text>
+<text x="20" y="448">same-type-numbers</text>
+<rect data-arm="baseline" data-recipe="same-type-numbers" data-exact="36" x="300" y="435" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="same-type-numbers" data-exact="36" x="300" y="445" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="448">36 / 36</text>
+<text x="20" y="478">same-type-strings</text>
+<rect data-arm="baseline" data-recipe="same-type-strings" data-exact="36" x="300" y="465" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="same-type-strings" data-exact="36" x="300" y="475" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="478">36 / 36</text>
+<text x="20" y="508">equality-index</text>
+<rect data-arm="baseline" data-recipe="equality-index" data-exact="36" x="300" y="495" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="equality-index" data-exact="36" x="300" y="505" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="508">36 / 36</text>
+<text x="20" y="538">null-eq</text>
+<rect data-arm="baseline" data-recipe="null-eq" data-exact="36" x="300" y="525" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="null-eq" data-exact="36" x="300" y="535" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="538">36 / 36</text>
+<text x="20" y="568">true-eq</text>
+<rect data-arm="baseline" data-recipe="true-eq" data-exact="36" x="300" y="555" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="true-eq" data-exact="36" x="300" y="565" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="568">36 / 36</text>
+<text x="20" y="598">false-eq</text>
+<rect data-arm="baseline" data-recipe="false-eq" data-exact="36" x="300" y="585" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="false-eq" data-exact="36" x="300" y="595" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="598">36 / 36</text>
+<text x="20" y="628">zero-eq</text>
+<rect data-arm="baseline" data-recipe="zero-eq" data-exact="36" x="300" y="615" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="zero-eq" data-exact="36" x="300" y="625" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="628">36 / 36</text>
+<text x="20" y="658">residual-budget</text>
+<rect data-arm="baseline" data-recipe="residual-budget" data-exact="36" x="300" y="645" width="420.00" height="8" fill="#4267a4"/>
+<rect data-arm="candidate" data-recipe="residual-budget" data-exact="36" x="300" y="655" width="420.00" height="8" fill="#24834b"/>
+<text x="740" y="658">36 / 36</text>
+<text x="20" y="708">Full fixed matrix. Excess candidates are separate from wrong document returns.</text></g></svg>
