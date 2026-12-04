@@ -109,6 +109,7 @@ export class ThimbleClient {
   private offlineFallbacks = 0;
   private active = true;
   private lifecycleGeneration = 0;
+  private keyExpiryTimer: ReturnType<typeof setTimeout> | undefined;
   private layoutCheckedAt = 0;
   private layoutCheckPromise: Promise<void> | undefined;
   private cacheDestroyed = false;
@@ -196,16 +197,7 @@ export class ThimbleClient {
       };
     }
     if (options.keyExpiresAt) {
-      const delay =
-        new Date(options.keyExpiresAt).getTime() - Date.now();
-      if (delay <= 0) {
-        void this.handleLogout().catch(() => undefined);
-      } else {
-        setTimeout(
-          () => void this.handleLogout().catch(() => undefined),
-          Math.min(delay, 2_147_483_647),
-        );
-      }
+      this.scheduleKeyExpiry(new Date(options.keyExpiresAt).getTime());
     }
   }
 
@@ -965,6 +957,7 @@ export class ThimbleClient {
   }
 
   close(): void {
+    this.clearKeyExpiryTimer();
     this.active = false;
     this.channel?.close();
     this.sessionChannel?.close();
@@ -1189,6 +1182,7 @@ export class ThimbleClient {
     notify = true,
     authorityWide = true,
   ): Promise<void> {
+    this.clearKeyExpiryTimer();
     if (authorityWide && !this.authorityCleanupComplete) {
       this.authorityCleanupRequested = true;
     }
@@ -1250,6 +1244,35 @@ export class ThimbleClient {
     }
     if (!this.active) {
       throw new Error("ThimbleDB client is logged out");
+    }
+  }
+
+  private scheduleKeyExpiry(expiresAt: number): void {
+    if (!this.active) {
+      return;
+    }
+    const remaining = expiresAt - Date.now();
+    if (remaining <= 0) {
+      void this.handleLogout().catch(() => undefined);
+      return;
+    }
+    this.keyExpiryTimer = setTimeout(() => {
+      this.keyExpiryTimer = undefined;
+      if (!this.active) {
+        return;
+      }
+      if (Number.isFinite(expiresAt)) {
+        this.scheduleKeyExpiry(expiresAt);
+      } else {
+        void this.handleLogout().catch(() => undefined);
+      }
+    }, Number.isFinite(remaining) ? Math.min(remaining, 2_147_483_647) : 0);
+  }
+
+  private clearKeyExpiryTimer(): void {
+    if (this.keyExpiryTimer !== undefined) {
+      clearTimeout(this.keyExpiryTimer);
+      this.keyExpiryTimer = undefined;
     }
   }
 
@@ -1606,6 +1629,7 @@ export class ThimbleClient {
     if (!this.active) {
       return;
     }
+    this.clearKeyExpiryTimer();
     this.active = false;
     this.lifecycleGeneration += 1;
     this.channel?.postMessage({ type: "layout-change" });

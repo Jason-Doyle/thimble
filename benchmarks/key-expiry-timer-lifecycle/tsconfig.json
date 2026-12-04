@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","compilerOptions":{"noEmit":true,"allowImportingTsExtensions":true},"include":["fixtures.ts","baseline-vitest.config.ts","../../tests/browser-key-expiry.test.ts","../../tests/e2e/key-expiry.spec.ts"]}
