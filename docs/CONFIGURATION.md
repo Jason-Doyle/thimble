@@ -154,6 +154,11 @@ When both are set, both must be present.
 The development identity requires a local provider, a non-production process,
 a loopback listen host, and loopback application and Studio origins.
 
+Local object listings use lexical prefixes. Append `/` for a directory
+boundary rather than matching same-text siblings. There is no new setting;
+storage roots, key validation, staging-name rules and host filesystem limits
+remain. See [prefix listings](STORAGE-PROVIDERS.md#prefix-listings).
+
 ## Node provider settings
 
 Azure Blob Storage:

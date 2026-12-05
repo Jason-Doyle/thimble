@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img">
+<title>Source native directory enumerations</title>
+<desc>Controlled actual filesystem interfaces: fourteen prefixes per facade and arm, including six complete measured-work controls.</desc>
+<text x="10" y="24" font-size="18">Source native directory enumerations</text>
+<text x="10" y="48" font-size="12">Blue: baseline. Green: candidate. Correct lexical matches can require additional relevant-parent traversal.</text>
+<rect data-facade="raw" data-arm="baseline" data-count="22" x="280" y="90" width="440.00" height="11" fill="#4267a4"/><text x="10" y="102" font-size="12">raw: baseline 22</text>
+<rect data-facade="raw" data-arm="candidate" data-count="30" x="280" y="104" width="600.00" height="11" fill="#24834b"/><text x="10" y="116" font-size="12">raw: candidate 30</text>
+<rect data-facade="scoped" data-arm="baseline" data-count="22" x="280" y="160" width="440.00" height="11" fill="#4267a4"/><text x="10" y="172" font-size="12">scoped: baseline 22</text>
+<rect data-facade="scoped" data-arm="candidate" data-count="30" x="280" y="174" width="600.00" height="11" fill="#24834b"/><text x="10" y="186" font-size="12">scoped: candidate 30</text>
+<text x="10" y="320" font-size="12">Native interface counts, not physical IOPS, clock latency, CPU, heap or cloud measurements.</text>
+</svg>

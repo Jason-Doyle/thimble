@@ -85,6 +85,34 @@ Its key locks belong to that instance. Separate instances, including instances
 in the same process, can race and violate compare-and-swap semantics. Do not use
 the local adapter for a multi-process or shared-network-filesystem deployment.
 
+### Prefix listings
+
+`list(prefix)` returns sorted relative keys beginning with that lexical prefix.
+For example, `list("records")` can return `records.json`, `records-old/a.json`
+and `records/a.json`. Use `list("records/")` when the slash is the intended
+directory boundary. An exact file prefix is eligible; a prefix beneath an
+existing file has no descendants and returns an empty list.
+
+The local adapter starts in the relevant parent directory, filters matching
+files and skips directories that cannot contain a match. Root and slash-ended
+directory listings retain their traversal. Reserved staging names remain
+hidden, and `PrefixObjectStore` retains its namespace boundary.
+
+Existing local key/path resolution remains. Leading/backslash/redundant
+separator and valid dot aliases follow the host filesystem. Prefix filtering
+on returned logical names is case-sensitive, but a case-insensitive host can
+resolve a differently cased parent and retain its requested spelling.
+Case-distinct cloud keys, file/directory name collisions and every cloud key
+syntax cannot be represented faithfully by a filesystem. Use canonical,
+consistently cased keys; this is not complete cloud/filesystem equivalence.
+
+Partial prefixes can require parent enumeration and more metadata work.
+Listing is not a transactional snapshot and establishes no cross-process,
+network-filesystem or performance guarantee. The
+[lexical-prefix qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/local-lexical-prefix-listing/README.md)
+retains actual native filesystem calls, complete directory controls,
+namespace/staging checks, exact tables/graphs and platform limits.
+
 ### Replacement and interruption
 
 Each write uses an exclusively created temporary file in the destination

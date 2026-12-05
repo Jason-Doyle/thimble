@@ -223,9 +223,15 @@ import { LocalObjectStore } from "thimbledb/providers/local";
 The local entry point also exports `PrefixObjectStore`, `CachedObjectStore`,
 and `MeteredObjectStore`. It has no cloud SDK dependency.
 
+`LocalObjectStore.list(prefix)` matches lexical relative-key prefixes,
+including partial and exact-file names. Append `/` for a directory boundary;
+otherwise same-text siblings can match. Namespace/staging filters remain,
+and listings do not alter objects. Existing host path/case limitations apply.
+
 Use one `LocalObjectStore` instance per storage root. See the
 [local provider guide](STORAGE-PROVIDERS.md#local-filesystem) for replacement
-semantics, reserved temporary-file names, permissions, and durability limits.
+semantics, prefix traversal costs, reserved temporary-file names, permissions,
+and durability limits.
 
 ### `thimbledb/providers/azure`
 
