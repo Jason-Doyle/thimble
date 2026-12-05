@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P25: Discarded HTTP response bodies",
+  "baseline": "b99213de9b7e065f8e9bee7e1e2d6db158e83168",
+  "mainQualification": {"ci":47433036108,"codeql":47433035904,"qualifiedTree":"3c881131f832038c97b8ecf941ce0bec94c287f6"},
+  "publicationRule": "Publish before production edits. Publish and freeze implementation, tests, fixtures, collector, native config and independent verifier before the sole scored comparison, run from detached frozen source. Preserve all original attempts. One zero-retry scored native invocation; no recapture or frozen source/verifier/protocol repair after inspecting scored results.",
+  "discovery": "Exact-main 19-module public API leaves five actual native Response/ReadableStream bodies unread and uncancelled after byte/JSON missing/error and bundle fallback outcomes. Four success/conditional controls behave normally. Capability-only preparation passed three browser engines using entirely routed pages without an authority helper or local HTTP server.",
+  "production": ["src/browser/remote-reader.ts"],
+  "hypothesis": "Initiate best-effort cancellation when a reader discards an HTTP response body, preserving the original missing/fallback/error outcome and without awaiting underlying cancellation.",
+  "scope": {
+    "change": "Private best-effort body cancellation for byte-reader missing/error and bundle-reader fallback/error branches. HttpJsonObjectReader inherits byte-reader cleanup. Observe rejected cancellation promises and contain synchronous custom-hook failures.",
+    "preserve": ["Public APIs, options/defaults, storage/crypto formats and request construction", "Missing and fallback status policy, HttpObjectReadError type/status/key/message", "Successful byte/JSON/bundle consumption, payloads, byte accounting and ETags", "Conditional 304 handling and null-body outcomes", "Prompt status settlement even when an underlying cancellation promise stays pending", "Existing fetch global receiver and credentials/cache/header behaviour"],
+    "boundary": "The reader owns the Response supplied by its fetch implementation. Previously discarded bodies become disturbed/cancelled where the stream permits it. Cancellation is best effort, not a guarantee of completed underlying cleanup, connection reuse, immediate network abort or cancellation of a locked stream.",
+    "excluded": ["Body-size policy, new AbortSignal/timeout/reader options or dependencies", "New retries, broader HTTP fallback/error rules, response logging or parsing error bodies", "Cloud, infrastructure, shared-runtime, workflow, deployment or release changes", "P24/P22/P19/P7 modifications, reruns or requalification", "Production incidence, socket/TCP/provider effects, heap, allocation, CPU, throughput or latency claims"]
+  },
+  "matrix": {
+    "readers": ["bytes","json","bundle"],
+    "discardStatuses": [404,409,413,503],
+    "discardBodies": ["open","reject","pending","null"],
+    "discardTrialsPerArm": 48,
+    "additionalControls": [{"status":200,"body":"closed"},{"status":304,"body":"null"}],
+    "additionalControlTrialsPerArm": 6,
+    "trialsPerArm": 54,
+    "rawRows": 108,
+    "objectKey": "content-trie/notes/HEAD.json",
+    "baseUrl": "https://objects.example.test/base///?sig=read",
+    "scope": "scope:user",
+    "collection": "notes",
+    "id": "record",
+    "conditionalEtag": "etag-old",
+    "responseEtag": "\"etag-new\"",
+    "record": {"id":"record","label":"kept","nested":{"ok":true}},
+    "fixtures": "Actual public HTTP reader classes, actual host Response/Headers/ReadableStream, injected receiver-sensitive fetch and one retained UTF-8 payload. Open discard streams have one queued chunk and no close; success streams close after enqueue. Underlying cancellation succeeds, rejects with cancel-failed, or stays pending until explicit driver release. Null streams model bodyless responses.",
+    "capture": "Complete specification, payload/bytes, request URL/options/receiver, public outcome/error, stream construction, source body-method/cancellation and underlying-source events, return-time disturbed/locked state, unhandled rejection observations, phase costs and driver cleanup. Every row has an own __proto__ JSON data sentinel."
+  },
+  "contracts": {
+    "candidate": "All 54 trials preserve exact public outcomes. Each of 36 discarded non-null bodies receives one source cancellation request and underlying cancellation attempt, without consuming payload bytes or awaiting cleanup. Every cancellation rejection is observed, and no unhandled rejection occurs.",
+    "historical": "All 36 discarded non-null bodies receive no source cancellation and remain undisturbed until driver cleanup. Record these deficiencies without changing original public outcomes.",
+    "controls": "All 18 null-discard, successful and conditional cases preserve complete measured logical work, payloads, requests, errors and cleanup.",
+    "cleanup": "Use saved real timers for bounded driver liveness and task draining only. Release pending underlying cancellation in finally, cancel only owned unread streams, remove rejection listeners and retain final state. Do not mask the public outcome with cleanup failures.",
+    "additionalFocusedCases": ["Locked discarded streams", "Synchronous custom cancel throw", "Malformed successful JSON or bundle input is already consumed", "Successful body read failure", "Repeat requests use fresh responses", "Bodyless 204 success and missing ETag preserve existing behaviour"]
+  },
+  "controls": {
+    "pairs": 18,
+    "rule": "Complete same-runtime observations and measured fetch/body/cancellation/cleanup ledgers match. Normalise only global sequence/interleaving; retain phase, operation, reason, request, payload, outcome, error and state.",
+    "cost": "Explicit fetch calls, Response arrayBuffer/text calls, stream cancellation requests, underlying cancellation hooks, release calls and recorded events. Driver cleanup is a separate phase. Native internals, buffered/retained bytes, GC and TCP work are not measured."
+  },
+  "verification": {
+    "source": "Freeze all tracked src/tests, root package manifests, experiment scripts/configs/attributes and relevant build/test configs. Only the declared production module may change.",
+    "local": "Independent state/ledger oracle, complete exact-Git public API rebuilding, exact complete replay of all 108 rows, all 18 controls, all CSV cells, both SVG graphs and original artifact/log digests.",
+    "fixtureGraph": "Retain the complete exact-Git browser fixture bundle and its source identity alongside both complete API bundles. Native pages import these retained graphs, not working-tree transforms.",
+    "derivatives": "Per-trial CSV, desired-contract success graph and source cancellation-request graph, explicitly labelled as controlled stream/interface counts.",
+    "liveness": "A five-second real driver bound per awaited operation and two host-task drains. Pending cancellation is released only after the public operation settles, proving no cancellation wait on the status path. No timing results are scored."
+  },
+  "native": {
+    "engines": ["chromium","firefox","webkit"],
+    "pairsPerEngine": 54,
+    "tests": 162,
+    "observations": 324,
+    "controlPairs": 54,
+    "workers": 3,
+    "retries": 0,
+    "transport": "JSON text created inside page.evaluate and parsed once in runner; validate the own __proto__ sentinel in every observation.",
+    "bootstrap": "Experiment-specific Playwright config without webServer. Fully route the fixture document and all three retained ESM bundles at http://p25.invalid; abort any other request. No authority helper, listening port, DNS/provider request or persistent test secret is needed.",
+    "preparation": "Capability-only preflight before source freeze may verify routed page/bootstrap and native standard APIs, and candidate-only preparation may verify fixture cases. These are not scored historical comparisons or native recaptures. Preserve every attempt and label preparation explicitly.",
+    "rule": "One scored invocation, all original attachments/versions retained. Validate all 324 observations, exact Node correspondence and all 54 same-runtime controls with zero failures, retries, flakes or skips. This is native stream/Response evidence, not actual HTTP/TCP, background scheduling, production browser or Apple Safari qualification."
+  },
+  "qualification": ["Focused candidate and exact-historical substitutions", "Existing remote-reader, envelope, browser lifecycle/connection/cache, bundle/HEAD, layout and ownership regressions", "Repository/Studio/Worker and explicit experiment/native types", "Package build, isolated packed consumers/browser isolation and all complete built-entrypoint probes", "Consistent canonical reader/cache/protocol/configuration/evaluation documentation, changelog, website/discovery and links if promoted", "Exact-publication-head full normal CI/CodeQL, every job/step and all PR checks if a feature PR is proposed"],
+  "hardGates": ["All candidate outcome/ownership/liveness/rejection contracts pass", "Historical deficiencies and all 18 complete controls reproduce their specified behaviour", "All 108 replays, derivative cells/geometry, frozen identities and original observations reconcile", "All 324 native observations and 54 controls qualify from one zero-retry invocation", "No unrelated policy, format, API, production source or parked-series changes", "All required local/package/docs and exact-head checks pass before merge recommendation"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumNativeBytes":67108864,"maximumRows":108,"maximumProductionModules":1},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score only after qualification. All hard gates mandatory. Disclose best-effort cancellation, pending/rejected/locked cleanup, added interface work and unmeasured runtime, memory and production effects."},
+  "sources": [
+    {"url":"https://github.com/nodejs/undici/blob/25e65a1af44afaa2e1d4c616a5f66b0ed758145f/README.md#garbage-collection","checked":"2026-12-04","application":"Undici advises consuming or cancelling response bodies rather than relying on nondeterministic garbage collection for connection resources; this motivates explicit ownership without proving a ThimbleDB performance benefit."},
+    {"url":"https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/cancel","checked":"2026-12-04","application":"Cancellation discards queued data and returns a promise; locked streams reject and underlying cleanup may fail or remain pending."}
+  ]
+}

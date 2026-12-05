@@ -48,6 +48,14 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
+The [discarded-response-body qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/discarded-response-bodies/README.md)
+examines byte, JSON and bundle readers returning missing/error/fallback
+outcomes with open, rejecting, pending or null bodies. It retains complete
+native Response/ReadableStream ledgers, exact graphs/replays and unchanged
+success/conditional/null controls. Cancellation starts without awaiting its
+promise; it is not proof of completed cleanup, TCP behaviour, connection
+reuse, memory savings or latency improvement.
+
 The [own-collection-option qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/own-collection-options/README.md)
 examines legal prototype-name collections in both engines and browser
 query/plan/bundle paths. It retains complete measured store/reader work,

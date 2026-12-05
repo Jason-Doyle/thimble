@@ -43,6 +43,19 @@ maintenance path; this correction does not silently drop index references.
 See the [own-option qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/own-collection-options/README.md)
 for exact contracts, measured work and limits.
 
+## Browser response ownership
+
+The exported HTTP readers own responses returned by their fetch
+implementation. Discarded missing/fallback/error bodies receive best-effort
+cancellation without awaiting its promise. A custom fetch must not depend
+on those bodies remaining readable or its cancellation hooks staying unused.
+Cleanup failure does not replace the existing status outcome.
+
+There is no new option or environment variable. Successful and conditional
+reads, request construction, authorisation policy and body limits are
+unchanged. See [discarded HTTP response bodies](BROWSER-CACHE.md#discarded-http-response-bodies)
+for pending/locked cleanup and measurement limits.
+
 ## Common authority settings
 
 These settings are supported by both the Node and Cloudflare authorities
