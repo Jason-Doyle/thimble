@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "preparationRevision": 2,
   "experiment": "P27: Local lexical prefix listing",
   "baseline": "6915343baa0f6ac20f3be96f92aae494ee24c6e8",
   "mainQualification": {"ci":47489728733,"codeql":47489728670,"tree":"9356c78f1fa969ff01aee4ddf42624576a478b65","checksRevalidated":"2026-12-05"},
@@ -10,7 +11,7 @@
   "scope": {
     "change": "LocalObjectStore.list derives the existing filesystem-canonical prefix, preserves a trailing slash as a directory boundary, walks its nearest parent, filters keys by case-sensitive startsWith, and descends only into prefix-compatible directories. Extend the existing private walker predicate as needed.",
     "preserve": ["ObjectStore APIs/options and LocalObjectStore get/put/delete/conditional-write behaviour", "Existing key normalisation, root validation and reserved staging-name rejection/filtering", "Sorted forward-slash relative results and directory/root empty/missing behaviour", "Existing leading/backslash/redundant-separator/dot path aliases where valid under local resolution", "PrefixObjectStore namespace filtering, including foreign same-text namespace exclusion", "No listing-side filesystem mutation"],
-    "intentionalCompatibility": ["A prefix without a trailing slash is a lexical prefix, not an instruction to list only that exact directory", "Exact file prefixes return matching keys instead of ENOTDIR; partial prefixes can return new matching siblings", "Matching is case-sensitive on returned logical key names; an underlying case-insensitive filesystem still cannot represent every cloud key set", "Prefix traversal reads the relevant parent directory and can add I/O; unrelated subtrees must be pruned"],
+    "intentionalCompatibility": ["A prefix without a trailing slash is a lexical prefix, not an instruction to list only that exact directory", "Exact file prefixes return matching keys instead of ENOTDIR; partial prefixes can return new matching siblings; a prefix beneath an existing file has no local descendants and returns an empty list", "Matching is case-sensitive on returned logical key names; existing parent-path resolution follows host filesystem casing and can retain the requested parent spelling, so this is not complete cloud key-case equivalence", "Prefix traversal reads the relevant parent directory and can add I/O; unrelated subtrees must be pruned"],
     "excluded": ["New key syntax, pagination/delimiter APIs, symlink/security policy, transactional or snapshot listing guarantees", "Changes to write durability, locks, cross-process consistency, cache policy, cloud SDKs or stored formats", "Infrastructure/shared-runtime/workflow/deployment/release changes or cloud provisioning", "P26/P24/P22/P19/P7 changes or requalification", "Browser API qualification, real cloud comparisons, throughput, latency, CPU, physical disk/heap or production-incidence claims"]
   },
   "matrix": {
@@ -36,7 +37,7 @@
     "historical": "Twelve controls match. Partial prefixes miss; exact directory prefixes can omit same-text siblings; exact file prefixes fail with native ENOTDIR. Preserve those original outcomes and native bindings.",
     "controls": "All twelve root/slash-ended/missing/empty-directory pairs retain complete measured source readdir work, results and state. Remove only global event/token order and actual temporary-root/error-message bindings for same-runtime comparison; preserve relative path, operation, entries, kind, error code/syscall, count and state.",
     "cost": "Count source readdir starts/completions/errors and returned entry/directory/file metadata. Setup, driver snapshots and cleanup are outside source counters. Path/string/predicate work, fs-internal I/O, caching, CPU, allocation and physical bytes are unmeasured.",
-    "additionalFocusedCases": ["Leading slash and backslash aliases", "Redundant separators and dot aliases", "No-match lexical prefixes", "Case-sensitive prefix filtering on the host filesystem", "Invalid traversal and reserved staging prefix rejection", "Sibling-pruning and stable namespace boundaries"]
+    "additionalFocusedCases": ["Leading slash and backslash aliases", "Redundant separators and dot aliases", "No-match lexical prefixes, including a file as an impossible parent", "Case-sensitive filename-prefix filtering with existing parent-path case aliases recorded separately", "Invalid traversal and reserved staging prefix rejection", "Sibling-pruning and stable namespace boundaries"]
   },
   "verification": {
     "source": "Freeze tracked root src/tests, root manifests, new experiment scripts/configs/attributes and relevant build/test configuration. Only src/stores.ts may change in production.",
