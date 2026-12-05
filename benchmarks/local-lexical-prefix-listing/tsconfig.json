@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","compilerOptions":{"noEmit":true,"allowImportingTsExtensions":true},"include":["fixtures.ts","baseline-vitest.config.ts","../../tests/local-prefix-listing.test.ts"]}
