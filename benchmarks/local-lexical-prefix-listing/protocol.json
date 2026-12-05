@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P27: Local lexical prefix listing",
+  "baseline": "6915343baa0f6ac20f3be96f92aae494ee24c6e8",
+  "mainQualification": {"ci":47489728733,"codeql":47489728670,"tree":"9356c78f1fa969ff01aee4ddf42624576a478b65","checksRevalidated":"2026-12-05"},
+  "publicationRule": "Publish before production edits. Complete static protocol/source-scope and artifact-format preflight before source freeze. Publish/freeze implementation, fixtures, collector, verifier and tests before the sole scored comparison, run from detached frozen source. Preserve all original attempts; do not repair frozen source/verifier/protocol or recapture after inspecting scored results.",
+  "discovery": "Exact-main seven-module public providers/local graph and actual Windows filesystem: 16 of 28 raw/scoped prefix cases omit lexical matches or throw ENOTDIR for an exact file. Twelve root/directory/missing/empty directory controls return expected results. Azure/S3 implementations already forward a lexical Prefix rather than assuming it is a directory.",
+  "production": ["src/stores.ts"],
+  "hypothesis": "Treat a local list prefix as a lexical key prefix, starting at its containing directory, filtering matching files and pruning directories that cannot contain a match.",
+  "scope": {
+    "change": "LocalObjectStore.list derives the existing filesystem-canonical prefix, preserves a trailing slash as a directory boundary, walks its nearest parent, filters keys by case-sensitive startsWith, and descends only into prefix-compatible directories. Extend the existing private walker predicate as needed.",
+    "preserve": ["ObjectStore APIs/options and LocalObjectStore get/put/delete/conditional-write behaviour", "Existing key normalisation, root validation and reserved staging-name rejection/filtering", "Sorted forward-slash relative results and directory/root empty/missing behaviour", "Existing leading/backslash/redundant-separator/dot path aliases where valid under local resolution", "PrefixObjectStore namespace filtering, including foreign same-text namespace exclusion", "No listing-side filesystem mutation"],
+    "intentionalCompatibility": ["A prefix without a trailing slash is a lexical prefix, not an instruction to list only that exact directory", "Exact file prefixes return matching keys instead of ENOTDIR; partial prefixes can return new matching siblings", "Matching is case-sensitive on returned logical key names; an underlying case-insensitive filesystem still cannot represent every cloud key set", "Prefix traversal reads the relevant parent directory and can add I/O; unrelated subtrees must be pruned"],
+    "excluded": ["New key syntax, pagination/delimiter APIs, symlink/security policy, transactional or snapshot listing guarantees", "Changes to write durability, locks, cross-process consistency, cache policy, cloud SDKs or stored formats", "Infrastructure/shared-runtime/workflow/deployment/release changes or cloud provisioning", "P26/P24/P22/P19/P7 changes or requalification", "Browser API qualification, real cloud comparisons, throughput, latency, CPU, physical disk/heap or production-incidence claims"]
+  },
+  "matrix": {
+    "facades": ["raw","scoped"],
+    "namespace": "scopes/app",
+    "keys": ["group-a.json","group-ab.json","group/item.json","group/nested/leaf.json","group/nested-old.json","group-extra/item.json","other/item.json","other-unrelated.json","caf\u00e9/item.json","cafe.json"],
+    "targetPrefixes": ["gr","group","group-a","group-a.json","group/n","group/nested","group/nested/leaf.json","caf"],
+    "controlPrefixes": ["","group/","group/nested/","other/","missing/","empty/"],
+    "emptyDirectory": "empty",
+    "scopedForeignKeys": ["scopes/app-foreign/private.json","scopes/other/private.json"],
+    "stagingFile": ".thimbledb-write-00000000-0000-4000-8000-000000000001.tmp",
+    "stagingDirectory": "group/.thimbledb-write-00000000-0000-4000-8000-000000000002.tmp",
+    "trialsPerArm": 28,
+    "rawRows": 56,
+    "targetPairs": 16,
+    "completeMeasuredControlPairs": 12,
+    "fixtures": "Actual public LocalObjectStore and PrefixObjectStore, real native filesystem directories/files created only in fresh owned temporary roots, exact UTF-8 payloads, hidden reserved staging fixtures and scoped foreign siblings. Expected keys come from the fixed key cohort and independent lexical filtering.",
+    "capture": "Complete specification, prefix/namespace, source list result/error, initial/final native directory/file contents and hashes, every source readdir request/result/error, returned Dirent names/kinds, native error bindings, source counters and positively scoped cleanup.",
+    "platform": "Scored actual filesystem comparison on the current Windows Node host. Normal exact-head Linux CI must run all candidate functional cases; no matched Linux/cloud performance comparison is claimed."
+  },
+  "contracts": {
+    "candidate": "All 28 trials return exactly the sorted lexical matches and leave every file/directory byte-identical. Exact files are eligible keys. No source traversal enters an unrelated subtree or exposes reserved staging entries or foreign scoped namespaces.",
+    "historical": "Twelve controls match. Partial prefixes miss; exact directory prefixes can omit same-text siblings; exact file prefixes fail with native ENOTDIR. Preserve those original outcomes and native bindings.",
+    "controls": "All twelve root/slash-ended/missing/empty-directory pairs retain complete measured source readdir work, results and state. Remove only global event/token order and actual temporary-root/error-message bindings for same-runtime comparison; preserve relative path, operation, entries, kind, error code/syscall, count and state.",
+    "cost": "Count source readdir starts/completions/errors and returned entry/directory/file metadata. Setup, driver snapshots and cleanup are outside source counters. Path/string/predicate work, fs-internal I/O, caching, CPU, allocation and physical bytes are unmeasured.",
+    "additionalFocusedCases": ["Leading slash and backslash aliases", "Redundant separators and dot aliases", "No-match lexical prefixes", "Case-sensitive prefix filtering on the host filesystem", "Invalid traversal and reserved staging prefix rejection", "Sibling-pruning and stable namespace boundaries"]
+  },
+  "verification": {
+    "source": "Freeze tracked root src/tests, root manifests, new experiment scripts/configs/attributes and relevant build/test configuration. Only src/stores.ts may change in production.",
+    "platformAdapter": "Retain the complete common Node fs/promises observation adapter and hash in both executable graphs. It forwards actual native operations and records only owned-root readdir calls; it does not supply simulated entries or errors. Project API graph has seven modules.",
+    "local": "Independent fixture/state/prefix/traversal oracle, exact-Git API graph rebuilding, exact complete replay of all 56 observations, twelve full measured controls, every CSV cell, both SVG graphs and original identities. Preserve complete original native bindings even where excluded from comparison.",
+    "preflight": "Before freezing, execute the authoritative published-protocol identity guard against the current protocol, independently reconcile fixture specifications/counts with the protocol, run all candidate cases and validate candidate-only derivative cells/geometry. Do not compare descriptive fields against an obsolete protocol revision.",
+    "derivatives": "Per-trial CSV, desired-prefix-contract graph and source directory-enumeration graph, labelled as native filesystem interface counts rather than performance measurements.",
+    "cleanup": "Use a fresh positively identified root per case. Await admitted source work, restore only the owned observer, unlink only enumerated owned regular files and remove empty directories non-recursively. Never scan/delete an unrelated root or follow new symbolic links."
+  },
+  "qualification": ["Focused candidate and exact-historical substitutions", "Existing local atomicity/store/cache/prefix/envelope/engine/migration/retention regressions", "Repository/Studio/Worker and explicit experiment types", "Package build, isolated packed consumers/browser isolation and all complete providers/local built-entrypoint probes", "Consistent provider/protocol/evaluation/configuration docs, changelog, website discovery and links if promoted", "Exact-publication-head full normal Linux CI/CodeQL, every job/step and all PR checks if proposing a feature PR"],
+  "hardGates": ["All 28 candidate prefix/state/pruning/namespace contracts pass", "Historical deficiencies and all twelve full measured controls reconcile", "All 56 exact same-runtime replays, native bindings, source inventories, derivative cells/geometry and originals reconcile", "All new candidate functional cases run on Linux through normal exact-head CI", "No unrelated policy, format, API, production module, cloud/infrastructure or parked-series changes", "All required local/package/docs and exact-head checks pass before merge recommendation"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumRows":56,"maximumProductionModules":1},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score after qualification; all hard gates mandatory. Disclose changed prefix interpretation, filesystem/path/case limits, additional parent traversal and unmeasured runtime/production effects."},
+  "sources": [
+    {"url":"https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestParameters","checked":"2026-12-05","application":"General-purpose S3 Prefix limits keys to names beginning with the prefix; directory-bucket restrictions are distinct and not the target contract."},
+    {"url":"https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs#uri-parameters","checked":"2026-12-05","application":"Azure flat listings filter names by their beginning prefix; this motivates parity with the existing adapter calls, without claiming complete cloud/filesystem equivalence."}
+  ]
+}
