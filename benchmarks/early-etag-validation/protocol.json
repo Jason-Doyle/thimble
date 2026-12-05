@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P26: Early required-ETag validation",
+  "baseline": "6915343baa0f6ac20f3be96f92aae494ee24c6e8",
+  "mainQualification": {"ci":47489728733,"codeql":47489728670,"qualifiedTree":"9356c78f1fa969ff01aee4ddf42624576a478b65","equalsQualifiedP25":"c7373a7acaa2d27ec50112c8f5703b216e3aa0c7"},
+  "publicationRule": "Publish before production edits. Publish/freeze implementation, tests, fixtures, collector, verifier and native config before the sole scored comparison, run from detached frozen source. Preserve all original attempts. One zero-retry scored native invocation; no recapture, frozen-source/verifier repair or retrospective gate change after inspecting scored results.",
+  "discovery": "Exact-main 19-module API and twelve controlled rows: byte/JSON readers wait for a gated response body although the required ETag is already absent; body-read errors can pre-empt the existing missing-ETag error. The merged baseline's own CI/CodeQL and qualified-tree equality pass before this protocol.",
+  "production": ["src/browser/remote-reader.ts"],
+  "hypothesis": "Apply the existing nonempty ETag requirement before arrayBuffer consumption on successful object responses, reusing existing best-effort cancellation for rejected bodies.",
+  "scope": {
+    "change": "Move the existing object-reader ETag lookup/guard before body consumption and cancel a discarded missing/empty-header body through the existing helper. JSON readers inherit this through byte-reader delegation.",
+    "preserve": ["Public APIs/options/defaults and storage/crypto formats", "Successful values/bytes/ETags for stable valid headers, including weak and quoted-empty opaque tags", "Existing nonempty-header acceptance rule, without new ETag syntax validation", "Status-first 304/404/error policy, request URL/headers/receiver/credentials/cache behaviour and bundle-reader behaviour", "Valid-header body gating and original body-read failures", "Existing cancellation rejection/synchronous-failure containment without awaiting its promise"],
+    "intentionalCompatibility": ["A missing/empty required header takes precedence over a later or already errored body; the existing missing-ETag error is returned without waiting for body completion", "The ETag is captured when the successful Response is handled; custom fetch implementations must keep response metadata stable rather than supplying/replacing it during body delivery", "Rejected metadata bodies can now receive cancellation without an arrayBuffer call", "Directly dependent live P25 missing-ETag assertions change; archived P25 protocol/fixtures/verifier/data remain untouched"],
+    "excluded": ["New HTTP/CORS preflight requests, retries, deadlines, AbortSignal options, body-size limits or dependencies", "Requiring an ETag on bundle responses or changing validator syntax/HTTP status policy", "Infrastructure/shared-runtime/workflow/deployment/release changes", "P24/P22/P19/P7 changes or requalification", "Production incidence, actual TCP/provider/resource release, CPU, throughput, heap or latency claims"]
+  },
+  "matrix": {
+    "readers": ["bytes","json"],
+    "headerForms": {"absent":null,"empty":"","strong":"\"etag-new\"","weak":"W/\"etag-new\""},
+    "core": {"status":200,"bodies":["closed","gated","error"],"trialsPerArm":24},
+    "statusControls": {"statuses":[304,404,503],"headers":["absent","strong"],"body":"null for 304, closed otherwise","trialsPerArm":12},
+    "nullMetadataCases": {"status":200,"headers":["absent","empty"],"body":"null","trialsPerArm":4},
+    "trialsPerArm": 40,
+    "rawRows": 80,
+    "targetPairs": 16,
+    "fullMeasuredControlPairs": 16,
+    "semanticControlPairs": 8,
+    "record": {"id":"record","label":"kept","nested":{"ok":true}},
+    "key": "content-trie/notes/HEAD.json",
+    "baseUrl": "https://objects.example.test/base///?sig=read",
+    "conditionalEtag": "etag-old",
+    "fixtures": "Actual public readers and native Response/Headers/ReadableStream with injected receiver-sensitive fetch. Closed streams enqueue one UTF-8 payload and close. Gated streams deliver no payload/EOF until the driver release; error streams contain body-read-failed. Every response header lookup and body/cancel operation is recorded.",
+    "capture": "Complete specification, payload/bytes, URL/options/receiver, header lookups/values, ordered source/underlying/driver events, before-release public settlement and ownership/cost state, final outcome/error, rejection observations and cleanup. Every row has an own __proto__ JSON data sentinel.",
+    "phases": ["setup","exercise","delivery","cleanup"]
+  },
+  "contracts": {
+    "candidate": "All 40 functional/compatibility contracts pass. All 16 missing/empty-header targets return the existing metadata error without arrayBuffer consumption; gated targets settle before driver delivery. Every successful-response ETag lookup precedes any body read.",
+    "historical": "All 16 targets still request arrayBuffer; gated targets remain unsettled before delivery, and the four errored-body targets return body-read-failed instead of the metadata error. Twenty-four compatibility cases meet their functional contracts.",
+    "fullControls": "Twelve status-priority cases and four valid-header closed successes preserve complete measured phase work and all observable values as multisets, with only global event sequence removed for work comparison. The ETag lookup/read order is intentionally different and separately checked by the per-arm ordered oracle.",
+    "semanticControls": "Four valid-header gated cases retain their body dependency, data/results and total lookup count, while moving the lookup earlier. Four valid-header errored cases retain body-read-failed but add one early header lookup. Validate these exact differences; they are not complete-work controls.",
+    "costDisclosure": "Moving validation earlier can add metadata reads on body-error paths and changes lookup phase/order. Cancel/underlying work and avoided body-method calls must be reported, not assumed to be a performance or memory benefit.",
+    "additionalFocusedCases": ["Rejected/pending/synchronous-throw/locked cancellation", "Whitespace-only headers and quoted-empty opaque ETags", "Bodyless 204 invalid metadata", "Custom response headers changed during gated delivery", "No ETag requirement added to valid bundle reads"]
+  },
+  "verification": {
+    "source": "Freeze all tracked root src/tests, root manifests, new experiment scripts/configs/attributes, directly used P25 live fixture/verifier/type declarations and relevant test/build configuration. Only one declared production module may change.",
+    "local": "Independent ordered outcome/state/work oracle, exact-Git rebuilding of both 19-module API graphs and one-module fixture graph, full exact replay of all 80 rows, sixteen full-work controls, eight prescribed semantic controls, every CSV cell, both SVG graphs and original identities.",
+    "derivatives": "Per-trial CSV, desired-contract graph and invalid-metadata arrayBuffer-start graph, labelled as controlled interface/ordering counts rather than performance measurements.",
+    "liveness": "Use saved real timers for five-second driver bounds and two host-task drains. Take the settlement checkpoint before releasing gated delivery. Always release only owned delivery/cancellation gates, clean unread streams and remove rejection listeners in finally."
+  },
+  "native": {
+    "engines": ["chromium","firefox","webkit"],
+    "pairsPerEngine": 40,
+    "tests": 120,
+    "observations": 240,
+    "fullMeasuredControlPairs": 48,
+    "semanticControlPairs": 24,
+    "workers": 3,
+    "retries": 0,
+    "transport": "JSON text created inside page.evaluate and parsed once in runner; preserve the own __proto__ sentinel in every observation.",
+    "bootstrap": "Experiment-specific Playwright config without webServer. Fully route the fixture document and three retained ESM graphs at http://p26.invalid; abort any other page request. No authority helper, listening port or persistent test secret.",
+    "preparation": "Capability-only or candidate-only preparation may verify bootstrap and fixtures before source freeze, explicitly labelled and retained. These are not scored historical comparisons or native recaptures.",
+    "rule": "One scored invocation, all original attachments/versions retained. All 240 observations, 48 full-work controls and 24 prescribed semantic controls must pass independent validation and exact Node correspondence with zero failures/retries/flakes/skips. Native interface/gate evidence does not qualify real HTTP/TCP effects, clock latency, Apple Safari or production browser populations."
+  },
+  "qualification": ["Focused candidate and exact-historical substitutions", "Related live P25/reader/envelope/browser/connection/cache/bundle/HEAD/layout/ownership regressions", "Repository/Studio/Worker and explicit experiment/native types", "Package build, isolated packed consumers/browser isolation and all complete built-entrypoint probes", "Consistent canonical reader/protocol/configuration/evaluation documentation, changelog, website discovery and links if promoted", "Exact-publication-head full normal CI/CodeQL, every job/step and all PR checks if a feature PR is proposed"],
+  "hardGates": ["All forty candidate functional/ordering/cleanup contracts pass", "Historical deficiencies, sixteen complete-work controls and eight explicitly costed semantic controls reconcile", "All eighty replays, CSV/graphs, frozen inputs and original identities reconcile", "All 240 native originals and prescribed control pairs qualify in the sole zero-retry invocation", "No unrelated policy, format, API, source-module or parked-series changes", "All required local/package/docs and exact-head checks pass before merge recommendation"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumNativeBytes":67108864,"maximumRows":80,"maximumProductionModules":1},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score after qualification; all hard gates mandatory. Disclose metadata/read-error precedence, metadata capture timing, moved/added lookups and best-effort cleanup limits. No wall-clock, physical-resource or production-effect inference."},
+  "sources": [
+    {"url":"https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#handling_the_response","checked":"2026-12-05","application":"Response status/headers are available when fetch resolves, potentially before the body, and metadata can be checked before consuming it."},
+    {"url":"https://developer.mozilla.org/en-US/docs/Web/API/Response/arrayBuffer","checked":"2026-12-05","application":"arrayBuffer reads the stream to completion; metadata known to be invalid need not incur that dependency."},
+    {"url":"https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/cancel","checked":"2026-12-05","application":"Reuse existing best-effort cancellation and explicitly retain rejection, pending and locked-stream limitations."}
+  ]
+}
