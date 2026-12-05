@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img">
+<title>arrayBuffer starts on missing or empty ETags</title>
+<desc>Controlled reader/interface counts: forty trials per arm, sixteen full-work controls and eight explicitly costed semantic controls.</desc>
+<text x="10" y="24" font-size="18">arrayBuffer starts on missing or empty ETags</text>
+<text x="10" y="48" font-size="12">Blue: baseline. Green: candidate. Body-delivery gates establish ordering, not elapsed-time performance.</text>
+<rect data-reader="bytes" data-arm="baseline" data-count="8" x="280" y="90" width="600.00" height="11" fill="#4267a4"/><text x="10" y="102" font-size="12">bytes: baseline 8</text>
+<rect data-reader="bytes" data-arm="candidate" data-count="0" x="280" y="104" width="0.00" height="11" fill="#24834b"/><text x="10" y="116" font-size="12">bytes: candidate 0</text>
+<rect data-reader="json" data-arm="baseline" data-count="8" x="280" y="160" width="600.00" height="11" fill="#4267a4"/><text x="10" y="172" font-size="12">json: baseline 8</text>
+<rect data-reader="json" data-arm="candidate" data-count="0" x="280" y="174" width="0.00" height="11" fill="#24834b"/><text x="10" y="186" font-size="12">json: candidate 0</text>
+<text x="10" y="320" font-size="12">Interface/ordering counts, not clock latency, physical memory, CPU or HTTP/TCP measurements.</text>
+</svg>
