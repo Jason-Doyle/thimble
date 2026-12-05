@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img">
+<title>Desired response-body ownership contracts</title>
+<desc>Controlled native Response/ReadableStream interfaces. Each reader has 18 trials per arm: six controls and twelve discarded non-null bodies.</desc>
+<text x="10" y="24" font-size="18">Desired response-body ownership contracts</text>
+<text x="10" y="48" font-size="12">Blue: baseline. Green: candidate. Cancellation starts before return; underlying cleanup may reject or stay pending.</text>
+<rect data-reader="bytes" data-arm="baseline" data-count="6" x="280" y="90" width="200.00" height="11" fill="#4267a4"/><text x="10" y="102" font-size="12">bytes: baseline 6</text>
+<rect data-reader="bytes" data-arm="candidate" data-count="18" x="280" y="104" width="600.00" height="11" fill="#24834b"/><text x="10" y="116" font-size="12">bytes: candidate 18</text>
+<rect data-reader="json" data-arm="baseline" data-count="6" x="280" y="150" width="200.00" height="11" fill="#4267a4"/><text x="10" y="162" font-size="12">json: baseline 6</text>
+<rect data-reader="json" data-arm="candidate" data-count="18" x="280" y="164" width="600.00" height="11" fill="#24834b"/><text x="10" y="176" font-size="12">json: candidate 18</text>
+<rect data-reader="bundle" data-arm="baseline" data-count="6" x="280" y="210" width="200.00" height="11" fill="#4267a4"/><text x="10" y="222" font-size="12">bundle: baseline 6</text>
+<rect data-reader="bundle" data-arm="candidate" data-count="18" x="280" y="224" width="600.00" height="11" fill="#24834b"/><text x="10" y="236" font-size="12">bundle: candidate 18</text>
+<text x="10" y="320" font-size="12">Interface counts, not HTTP/TCP, memory, CPU or latency measurements.</text>
+</svg>

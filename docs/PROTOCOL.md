@@ -198,6 +198,22 @@ The local adapter implements the same contract with an in-process per-key
 lock. It is a development provider, not a cross-process coordination
 mechanism.
 
+## Discarded read-response bodies
+
+The HTTP object reader still treats 404 as missing and other unsuccessful
+statuses as `HttpObjectReadError`. The bundle reader still falls back on
+404, 409 and 413. Before returning or throwing those existing outcomes,
+readers initiate best-effort cancellation of any discarded response body.
+JSON object reads inherit the byte-reader behaviour.
+
+Cancellation promises are not awaited and cleanup failures do not replace
+the status outcome. This does not guarantee completed underlying cleanup or
+cancellation of a locked stream. Successful consumption and conditional
+object 304 handling are unchanged. No wire format, URL, header, credential,
+size limit or retry policy changes. See
+[discarded HTTP response bodies](BROWSER-CACHE.md#discarded-http-response-bodies)
+and the [qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/discarded-response-bodies/README.md).
+
 ## Cache update bundle
 
 A successful write response contains:

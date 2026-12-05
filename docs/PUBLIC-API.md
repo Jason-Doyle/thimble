@@ -121,6 +121,14 @@ Connections created by `createThimbleClient()` use an advertised bounded
 point-read bundle endpoint on cold cache misses. They automatically retain the
 individual object path for older or oversized deployments.
 
+HTTP object and bundle readers own their fetch responses. They initiate
+best-effort cancellation of discarded missing/fallback/error bodies without
+awaiting the cancellation promise or replacing the existing status outcome.
+Custom fetch implementations can observe new cancellation calls and disturbed
+discarded bodies. Successful and conditional reads retain their behaviour.
+See [discarded HTTP response bodies](BROWSER-CACHE.md#discarded-http-response-bodies)
+for pending/failed/locked cleanup and limits; no export or option is added.
+
 `EnvelopeObjectStore` and `EnvelopeJsonObjectReader` limit decoded objects to
 16 MiB by default. Advanced direct integrations can provide an explicit
 `maximumDecodedBytes` value. Raw `encodeEnvelope()` and `decodeEnvelope()`

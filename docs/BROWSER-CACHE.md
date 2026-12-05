@@ -173,6 +173,30 @@ Applications control any persistence request and handle its denial. Browser
 storage estimates are approximate, and even an available cache does not
 guarantee that a complete document path is retained for offline use.
 
+## Discarded HTTP response bodies
+
+The HTTP byte reader, including its JSON-reader delegate path, initiates
+best-effort cancellation when it discards a missing or failed response.
+The point-read bundle reader does the same for fallback and error responses.
+Existing missing/fallback/error policy, successful payload consumption,
+ETags, conditional object reads and byte accounting are unchanged.
+
+Cancellation is not awaited. Rejected promises and synchronous custom-hook
+failures do not replace the original status outcome. An underlying hook can
+still run synchronously, reject or remain pending; a locked stream cannot be
+forcibly cancelled. Pending cleanup can retain promise references. This is
+not a completed-cleanup or latency guarantee.
+
+HTTP readers own the responses supplied by their fetch implementations.
+Custom implementations must not rely on a discarded body remaining readable
+or on cancellation hooks staying unused. Bodyless responses need no stream
+cancellation. No new option, body-size limit, timeout or retry is introduced.
+
+The [discarded-body qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/discarded-response-bodies/README.md)
+records native Response/ReadableStream work, complete controls, pending/failed
+cleanup and preserved status outcomes. It does not measure HTTP/TCP effects,
+connection reuse, memory, CPU, production incidence or performance.
+
 ## Failed-decryption cleanup
 
 A failed decrypt in the concrete built-in persistent cache returns a miss.

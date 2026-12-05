@@ -6,6 +6,13 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Initiated best-effort cancellation of discarded HTTP object and bundle
+  response bodies. Missing/fallback/error outcomes, successful consumption,
+  conditional reads and request policy are preserved. Cancellation promises
+  are not awaited, and cleanup failures do not replace the status outcome.
+  Custom fetch implementations must treat their responses as reader-owned.
+  This adds no body-size limit, timeout, retry or connection-reuse guarantee.
+
 - Fixed collection-keyed browser layout/index and engine index options reading
   inherited properties as settings. Legal names such as `constructor` and
   `__proto__` now use the existing defaults when no own entry exists.
