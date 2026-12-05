@@ -132,11 +132,12 @@ export class HttpByteObjectReader implements ByteObjectReader {
       throw new HttpObjectReadError(response.status, key);
     }
 
-    const bytes = new Uint8Array(await response.arrayBuffer());
     const etag = response.headers.get("etag");
     if (!etag) {
+      discardResponseBody(response);
       throw new Error(`Object response is missing an ETag for ${key}`);
     }
+    const bytes = new Uint8Array(await response.arrayBuffer());
     return {
       status: "found",
       key,

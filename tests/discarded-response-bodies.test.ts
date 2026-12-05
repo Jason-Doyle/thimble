@@ -29,9 +29,10 @@ describe("discarded HTTP response bodies",()=>{
     const row=await runCase(api,{reader,status:200,body:"closed",variant:reader==="json"?"malformed-json":"malformed-bundle"});
     expect(row.fatal).toBeNull();expect(row.outcome.error).not.toBeNull();expect(row.sourceState).toMatchObject({bodyUsed:true,cancels:0});expect(row.unhandled).toEqual([]);
   });
-  it.each(["bytes","json"] as const)("preserves %s missing-ETag failures after consumption",async(reader:Reader)=>{
+  it.each(["bytes","json"] as const)("rejects %s missing-ETag responses before consumption",async(reader:Reader)=>{
     const row=await runCase(api,{reader,status:200,body:"closed",variant:"missing-etag"});
-    expect(row.outcome.error?.message).toContain("missing an ETag");expect(row.sourceState).toMatchObject({bodyUsed:true,cancels:0});
+    expect(row.outcome.error?.message).toContain("missing an ETag");expect(row.sourceState).toMatchObject({bodyUsed:true,cancels:1});
+    expect(row.work.exercise.arrayBuffers).toBe(0);
   });
   it("uses a fresh response for each repeated request",async()=>{
     let requests=0,cancels=0;

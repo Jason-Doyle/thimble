@@ -1,0 +1,10 @@
+import {execFileSync} from "node:child_process";
+import {readFileSync} from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {defineConfig} from "vitest/config";
+const root=fileURLToPath(new URL("../../",import.meta.url));
+const {baseline}=JSON.parse(readFileSync(new URL("./protocol.json",import.meta.url),"utf8")) as {baseline:string};
+const file=path.join(root,"src","browser","remote-reader.ts").replaceAll("\\","/");
+const source=execFileSync("git",["show",`${baseline}:src/browser/remote-reader.ts`],{cwd:root,encoding:"utf8"});
+export default defineConfig({root,plugins:[{name:"exact-etag-baseline",enforce:"pre",load(id){return id.replaceAll("\\","/").split("?")[0]===file?source:null}}],test:{include:["tests/early-etag-validation.test.ts"]}});
