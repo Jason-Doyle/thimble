@@ -1,10 +1,12 @@
 {
   "schemaVersion": 1,
+  "preparationRevision": 2,
   "experiment": "P26: Early required-ETag validation",
   "baseline": "6915343baa0f6ac20f3be96f92aae494ee24c6e8",
   "mainQualification": {"ci":47489728733,"codeql":47489728670,"qualifiedTree":"9356c78f1fa969ff01aee4ddf42624576a478b65","equalsQualifiedP25":"c7373a7acaa2d27ec50112c8f5703b216e3aa0c7"},
   "publicationRule": "Publish before production edits. Publish/freeze implementation, tests, fixtures, collector, verifier and native config before the sole scored comparison, run from detached frozen source. Preserve all original attempts. One zero-retry scored native invocation; no recapture, frozen-source/verifier repair or retrospective gate change after inspecting scored results.",
   "discovery": "Exact-main 19-module API and twelve controlled rows: byte/JSON readers wait for a gated response body although the required ETag is already absent; body-read errors can pre-empt the existing missing-ETag error. The merged baseline's own CI/CodeQL and qualified-tree equality pass before this protocol.",
+  "preparationRefinement": "Before source freeze or scored collection, candidate-only native preparation exposed runtime-specific Response.arrayBuffer rejection wrappers and delayed Firefox error settlement. A separate unwrapped native-API probe reproduces them. Preserve the failed preparation/diagnostic; calibrate only native read-error binding and await non-gated completion before its checkpoint. Do not alter production error handling or normalise metadata errors, costs, ordering or gated settlement.",
   "production": ["src/browser/remote-reader.ts"],
   "hypothesis": "Apply the existing nonempty ETag requirement before arrayBuffer consumption on successful object responses, reusing existing best-effort cancellation for rejected bodies.",
   "scope": {
@@ -29,7 +31,7 @@
     "baseUrl": "https://objects.example.test/base///?sig=read",
     "conditionalEtag": "etag-old",
     "fixtures": "Actual public readers and native Response/Headers/ReadableStream with injected receiver-sensitive fetch. Closed streams enqueue one UTF-8 payload and close. Gated streams deliver no payload/EOF until the driver release; error streams contain body-read-failed. Every response header lookup and body/cancel operation is recorded.",
-    "capture": "Complete specification, payload/bytes, URL/options/receiver, header lookups/values, ordered source/underlying/driver events, before-release public settlement and ownership/cost state, final outcome/error, rejection observations and cleanup. Every row has an own __proto__ JSON data sentinel.",
+    "capture": "Complete specification, payload/bytes, URL/options/receiver, header lookups/values, ordered source/underlying/driver events, before-release public settlement and ownership/cost state, final outcome/error, rejection observations and cleanup. Errored-body rows separately retain an independent unwrapped native Response.arrayBuffer rejection binding. Every row has an own __proto__ JSON data sentinel.",
     "phases": ["setup","exercise","delivery","cleanup"]
   },
   "contracts": {
@@ -42,9 +44,10 @@
   },
   "verification": {
     "source": "Freeze all tracked root src/tests, root manifests, new experiment scripts/configs/attributes, directly used P25 live fixture/verifier/type declarations and relevant test/build configuration. Only one declared production module may change.",
-    "local": "Independent ordered outcome/state/work oracle, exact-Git rebuilding of both 19-module API graphs and one-module fixture graph, full exact replay of all 80 rows, sixteen full-work controls, eight prescribed semantic controls, every CSV cell, both SVG graphs and original identities.",
+    "local": "Independent ordered outcome/state/work oracle, exact-Git rebuilding of both 19-module API graphs and one-module fixture graph, full exact same-runtime replay of all 80 rows, sixteen full-work controls, eight prescribed semantic controls, every CSV cell, both SVG graphs and original identities.",
     "derivatives": "Per-trial CSV, desired-contract graph and invalid-metadata arrayBuffer-start graph, labelled as controlled interface/ordering counts rather than performance measurements.",
-    "liveness": "Use saved real timers for five-second driver bounds and two host-task drains. Take the settlement checkpoint before releasing gated delivery. Always release only owned delivery/cancellation gates, clean unread streams and remove rejection listeners in finally."
+    "liveness": "Use saved real timers for five-second driver bounds and two host-task drains. Await completion for non-gated responses, which have no driver delivery dependency. For gated responses take the settlement checkpoint after task drains and before any delivery release. Always release only owned delivery/cancellation gates, clean unread streams and remove rejection listeners in finally.",
+    "nativeReadErrorBinding": "For errored-body fixtures only, independently consume an unwrapped native Response over a separately errored stream and retain its exact rejection name/message/status/key. Validate reader read failures against that binding in the same runtime. Same-runtime replay and controls retain exact errors; cross-runtime correspondence canonicalises only matching calibrated body-read errors and the binding field. All original errors remain in raw observations. Calibration is driver work outside source counters. No header/metadata error, arbitrary exception, state, ordering or cost is canonicalised."
   },
   "native": {
     "engines": ["chromium","firefox","webkit"],
@@ -58,7 +61,7 @@
     "transport": "JSON text created inside page.evaluate and parsed once in runner; preserve the own __proto__ sentinel in every observation.",
     "bootstrap": "Experiment-specific Playwright config without webServer. Fully route the fixture document and three retained ESM graphs at http://p26.invalid; abort any other page request. No authority helper, listening port or persistent test secret.",
     "preparation": "Capability-only or candidate-only preparation may verify bootstrap and fixtures before source freeze, explicitly labelled and retained. These are not scored historical comparisons or native recaptures.",
-    "rule": "One scored invocation, all original attachments/versions retained. All 240 observations, 48 full-work controls and 24 prescribed semantic controls must pass independent validation and exact Node correspondence with zero failures/retries/flakes/skips. Native interface/gate evidence does not qualify real HTTP/TCP effects, clock latency, Apple Safari or production browser populations."
+    "rule": "One scored invocation, all original attachments/versions retained. All 240 observations, 48 full-work controls and 24 prescribed semantic controls must pass independent validation and Node correspondence after only the declared calibrated body-read-error projection, with zero failures/retries/flakes/skips. Native interface/gate evidence does not qualify real HTTP/TCP effects, clock latency, Apple Safari or production browser populations."
   },
   "qualification": ["Focused candidate and exact-historical substitutions", "Related live P25/reader/envelope/browser/connection/cache/bundle/HEAD/layout/ownership regressions", "Repository/Studio/Worker and explicit experiment/native types", "Package build, isolated packed consumers/browser isolation and all complete built-entrypoint probes", "Consistent canonical reader/protocol/configuration/evaluation documentation, changelog, website discovery and links if promoted", "Exact-publication-head full normal CI/CodeQL, every job/step and all PR checks if a feature PR is proposed"],
   "hardGates": ["All forty candidate functional/ordering/cleanup contracts pass", "Historical deficiencies, sixteen complete-work controls and eight explicitly costed semantic controls reconcile", "All eighty replays, CSV/graphs, frozen inputs and original identities reconcile", "All 240 native originals and prescribed control pairs qualify in the sole zero-retry invocation", "No unrelated policy, format, API, source-module or parked-series changes", "All required local/package/docs and exact-head checks pass before merge recommendation"],
