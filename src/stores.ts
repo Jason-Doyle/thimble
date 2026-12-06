@@ -101,22 +101,38 @@ export class LocalObjectStore implements ObjectStore {
     const normalizedPrefix = prefix
       ? normalizeObjectKey(prefix)
       : "";
-    const startPath = normalizedPrefix
-      ? this.resolveKey(normalizedPrefix)
+    const relativeKey = (objectPath: string) =>
+      path.relative(this.root, objectPath).split(path.sep).join("/");
+    const keyPrefix = normalizedPrefix
+      ? relativeKey(this.resolveKey(normalizedPrefix)) +
+        (normalizedPrefix.endsWith("/") ? "/" : "")
+      : "";
+    const separator = keyPrefix.lastIndexOf("/");
+    const parentPrefix = separator < 0 ? "" : keyPrefix.slice(0, separator);
+    const startPath = parentPrefix
+      ? this.resolveKey(parentPrefix)
       : this.root;
     const keys: string[] = [];
 
     try {
-      await walkFiles(startPath, async (filePath) => {
-        keys.push(
-          path
-            .relative(this.root, filePath)
-            .split(path.sep)
-            .join("/"),
-        );
-      });
+      await walkFiles(
+        startPath,
+        async (filePath) => {
+          const key = relativeKey(filePath);
+          if (key.startsWith(keyPrefix)) {
+            keys.push(key);
+          }
+        },
+        (directory) => {
+          const key = relativeKey(directory);
+          return key.startsWith(keyPrefix) || keyPrefix.startsWith(`${key}/`);
+        },
+      );
     } catch (error) {
-      if (isNodeError(error) && error.code === "ENOENT") {
+      if (
+        isNodeError(error) &&
+        (error.code === "ENOENT" || error.code === "ENOTDIR")
+      ) {
         return [];
       }
       throw error;
@@ -504,6 +520,7 @@ function isLocalStagingName(name: string): boolean {
 async function walkFiles(
   directory: string,
   visit: (filePath: string) => Promise<void>,
+  descend: (directory: string) => boolean,
 ): Promise<void> {
   const entries = await readdir(directory, { withFileTypes: true });
   await Promise.all(
@@ -513,7 +530,9 @@ async function walkFiles(
       }
       const entryPath = path.join(directory, entry.name);
       if (entry.isDirectory()) {
-        await walkFiles(entryPath, visit);
+        if (descend(entryPath)) {
+          await walkFiles(entryPath, visit, descend);
+        }
       } else if (entry.isFile()) {
         await visit(entryPath);
       }

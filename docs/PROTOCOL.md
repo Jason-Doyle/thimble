@@ -198,6 +198,20 @@ The local adapter implements the same contract with an in-process per-key
 lock. It is a development provider, not a cross-process coordination
 mechanism.
 
+## Object prefix listings
+
+Object-store listings select relative keys by lexical prefix. A trailing
+slash supplies a directory boundary; `records` can also match `records.json`
+or `records-old/a.json`, while `records/` excludes those siblings.
+The local adapter supports partial and exact-file prefixes, prunes unrelated
+subtrees and retains reserved staging-name filtering and namespace boundaries.
+
+Its existing path/case resolution limits remain. Parent enumeration can add
+work, and listings are not transactional snapshots or cross-process
+coordination. No write condition, key format or stored envelope changes.
+See [local prefix listings](STORAGE-PROVIDERS.md#prefix-listings) and the
+[qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/local-lexical-prefix-listing/README.md).
+
 ## Discarded read-response bodies
 
 The HTTP object reader still treats 404 as missing and other unsuccessful

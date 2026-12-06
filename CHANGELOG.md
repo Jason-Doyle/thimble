@@ -6,6 +6,13 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Matched local object listings by lexical key prefix, including partial names,
+  same-prefix siblings and exact files. Append `/` for directory-boundary
+  matching. Traversal prunes unrelated subtrees and retains staging-file and
+  namespace filtering. Prefixes beneath files return no descendants.
+  Existing local path/case limitations remain; parent enumeration can add I/O.
+  No write, locking, storage format or cloud adapter policy changes.
+
 - Initiated best-effort cancellation of discarded HTTP object and bundle
   response bodies. Missing/fallback/error outcomes, successful consumption,
   conditional reads and request policy are preserved. Cancellation promises

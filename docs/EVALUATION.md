@@ -48,6 +48,14 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
+For the Node-only local provider, the
+[lexical-prefix qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/local-lexical-prefix-listing/README.md)
+examines partial/exact-file prefixes, same-prefix siblings and raw/scoped
+directory controls on a real Windows filesystem. It records source directory
+enumerations, unchanged file contents, namespace/staging boundaries and
+complete replay evidence. Corrected listings can add parent traversal.
+These are interface counts, not disk, latency, throughput or cloud results.
+
 The [discarded-response-body qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/discarded-response-bodies/README.md)
 examines byte, JSON and bundle readers returning missing/error/fallback
 outcomes with open, rejecting, pending or null bodies. It retains complete
