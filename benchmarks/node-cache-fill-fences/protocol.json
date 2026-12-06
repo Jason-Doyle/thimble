@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P28: Mutation-fenced Node cache fills",
+  "baseline": "43255db4bd0db64744ab86f99bea9f87a3e24632",
+  "mainQualification": {"ci":47611609727,"codeql":47611609808,"tree":"d8f810ac396f322d396b552291a25d78c1c55100","equalsQualifiedP27":"bd30e9d3377389bb7aafe01b7e369a400ef4e551"},
+  "publicationRule": "Publish before production edits. Complete authoritative protocol/cohort/identity and artifact-format preflight before source freeze. Publish/freeze implementation, fixtures, collector, verifier and tests before the sole scored comparison, run from detached frozen source. Preserve all original attempts; do not repair frozen source/verifier/protocol or recapture after inspecting scored results.",
+  "discovery": "Exact-main seven-module public providers/local graph: a held CachedObjectStore miss can overwrite or restore resident data after completed same-key put/delete, clear, policy round trip or precondition invalidation. Five target schedules fail while three unchanged controls pass. The admitted old read itself remains an allowed delegate snapshot.",
+  "production": ["src/stores.ts"],
+  "hypothesis": "Track only active cache-miss read generations and prevent a generation invalidated by completed same-key mutation or explicit clearing from publishing a late cache fill.",
+  "scope": {
+    "change": "Private per-key active read token with waiter count/validity; detach and invalidate a token after successful put/delete, existing PreconditionFailedError invalidation, clear and changed policy. Release only matching active tokens on settlement. No historical per-key registry.",
+    "preserve": ["Admitted get result/error, including an old snapshot returned after a concurrent mutation", "One delegate request per admitted caller; no read/request coalescing or new copies", "Existing TTL/LRU/entry/byte accounting, cache eligibility and public metrics schema", "No-op policy assignments, unrelated-key mutations, policy-none bypass and existing failed-mutation behaviour", "Public APIs/options/defaults, local listing/write/locking behaviour, stored formats and provider/authorisation policies"],
+    "boundary": "The fence applies within one CachedObjectStore instance after its completed mutation or explicit invalidation. It prevents stale cache publication, not every stale concurrent return, an already handed-out value, direct-delegate writes without invalidation, other wrappers/instances/processes, transactions or durable revocation.",
+    "usage": "CachedObjectStore is exported by providers/local and used by the CLI benchmark. The current checked-in default authorities do not instantiate this wrapper; do not claim a default-authority production fix or measured incidence.",
+    "excluded": ["New retries, TTLs, cancellation/timeouts, transport coordination or dependencies", "Byte/result ownership changes, mutation serialization, cache memory policy or empty-key eviction fixes", "Infrastructure/shared-runtime/workflow/deployment/release changes or cloud provisioning", "P26/P24/P22/P19/P7 changes or requalification", "Browser/native filesystem/cloud campaigns, physical heap/GC, CPU, throughput, latency or production-benefit claims"]
+  },
+  "matrix": {
+    "keyForms": {"trie-head":"content-trie/notes/HEAD.json","snapshot-head":"content-snapshot/notes/HEAD.json"},
+    "policies": ["content","locations"],
+    "targets": ["put","delete","clear","policy-roundtrip","precondition"],
+    "controls": ["steady","other-put","no-op-policy"],
+    "trialsPerArm": 32,
+    "rawRows": 64,
+    "targetPairs": 20,
+    "completeMeasuredControlPairs": 12,
+    "clock": "Date.now is fixed at 2026-12-06T00:00:00.000Z for deterministic cache expiry metadata only. Real saved timers provide bounded driver liveness; elapsed time is not scored.",
+    "options": {"mutableTtlMs":60000,"maxBytes":65536,"maxEntries":8},
+    "objects": "Opaque UTF-8 fixture bytes JSON {revision:n,rootHash:root-n}, versions 0/1/2, stable SHA256 ETags. Keys resemble mutable metadata; no engine/encryption-format claim is made.",
+    "sequence": "Seed version0, start one held delegate snapshot through cache.get, complete the selected mutation/invalidation while held, release the admitted old read, then probe with a later cache.get. For clear/policy/precondition schedules a controlled external version1 update precedes the explicit wrapper invalidation.",
+    "capture": "Complete spec, gate/action/error, every delegate request/result/condition/payload, admitted and probe outcomes, backing state, resident entries/LRU/expiry/byte/metric state, separate active coordination metadata and cleanup. Every row has an own __proto__ JSON data sentinel.",
+    "fixtures": "Actual public CachedObjectStore with deterministic recording ObjectStore delegate and explicit promise gates, not actual network/storage latency. Both Node API graphs contain seven project modules and actual unmodified standard builtins."
+  },
+  "contracts": {
+    "candidate": "All 32 schedules satisfy exact outcome, resident state and metric contracts. The 20 invalidated old fills are not published; the admitted old version0 result is still returned. Later probes observe the completed writer's version1, deletion miss or refreshed delegate version1 as appropriate.",
+    "historical": "All 20 invalidated fills publish version0 late and make the later probe stale; twelve steady/unrelated/no-op controls retain their original valid behaviour.",
+    "controls": "All twelve controls preserve complete measured delegate I/O, public outcomes, resident/LRU/expiry state and cache metrics. Normalize global sequence/interleaving only, plus separately declared mechanism-only coordination metadata. New active-token bookkeeping is not represented as zero CPU/allocation cost.",
+    "coordination": "Record token capability/support, active keys/readers and valid generations separately. Candidate tracking returns to zero at quiescence and cannot retain historical keys or let retired cleanup remove a replacement token. Invalidated caller promises may still retain their own objects until settlement.",
+    "cost": "Delegate gets/puts/deletes/lists, payload bytes, completions/errors and public cache hit/miss/entry/byte counters. Corrected misses may add delegate reads. Private Map/promise/string work, actual copied/retained memory and native transport/crypto internals are unmeasured.",
+    "additionalFocusedCases": ["Rejected delegate reads release tracking", "Ordinary put/delete failure preserves existing fill semantics", "Overlapping same-key misses remain independent delegate requests", "Retired token cleanup cannot delete a newer active generation", "Reads begun during an unfinished write are fenced at completion", "Policy-none bypass, TTL expiry and no-op metrics reset remain unchanged", "Distinct-key quiescence retains no history"]
+  },
+  "verification": {
+    "source": "Freeze tracked root src/tests, root manifests, new experiment scripts/configs/attributes and relevant build/test configuration. Only CachedObjectStore-related code in src/stores.ts may change in production.",
+    "local": "Independent gate/state/backing-store/metric/ordered-ledger oracle, exact-Git rebuilding of both seven-module API graphs, complete exact replay of all 64 observations, twelve complete measured controls, every CSV cell, both SVG graphs and original identities.",
+    "preflight": "Before freezing, execute the authoritative published-protocol identity guard, independently reconcile fixture specifications/counts, run all candidate cases and verify candidate-only derivative cells/geometry. Do not compare descriptive fields against an obsolete protocol revision.",
+    "derivatives": "Per-trial CSV, desired-publication-contract graph and delegate-read graph, labelled as controlled interface counts rather than performance measurements.",
+    "liveness": "Use saved real timers for five-second driver bounds and task drains. Release only owned delegate gates, settle admitted promises, clear owned cache state, verify zero active tracking and restore Date.now in finally.",
+    "platform": "Scored Node host semantics use controlled delegates, not native filesystem or browser APIs. Exact-head normal Linux CI must run all candidate functional cases; no matched cross-platform performance comparison is claimed."
+  },
+  "qualification": ["Focused candidate and exact-historical substitutions", "Existing store/cache/atomic/list/prefix/engine/migration/retention/diagnostic regressions", "Repository/Studio/Worker and explicit experiment types", "Package build, isolated packed consumers/browser isolation and complete providers/local built-entrypoint probes", "Consistent public API/provider/protocol/configuration/evaluation docs, changelog, website discovery and links if promoted", "Exact-publication-head full normal Linux CI/CodeQL, every job/step and all PR checks if proposing a feature PR"],
+  "hardGates": ["All32 candidate state/publication/snapshot/cleanup contracts pass", "Historical deficiencies and all12 complete measured controls reconcile", "All64 exact replays, token retirement/no-history cases, source inventories, derivative cells/geometry and originals reconcile", "All new candidate functional cases run on Linux through normal exact-head CI", "No new coalescing/copy/TTL/policy/format/API/unrelated source or parked-series changes", "All required local/package/docs and exact-head checks pass before merge recommendation"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumRows":64,"maximumProductionModules":1},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score after qualification; all hard gates mandatory. Disclose admitted stale snapshot compatibility, per-instance boundaries, extra reads/bookkeeping, default-authority non-use and unmeasured runtime/production effects."},
+  "sources": [
+    {"url":"https://redis.io/docs/latest/develop/reference/client-side-caching/#avoiding-race-conditions","checked":"2026-12-06","application":"A delayed read reply can repopulate invalidated data; Redis describes an in-progress placeholder invalidated before publication. This motivates local active-generation fencing, not Redis protocol/deployment changes."},
+    {"url":"https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside","checked":"2026-12-06","application":"Write/invalidate ordering and local-cache consistency limits; no cross-process coherence or performance benefit follows from this local fix."}
+  ]
+}
