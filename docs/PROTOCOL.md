@@ -198,21 +198,6 @@ The local adapter implements the same contract with an in-process per-key
 lock. It is a development provider, not a cross-process coordination
 mechanism.
 
-## Node cache publication
-
-The optional Node `CachedObjectStore` wrapper prevents an invalidated active
-read generation from filling its cache after a completed same-key
-put/delete, existing precondition invalidation, clear or changed policy.
-The admitted read still returns its original delegate snapshot or error.
-Later probes can therefore require delegate reads instead of stale hits.
-
-This is per-instance cache publication ordering, not a change to stored
-bytes, compare-and-swap, transactions or cross-process consistency.
-Requests remain independent, TTL/LRU and ownership rules are unchanged,
-and default authorities do not instantiate this wrapper. See
-[Node object-store cache](STORAGE-PROVIDERS.md#node-object-store-cache) and the
-[qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/node-cache-fill-fences/README.md).
-
 ## Object prefix listings
 
 Object-store listings select relative keys by lexical prefix. A trailing

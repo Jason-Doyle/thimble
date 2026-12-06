@@ -48,15 +48,6 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
-The [Node cache fill-fencing qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/node-cache-fill-fences/README.md)
-examines held reads released after completed mutations or explicit
-invalidation in the optional `CachedObjectStore` helper. It preserves the
-admitted snapshot while correcting later cache probes, with complete
-controls, exact ledgers/replays and built-entrypoint evidence. Corrected
-stale hits add delegate reads in four schedules. These are controlled
-interface counts, not latency, heap or production results; default
-authorities do not instantiate the wrapper.
-
 For the Node-only local provider, the
 [lexical-prefix qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/local-lexical-prefix-listing/README.md)
 examines partial/exact-file prefixes, same-prefix siblings and raw/scoped

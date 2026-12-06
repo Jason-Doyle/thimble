@@ -233,15 +233,6 @@ Use one `LocalObjectStore` instance per storage root. See the
 semantics, prefix traversal costs, reserved temporary-file names, permissions,
 and durability limits.
 
-`CachedObjectStore` fences late cache publication after its completed
-same-key put/delete, existing precondition invalidation, clear or changed
-policy. An already-running caller still receives its delegate snapshot or
-error. Requests are not coalesced, and TTL/LRU limits, metrics and object
-ownership are unchanged. This optional helper is not instantiated by the
-default authorities and does not coordinate external writers or other
-instances. See [Node object-store cache](STORAGE-PROVIDERS.md#node-object-store-cache)
-for costs, hung-read limits and poor-fit consistency requirements.
-
 ### `thimbledb/providers/azure`
 
 ```powershell

@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P28: Mutation-fenced Node cache fills",
+  "baseline": "43255db4bd0db64744ab86f99bea9f87a3e24632",
+  "sourceCommit": "483ce5b92c7e74685ee09362175cdf606e6a40c3",
+  "testedPublicationHead": "85b8ed912b3a602fd420cf43983a153047657247",
+  "score": {
+    "total": 83,
+    "threshold": 85,
+    "decision": "defer; not merge-ready",
+    "originalConditionalLocalScore": 92,
+    "components": {
+      "correctnessAndFit": 37,
+      "compatibilityAndWork": 22,
+      "reproduction": 10,
+      "simplicity": 14
+    },
+    "allHardGatesPassed": false,
+    "failedGate": "Full normal publication-head Linux CI and all required checks",
+    "rule": "A passing local result does not waive a failed required check"
+  },
+  "local": {
+    "complete": true,
+    "originalRows": 64,
+    "desiredContracts": {
+      "baseline": 12,
+      "candidate": 32
+    },
+    "completeMeasuredControls": 12,
+    "exactReplays": 64,
+    "frozenInputs": 173,
+    "apiModulesPerArm": 7,
+    "builtCompleteProbes": 32,
+    "scoredCaptures": 1,
+    "originalLocalManifest": "benchmarks/node-cache-fill-fences/results/qualification-2026-12-06.json"
+  },
+  "ci": [
+    {
+      "runId": 47614143499,
+      "head": "85b8ed912b3a602fd420cf43983a153047657247",
+      "attempt": 1,
+      "url": "https://github.com/Jason-Doyle/thimble/actions/runs/47614143499/attempts/1",
+      "status": "completed",
+      "conclusion": "failure",
+      "node": "22.23.5",
+      "platform": "linux",
+      "job": {
+        "id": 145970325218,
+        "name": "verify",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check out source",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up Node.js",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Type-check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Test",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build public site",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install browser test runtimes",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Test browsers",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Build browser, Node, and Worker",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Verify package exports",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Build container",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Build AWS Lambda application runtime",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Set up Helm",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Validate Helm chart",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Create kind cluster",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Load Kubernetes smoke image",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Deploy Helm chart to kind",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Test Kubernetes deployment",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Set up Node.js",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Check out source",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      "unit": {
+        "passed": 1346,
+        "existingSkips": 3,
+        "p28FunctionalPassed": 45,
+        "p28FunctionalSkipped": 0
+      },
+      "browser": {
+        "passed": 1224,
+        "failed": 1,
+        "existingSkips": 2
+      },
+      "siteTestCases": "Not reached",
+      "failure": {
+        "test": "tests/e2e/immutable-fills.spec.ts:13:54",
+        "case": "logout-during-fill/trie-point/multibyte/8/0",
+        "browser": "webkit",
+        "arm": "retained P20 baseline",
+        "expected": {
+          "remoteAttempts": 8,
+          "publications": 0
+        },
+        "received": {
+          "remoteAttempts": 7,
+          "publications": 0
+        },
+        "excerpt": "  1) [webkit] \u203a tests/e2e/immutable-fills.spec.ts:13:54 \u203a logout-during-fill/trie-point/multibyte/8/0 \nverify\tTest browsers\t2026-12-06T05:49:24.2162987Z \nverify\tTest browsers\t2026-12-06T05:49:24.2163380Z     Error: expect(received).toEqual(expected) // deep equality\nverify\tTest browsers\t2026-12-06T05:49:24.2163844Z \nverify\tTest browsers\t2026-12-06T05:49:24.2164019Z     - Expected  - 1\nverify\tTest browsers\t2026-12-06T05:49:24.2164395Z     + Received  + 1\nverify\tTest browsers\t2026-12-06T05:49:24.2164618Z \nverify\tTest browsers\t2026-12-06T05:49:24.2164768Z       Array [\nverify\tTest browsers\t2026-12-06T05:49:24.2165107Z     -   8,\nverify\tTest browsers\t2026-12-06T05:49:24.2165471Z     +   7,\nverify\tTest browsers\t2026-12-06T05:49:24.2165772Z         0,\nverify\tTest browsers\t2026-12-06T05:49:24.2166047Z       ]\nverify\tTest browsers\t2026-12-06T05:49:24.2166151Z \nverify\tTest browsers\t2026-12-06T05:49:24.2166416Z       39 |     expect(observation.ownership.detached).toBe(true);\nverify\tTest browsers\t2026-12-06T05:49:24.2167182Z       40 |     const counts = protocol.expectedExerciseWork[spec.recipe]![arm]!.map((value) => value === \"fanout\" ? spec.fanout : value);\nverify\tTest browsers\t2026-12-06T05:49:24.2168171Z     > 41 |     expect([observation.work.exercise.remoteAttempts, observation.work.exercise.publications]).toEqual(counts);\nverify\tTest browsers\t2026-12-06T05:49:24.2168877Z          |                                                                                                ^\nverify\tTest browsers\t2026-12-06T05:49:24.2169408Z       42 |     expect(observation.work.exercise.persistentSets).toBe(counts[1]);\nverify\tTest browsers\t2026-12-06T05:49:24.2169808Z       43 |   }\nverify\tTest browsers\t2026-12-06T05:49:24.2200806Z       44 | });\nverify\tTest browsers\t2026-12-06T05:49:24.2201773Z         at /home/runner/work/thimble/thimble/tests/e2e/immutable-fills.spec.ts:41:96\nverify\tTest browsers\t2026-12-06T05:49:24.2202361Z \nverify\tTest browsers\t2026-12-06T05:49:24.2203216Z     Error Context: test-results/immutable-fills-logout-during-fill-trie-point-multibyte-8-0-webkit/error-context.md\nverify\tTest browsers\t2026-12-06T05:49:24.2204064Z \nverify\tTest browsers\t2026-12-06T05:49:24.2204944Z     attachment #4: trace (application/zip) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nverify\tTest browsers\t2026-12-06T05:49:24.2206786Z     test-results/immutable-fills-logout-during-fill-trie-point-multibyte-8-0-webkit/trace.zip\nverify\tTest browsers\t2026-12-06T05:49:24.2207608Z     Usage:\nverify\tTest browsers\t2026-12-06T05:49:24.2207784Z \nverify\tTest browsers\t2026-12-06T05:49:24.2208705Z         npx playwright show-trace test-results/immutable-fills-logout-during-fill-trie-point-multibyte-8-0-webkit/trace.zip\nverify\tTest browsers\t2026-12-06T05:49:24.2209764Z \nverify\tTest browsers\t2026-12-06T05:49:24.2210873Z     \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nverify\tTest browsers\t2026-12-06T05:49:24.2211400Z \nverify\tTest browsers\t2026-12-06T05:49:24.2211547Z   1 failed\nverify\tTest browsers\t2026-12-06T05:49:24.2212520Z     [webkit] \u203a tests/e2e/immutable-fills.spec.ts:13:54 \u203a logout-during-fill/trie-point/multibyte/8/0 \nverify\tTest browsers\t2026-12-06T05:49:24.2213441Z   2 skipped\nverify\tTest browsers\t2026-12-06T05:49:24.2213816Z   1224 passed (7.8m)\nverify\tTest browsers\t2026-12-06T05:49:24.2639624Z "
+      },
+      "originalEvidence": [
+        {
+          "path": "p28-ci-first-run.json",
+          "bytes": 12933,
+          "sha256": "7cf1e126952ae65cc8583509b5b75e7476c706f5025973f61a589b11e8c9f3dd"
+        },
+        {
+          "path": "p28-ci-first-jobs.json",
+          "bytes": 4460,
+          "sha256": "adbe9856b61189fb40d9e1c39ba6347a4f9a5eccfe634affe55a6b50cc35adf6"
+        },
+        {
+          "path": "p28-ci-first-full.log",
+          "bytes": 458436,
+          "sha256": "c26c82be6b7ee47f05765ed3cccc6af271bc68b600834f3962e42a461f446aa5"
+        },
+        {
+          "path": "p28-ci-first-log.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "runId": 47614143499,
+      "head": "85b8ed912b3a602fd420cf43983a153047657247",
+      "attempt": 2,
+      "url": "https://github.com/Jason-Doyle/thimble/actions/runs/47614143499/attempts/2",
+      "status": "completed",
+      "conclusion": "failure",
+      "node": "22.23.5",
+      "platform": "linux",
+      "job": {
+        "id": 145973512207,
+        "name": "verify",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check out source",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up Node.js",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Type-check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Test",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build public site",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install browser test runtimes",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Test browsers",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Build browser, Node, and Worker",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Verify package exports",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Build container",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Build AWS Lambda application runtime",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Set up Helm",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Validate Helm chart",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Create kind cluster",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Load Kubernetes smoke image",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Deploy Helm chart to kind",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Test Kubernetes deployment",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Set up Node.js",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Check out source",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      "unit": {
+        "passed": 1346,
+        "existingSkips": 3,
+        "p28FunctionalPassed": 45,
+        "p28FunctionalSkipped": 0
+      },
+      "browser": {
+        "passed": 1224,
+        "failed": 1,
+        "existingSkips": 2
+      },
+      "siteTestCases": "Not reached",
+      "failure": {
+        "test": "tests/e2e/immutable-fills.spec.ts:13:54",
+        "case": "logout-during-fill/trie-point/multibyte/8/0",
+        "browser": "webkit",
+        "arm": "retained P20 baseline",
+        "expected": {
+          "remoteAttempts": 8,
+          "publications": 0
+        },
+        "received": {
+          "remoteAttempts": 3,
+          "publications": 0
+        },
+        "excerpt": "  1) [webkit] \u203a tests/e2e/immutable-fills.spec.ts:13:54 \u203a logout-during-fill/trie-point/multibyte/8/0 \nverify\tTest browsers\t2026-12-06T05:59:17.9904817Z \nverify\tTest browsers\t2026-12-06T05:59:17.9905004Z     Error: expect(received).toEqual(expected) // deep equality\nverify\tTest browsers\t2026-12-06T05:59:17.9905217Z \nverify\tTest browsers\t2026-12-06T05:59:17.9905314Z     - Expected  - 1\nverify\tTest browsers\t2026-12-06T05:59:17.9905512Z     + Received  + 1\nverify\tTest browsers\t2026-12-06T05:59:17.9905623Z \nverify\tTest browsers\t2026-12-06T05:59:17.9905696Z       Array [\nverify\tTest browsers\t2026-12-06T05:59:17.9905871Z     -   8,\nverify\tTest browsers\t2026-12-06T05:59:17.9906043Z     +   3,\nverify\tTest browsers\t2026-12-06T05:59:17.9906207Z         0,\nverify\tTest browsers\t2026-12-06T05:59:17.9906364Z       ]\nverify\tTest browsers\t2026-12-06T05:59:17.9906487Z \nverify\tTest browsers\t2026-12-06T05:59:17.9906664Z       39 |     expect(observation.ownership.detached).toBe(true);\nverify\tTest browsers\t2026-12-06T05:59:17.9907250Z       40 |     const counts = protocol.expectedExerciseWork[spec.recipe]![arm]!.map((value) => value === \"fanout\" ? spec.fanout : value);\nverify\tTest browsers\t2026-12-06T05:59:17.9907988Z     > 41 |     expect([observation.work.exercise.remoteAttempts, observation.work.exercise.publications]).toEqual(counts);\nverify\tTest browsers\t2026-12-06T05:59:17.9908556Z          |                                                                                                ^\nverify\tTest browsers\t2026-12-06T05:59:17.9909078Z       42 |     expect(observation.work.exercise.persistentSets).toBe(counts[1]);\nverify\tTest browsers\t2026-12-06T05:59:17.9909404Z       43 |   }\nverify\tTest browsers\t2026-12-06T05:59:17.9909574Z       44 | });\nverify\tTest browsers\t2026-12-06T05:59:17.9909893Z         at /home/runner/work/thimble/thimble/tests/e2e/immutable-fills.spec.ts:41:96\nverify\tTest browsers\t2026-12-06T05:59:17.9910158Z \nverify\tTest browsers\t2026-12-06T05:59:17.9910529Z     Error Context: test-results/immutable-fills-logout-during-fill-trie-point-multibyte-8-0-webkit/error-context.md\nverify\tTest browsers\t2026-12-06T05:59:17.9910912Z \nverify\tTest browsers\t2026-12-06T05:59:17.9911271Z     attachment #4: trace (application/zip) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nverify\tTest browsers\t2026-12-06T05:59:17.9911826Z     test-results/immutable-fills-logout-during-fill-trie-point-multibyte-8-0-webkit/trace.zip\nverify\tTest browsers\t2026-12-06T05:59:17.9912270Z     Usage:\nverify\tTest browsers\t2026-12-06T05:59:17.9912362Z \nverify\tTest browsers\t2026-12-06T05:59:17.9912751Z         npx playwright show-trace test-results/immutable-fills-logout-during-fill-trie-point-multibyte-8-0-webkit/trace.zip\nverify\tTest browsers\t2026-12-06T05:59:17.9913148Z \nverify\tTest browsers\t2026-12-06T05:59:17.9913451Z     \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nverify\tTest browsers\t2026-12-06T05:59:17.9913674Z \nverify\tTest browsers\t2026-12-06T05:59:17.9913750Z   1 failed\nverify\tTest browsers\t2026-12-06T05:59:17.9914174Z     [webkit] \u203a tests/e2e/immutable-fills.spec.ts:13:54 \u203a logout-during-fill/trie-point/multibyte/8/0 \nverify\tTest browsers\t2026-12-06T05:59:17.9914554Z   2 skipped\nverify\tTest browsers\t2026-12-06T05:59:17.9914726Z   1224 passed (5.3m)\nverify\tTest browsers\t2026-12-06T05:59:18.0319359Z "
+      },
+      "originalEvidence": [
+        {
+          "path": "p28-ci-second-run.json",
+          "bytes": 13015,
+          "sha256": "e6a54167b341a78c97a44b035f22158f40b0346d623d51a21c1e47af70b5867a"
+        },
+        {
+          "path": "p28-ci-second-jobs.json",
+          "bytes": 4460,
+          "sha256": "aaa8a5ebfa30341342bd3f605f7d6d49faaba17f5bc230a98a33db57c5e2ca81"
+        },
+        {
+          "path": "p28-ci-second-full.log",
+          "bytes": 457027,
+          "sha256": "2e886332fd0570d6be7106ad262540f00daa94e0aceafe3b9b4f5174fd378785"
+        },
+        {
+          "path": "p28-ci-second-log.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "codeql": {
+    "runId": 47614142574,
+    "head": "85b8ed912b3a602fd420cf43983a153047657247",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": 2,
+    "successfulSteps": 20,
+    "url": "https://github.com/Jason-Doyle/thimble/actions/runs/47614142574",
+    "originalEvidence": [
+      {
+        "path": "p28-codeql-run.json",
+        "bytes": 12429,
+        "sha256": "80ad70bf2b8457c795b6b5be7e03ef13d44965d89c929f871c8d8b4157af4a90"
+      },
+      {
+        "path": "p28-codeql-jobs.json",
+        "bytes": 5092,
+        "sha256": "11354f6197e11779799eeb2d91037daa31bc5d062664d172dc1babae705d97d1"
+      }
+    ]
+  },
+  "diagnosis": {
+    "unchangedInputs": [
+      "tests/e2e/immutable-fills.spec.ts",
+      "benchmarks/immutable-fill-coalescing",
+      "src/browser"
+    ],
+    "retainedP20Executables": {
+      "baseline": {
+        "sha256": "d7d1f650b814d07eb81aa735bb06731e3d5a5138121d395bd2854c6eb885e9ad",
+        "containsP28NodeHelper": false
+      },
+      "candidate": {
+        "sha256": "4fc0982072a0c480fb7b1c25464690ff334351b4b2a9163e5cebe7683556dd27",
+        "containsP28NodeHelper": false
+      }
+    },
+    "failedArmDetermination": "Only the retained P20 baseline expects fanout 8 remote attempts; its candidate expects 1",
+    "rootSchedulingCause": "Not established by the original logs",
+    "traces": "Not uploaded by the unchanged normal CI workflow"
+  },
+  "disposition": {
+    "featurePr": 79,
+    "withdrawn": true,
+    "branchRetained": true,
+    "canonicalPromotionRemoved": true,
+    "noFurtherRerun": true,
+    "noFrozenSourceFixtureExpectationRetryPolicyOrScoredArtifactChange": true,
+    "noP20FrozenRepair": true,
+    "noNewScoredCapture": true,
+    "noInfrastructureChange": true,
+    "noChangesToParkedP26P24P22P19P7": true
+  },
+  "originalPublicationArtifacts": [
+    {
+      "path": "benchmarks/node-cache-fill-fences/results/local-2026-12-06.json",
+      "bytes": 463410,
+      "sha256": "37e3bc7ec1de145bba676491d9c73ec1b8b0599af9aea414de8b009a4a3a5a88"
+    },
+    {
+      "path": "benchmarks/node-cache-fill-fences/results/local-2026-12-06-trials.csv",
+      "bytes": 13587,
+      "sha256": "3f512f89c11f839c622fb194c4344bcae1b5e7ef055baf2199d7248580d3e64a"
+    },
+    {
+      "path": "benchmarks/node-cache-fill-fences/results/local-2026-12-06-success.svg",
+      "bytes": 1383,
+      "sha256": "a08f40a6e8b9146be4d81be5850e01e42435d3bbf2ac0cd829e56bede7e845e3"
+    },
+    {
+      "path": "benchmarks/node-cache-fill-fences/results/local-2026-12-06-work.svg",
+      "bytes": 1363,
+      "sha256": "8e01c1bfa4c9e78f55e43391b5165b4e3439f76b54347ae17ac9e0ece4aa6648"
+    },
+    {
+      "path": "benchmarks/node-cache-fill-fences/results/qualification-2026-12-06.json",
+      "bytes": 59775,
+      "sha256": "a69e284b4c01c6511ddd89bf4db913fa9ca86b35e9db1bcea86de3301470569f"
+    }
+  ],
+  "originalPrePublicationDocuments": [
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 21443,
+      "sha256": "42e5258884e29a75a0b26940cdee26534d1c9f4f0734c14b94d7b5f73a2c3098",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    },
+    {
+      "path": "docs/STORAGE-PROVIDERS.md",
+      "bytes": 10599,
+      "sha256": "67a5a5384272c9d5c9391759fd0401ab7550652bdb54bbf51a3ea30d828be14f",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    },
+    {
+      "path": "docs/PROTOCOL.md",
+      "bytes": 24668,
+      "sha256": "35e25babad077aa22831c6e89384abcd248a49f13b4fcaaed6659abc8372b842",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    },
+    {
+      "path": "docs/CONFIGURATION.md",
+      "bytes": 13389,
+      "sha256": "b57fe6ac85250fa311443511d2eacfade14cda6089e55b5cf905ee37789ac27a",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    },
+    {
+      "path": "docs/EVALUATION.md",
+      "bytes": 17475,
+      "sha256": "7fe78072fa3546c0bb3f50a27810cb2142155fa192372de08481b187ba0123a3",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    },
+    {
+      "path": "docs/PUBLIC-API.md",
+      "bytes": 11692,
+      "sha256": "2ac91bbe486a5a4079eb6d191c7d0d4a6e257e9233d22c670cc315a2e0df0a11",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    },
+    {
+      "path": "site/src/pages/llms.txt.ts",
+      "bytes": 5356,
+      "sha256": "0102999ee745a1505881e4e82ed5ce86a928826fb1dafbc41fb49db58ffd0038",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    },
+    {
+      "path": "benchmarks/node-cache-fill-fences/README.md",
+      "bytes": 11981,
+      "sha256": "a424d4938da1dad59474712ac9a977f83e6c889b51399d77dab58177175d573a",
+      "gitCommit": "85b8ed912b3a602fd420cf43983a153047657247"
+    }
+  ]
+}

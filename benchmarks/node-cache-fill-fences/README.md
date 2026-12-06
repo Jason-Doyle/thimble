@@ -2,8 +2,9 @@
 
 Date: 6 December 2026.
 
-Merge-worthiness: 92/100. The local qualification passes. Normal Linux CI
-and CodeQL on the publication head remain mandatory before merging.
+Merge-worthiness: 83/100. Defer. The local qualification passes, but full
+publication-head CI failed on both attempts. Do not merge this candidate.
+The earlier conditional 92/100 score is not a completed qualification.
 
 `CachedObjectStore` can publish an old delegate result after a completed
 same-key write, delete or explicit invalidation. The candidate tracks active
@@ -31,6 +32,10 @@ The [original JSON](results/local-2026-12-06.json) is the source of truth.
 The [per-trial CSV](results/local-2026-12-06-trials.csv), graphs and
 [qualification manifest](results/qualification-2026-12-06.json) retain the
 derived counts, source identities and preparation-log identities.
+That manifest is the original pre-publication local record, including its
+conditional score and document identities at publication `85b8ed9`.
+The [CI qualification outcome](results/publication-ci-2026-12-06.json)
+records the subsequent failed hard gate and final defer decision.
 No frozen input or original scored artifact was repaired or recaptured.
 P26, P24, P22, P19 and P7 remain parked unchanged.
 
@@ -142,9 +147,39 @@ They were corrected before source freeze. The final authoritative protocol,
 independent cohort, candidate cases and derivative-format preflight passed
 before freezing.
 
-Normal exact-publication-head Linux CI must run all 45 new functional cases,
-the supported-Node site build and existing package/browser/integration checks.
-This requirement is not replaced by the local controlled comparison.
+### Publication-head CI failure
+
+Both attempts of [CI run 47614143499](https://github.com/Jason-Doyle/thimble/actions/runs/47614143499)
+use the identical publication head
+`85b8ed912b3a602fd420cf43983a153047657247`. Each passes all 45 new functional
+cases, 1,346 unit cases with three existing skips, type checks and the
+supported-Node site build on Linux with Node 22.23.5. Each then fails the
+same WebKit P20 historical-executable case:
+`logout-during-fill/trie-point/multibyte/8/0`.
+
+| CI attempt | Browser passes | Browser failures | Existing skips | Expected remote attempts/publications | Observed |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1224 | 1 | 2 | 8/0 | 7/0 |
+| 2 | 1224 | 1 | 2 | 8/0 | 3/0 |
+
+This is the saved P20 historical browser executable, not either P28 Node
+executable. The P20 test, fixture, protocol, retained bundle bytes and all
+browser source are unchanged from the baseline. Neither saved P20 executable
+contains the P28 Node helper. The original logs establish the count mismatch,
+not its scheduling cause; the workflow did not upload the trace.
+
+The second attempt was one full normal CI rerun on unchanged source, with
+no fixture, expectation or retry-policy edits. There is no further rerun,
+P20 repair, new scored P28 capture or waiver of the failed required check.
+Site tests and the later package/scaffold/container/Lambda/Helm/kind checks
+were not reached and are not represented as passes.
+[CodeQL run 47614142574](https://github.com/Jason-Doyle/thimble/actions/runs/47614142574)
+passes both jobs and all twenty steps on attempt one.
+
+The full normal CI gate remains unqualified despite the local and Linux
+feature-case passes. The feature PR is withdrawn, canonical documentation
+promotion is removed, and the isolated candidate and original evidence are
+retained for a separately qualified follow-up.
 
 ## Mechanism and limits
 
@@ -184,9 +219,9 @@ physical storage work and production benefit are unmeasured.
 | --- | --- | --- |
 | Correctness and fit | 37/40 | Twenty reproduced stale-publication schedules corrected; opt-in helper and unknown incidence limit reach. |
 | Compatibility and work | 22/25 | Admitted snapshots and complete controls preserved; corrected misses add reads and bookkeeping. |
-| Reproduction | 19/20 | Prospective freeze, exact graphs/replays, built probes, raw tables and graphs; controlled delegates only. |
+| Reproduction | 10/20 | Local identities/replays and built probes pass; full publication-head CI fails twice and later checks remain unexecuted. |
 | Simplicity | 14/15 | One production module, active-only tokens and no public options or historical registry. |
-| Total | 92/100 | Above the 85 threshold only if every hard gate, including publication-head CI, passes. |
+| Total | 83/100 | Below the 85 threshold; the failed CI hard gate independently prevents promotion. |
 
 Reject promotion if candidate state/cleanup, historical contracts, complete
 controls, token retirement, source/artifact identities, required checks or
