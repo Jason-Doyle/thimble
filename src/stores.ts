@@ -272,8 +272,14 @@ type CacheEntry = {
   expiresAt: number | null;
 };
 
+type CacheRead = {
+  pending: number;
+  valid: boolean;
+};
+
 export class CachedObjectStore implements ObjectStore {
   private readonly cache = new Map<string, CacheEntry>();
+  private readonly pendingReads = new Map<string, CacheRead>();
   private hits = 0;
   private misses = 0;
   private expired = 0;
@@ -309,11 +315,24 @@ export class CachedObjectStore implements ObjectStore {
     }
 
     this.misses += 1;
-    const object = await this.delegate.get(key);
-    if (object !== null && this.isCacheable(key, object.bytes)) {
-      this.set(key, object);
+    let read = this.pendingReads.get(key);
+    if (!read) {
+      read = { pending: 0, valid: true };
+      this.pendingReads.set(key, read);
     }
-    return object;
+    read.pending += 1;
+    try {
+      const object = await this.delegate.get(key);
+      if (read.valid && object !== null && this.isCacheable(key, object.bytes)) {
+        this.set(key, object);
+      }
+      return object;
+    } finally {
+      read.pending -= 1;
+      if (read.pending === 0 && this.pendingReads.get(key) === read) {
+        this.pendingReads.delete(key);
+      }
+    }
   }
 
   async put(
@@ -323,6 +342,7 @@ export class CachedObjectStore implements ObjectStore {
   ): Promise<{ etag: string }> {
     try {
       const result = await this.delegate.put(key, bytes, conditions);
+      this.invalidateRead(key);
       if (this.isCacheable(key, bytes)) {
         this.set(key, { bytes, etag: result.etag });
       } else {
@@ -334,6 +354,7 @@ export class CachedObjectStore implements ObjectStore {
         error instanceof Error &&
         error.name === "PreconditionFailedError"
       ) {
+        this.invalidateRead(key);
         this.remove(key);
       }
       throw error;
@@ -342,6 +363,7 @@ export class CachedObjectStore implements ObjectStore {
 
   async delete(key: string): Promise<void> {
     await this.delegate.delete(key);
+    this.invalidateRead(key);
     this.remove(key);
   }
 
@@ -350,6 +372,10 @@ export class CachedObjectStore implements ObjectStore {
   }
 
   clear(): void {
+    for (const read of this.pendingReads.values()) {
+      read.valid = false;
+    }
+    this.pendingReads.clear();
     this.cache.clear();
     this.bytes = 0;
   }
@@ -406,6 +432,14 @@ export class CachedObjectStore implements ObjectStore {
       return true;
     }
     return isLocationObject(key, bytes);
+  }
+
+  private invalidateRead(key: string): void {
+    const read = this.pendingReads.get(key);
+    if (read) {
+      read.valid = false;
+      this.pendingReads.delete(key);
+    }
   }
 
   private remove(key: string): void {
