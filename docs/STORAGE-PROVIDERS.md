@@ -173,6 +173,36 @@ cloud-provider performance.
 Use SQLite, OS file locks, or another transactional embedded store when a
 durable multi-process local provider is required.
 
+## Node object-store cache
+
+`CachedObjectStore`, exported by `thimbledb/providers/local`, is an optional
+in-memory wrapper used by the CLI benchmark. The checked-in default
+authorities do not instantiate it.
+
+After a successful same-key `put` or `delete`, or the existing
+`PreconditionFailedError` invalidation, an older pending read cannot repopulate
+the cache. `clear()` and changed cache policy also fence active fills.
+The admitted caller still receives its original delegate snapshot or error;
+this is not a guarantee that every concurrent read returns the latest value.
+Unrelated writes, ordinary failed mutations and no-op policy assignments
+retain their behaviour.
+
+Misses still make independent delegate requests. Tracking is removed when
+current reads settle; an invalidated old completion cannot remove a newer
+generation. There is no historical key registry. Active/hung caller state
+is not bounded by the resident entry limit, and no timeout or cancellation
+is added. Policies, TTL/LRU limits, public metrics and byte/object ownership
+are unchanged.
+
+This wrapper does not coordinate instances/processes, serialize mutations
+or observe direct-delegate writes. Use explicit invalidation or accept the
+existing TTL for external changes. Do not use it as a transaction,
+linearizable-read or durable-revocation boundary.
+Corrected stale hits can add delegate reads; bookkeeping also adds work.
+The [Node fill-fencing qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/node-cache-fill-fences/README.md)
+retains exact controlled counts, complete controls, raw evidence and limits.
+It establishes no CPU, memory, latency or production-performance benefit.
+
 ## Azure Blob Storage
 
 Azure maps protocol conditions to `If-None-Match` and `If-Match`. Browser reads

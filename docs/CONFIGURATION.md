@@ -161,6 +161,13 @@ remain. See [prefix listings](STORAGE-PROVIDERS.md#prefix-listings).
 
 ## Node provider settings
 
+The optional programmatic `CachedObjectStore` retains its existing
+`mutableTtlMs`, `maxBytes`, `maxEntries` and `setPolicy` controls. Its active
+read-publication fence requires no setting and does not add the wrapper to
+default authorities. It preserves admitted snapshots, adds no coalescing or
+timeout, and does not bound hung caller state by the resident cache limit.
+See [Node object-store cache](STORAGE-PROVIDERS.md#node-object-store-cache).
+
 Azure Blob Storage:
 
 | Setting | Purpose | Default |

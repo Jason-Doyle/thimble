@@ -43,7 +43,7 @@ scope and one collection.
 - [Machine and service access](${site.url}/docs/service-access/): Entra roles, service principals, live viewers, and why there is no global admin key.
 - [Kubernetes deployment](${site.url}/docs/deployment-kubernetes/): Signed multi-architecture image, OCI Helm chart, secure defaults, same-origin routing, and scaling limits.
 - [Object protocol](${site.url}/docs/protocol/): TDB1 envelopes, snapshots, tries, and conditional writes.
-- [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, local lexical-prefix listings and traversal costs, file replacement, reserved temporary names, and filesystem/durability limits.
+- [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, optional Node cache fill fences and admitted-snapshot limits, local lexical-prefix listings, file replacement, and filesystem/durability limits.
 - [Queries and indexes](${site.url}/docs/queries-indexes/): Typed predicates, developer-declared secondary indexes, and explicit covering projections.
 - [Deletion and retention](${site.url}/docs/deletion-retention/): Tombstones, restore windows, and physical collection.
 - [Logical migration](${site.url}/docs/migration/): Portable archives and database adapters.

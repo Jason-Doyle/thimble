@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img">
+<title>Delegate get interface calls</title>
+<desc>Controlled Node cache schedules: sixteen cases and six complete measured controls per policy and arm.</desc>
+<text x="10" y="24" font-size="18">Delegate get interface calls</text>
+<text x="10" y="48" font-size="12">Blue: baseline. Green: candidate. Corrected stale hits can require additional delegate reads.</text>
+<rect data-policy="content" data-arm="baseline" data-count="16" x="280" y="90" width="400.00" height="11" fill="#4267a4"/><text x="10" y="102" font-size="12">content: baseline 16</text>
+<rect data-policy="content" data-arm="candidate" data-count="24" x="280" y="104" width="600.00" height="11" fill="#24834b"/><text x="10" y="116" font-size="12">content: candidate 24</text>
+<rect data-policy="locations" data-arm="baseline" data-count="16" x="280" y="160" width="400.00" height="11" fill="#4267a4"/><text x="10" y="172" font-size="12">locations: baseline 16</text>
+<rect data-policy="locations" data-arm="candidate" data-count="24" x="280" y="174" width="600.00" height="11" fill="#24834b"/><text x="10" y="186" font-size="12">locations: candidate 24</text>
+<text x="10" y="320" font-size="12">Interface counts, not CPU, heap, latency, throughput or physical storage measurements.</text>
+</svg>

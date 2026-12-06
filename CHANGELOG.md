@@ -6,6 +6,14 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Fenced late `CachedObjectStore` fills after completed same-key mutations,
+  existing precondition invalidation, clear or changed policy. Already-running
+  callers retain their delegate snapshot/error; later probes cannot use those
+  invalidated fills. Requests remain independent, with unchanged options,
+  TTL/LRU accounting, metrics and object ownership. Corrected stale hits can
+  add reads. The optional helper is not used by default authorities and adds
+  no cross-instance coordination, timeout or transaction guarantee.
+
 - Matched local object listings by lexical key prefix, including partial names,
   same-prefix siblings and exact files. Append `/` for directory-boundary
   matching. Traversal prunes unrelated subtrees and retains staging-file and
