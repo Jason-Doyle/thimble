@@ -29,6 +29,9 @@ if (process.env.THIMBLE_MIGRATION_QUIESCENT !== "true") {
 
 const provider = process.env.THIMBLE_PROVIDER ?? "local";
 const scopeId = required("THIMBLE_SCOPE_ID");
+if (scopeId === "public") {
+  throw new Error("Public scopes do not have encryption keys to rotate");
+}
 const prefix = process.env.THIMBLE_PREFIX ?? "demo";
 const collections = required("THIMBLE_COLLECTIONS")
   .split(",")

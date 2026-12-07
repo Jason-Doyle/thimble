@@ -205,6 +205,7 @@ export async function parseArchiveCollection(
           `Archive record ${index + 1} in ${collection.name} is malformed`,
         );
       }
+      requireFiniteNumbers(parsed, collection.name, index + 1);
       if (Object.hasOwn(parsed, "__thimbleTombstone")) {
         if (!collection.includesDeleted) {
           throw new Error(
@@ -264,10 +265,28 @@ function assertUniqueIds(records: TrieStoredDocument[]): void {
 }
 
 function safeArchiveFile(value: string): boolean {
-  return (
-    /^collections\/[A-Za-z0-9%._-]+\.ndjson$/.test(value) &&
-    !value.includes("..")
-  );
+  return /^collections\/[A-Za-z0-9%._-]+\.ndjson$/.test(value);
+}
+
+function requireFiniteNumbers(
+  value: unknown,
+  collection: string,
+  recordNumber: number,
+): void {
+  const pending: unknown[] = [value];
+  while (pending.length > 0) {
+    const item = pending.pop();
+    if (typeof item === "number" && !Number.isFinite(item)) {
+      throw new Error(
+        `Archive record ${recordNumber} in ${collection} contains a non-finite number`,
+      );
+    }
+    if (typeof item === "object" && item !== null) {
+      for (const child of Object.values(item)) {
+        pending.push(child);
+      }
+    }
+  }
 }
 
 function validateTombstone(
@@ -284,7 +303,8 @@ function validateTombstone(
     typeof tombstone.purgeAfter !== "string" ||
     !isRecord(document) ||
     typeof document.id !== "string" ||
-    document.id !== value.id
+    document.id !== value.id ||
+    Object.hasOwn(document, "__thimbleTombstone")
   ) {
     throw new Error(
       `Archive tombstone ${recordNumber} in ${collection} is malformed`,

@@ -45,6 +45,15 @@ The manifest records:
 
 Collection files are deterministically ordered NDJSON.
 
+Valid collection names containing consecutive dots, such as `notes..v2`,
+remain valid archive filenames. Collection paths must still name one file
+under `collections/`; traversal paths and symlinked files are rejected.
+
+Records must contain finite JSON numbers. Numeric overflow is rejected rather
+than silently turning into `null` during import. A retained tombstone's
+`document` must be a live payload without the reserved `__thimbleTombstone`
+field.
+
 The optional [Studio TOON export](STUDIO.md#export-format) is a bounded
 plaintext representation for external consumers. It is not a logical archive
 and cannot be passed to the archive importer. CLI archives and migration
@@ -104,9 +113,12 @@ npx thimbledb import `
 
 The importer reads the target back and compares full stored content.
 
-The importer preflights every target collection before the first write.
-Archive-wide import is not a cross-collection transaction, so keep authorities
-quiescent and retain a provider backup until verification is complete.
+Before the first write, the importer preflights the selected mode and active
+secondary-index definitions across every target collection. Missing or
+mismatched index configuration also fails a dry run. Archive-wide import is
+not a cross-collection transaction: later storage or write-limit failures can
+still leave a partial import. Keep authorities quiescent and retain a provider
+backup until verification is complete.
 
 An export reads a consistent HEAD for each collection independently. Block
 writes while exporting when several collections must represent one

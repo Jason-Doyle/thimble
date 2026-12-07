@@ -1225,6 +1225,48 @@ describe("ThimbleDB browser client", () => {
     expect(logoutCallbacks).toBe(0);
   });
 
+  it.each(["ordinary", "folder/note", "folder/../victim"])(
+    "keeps the complete document ID when deleting and restoring %s",
+    async (id) => {
+      const requests: Request[] = [];
+      const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+      const client = new ThimbleClient({
+        reader: new FakeReader(new Map()),
+        cache,
+        headTtlMs: 1_000,
+        writeBaseUrl: "https://authority.example.test",
+        channelName: uniqueName(),
+        fetchImplementation: async (input, init) => {
+          requests.push(new Request(input, init));
+          return Response.json({
+            collection: "notes", id, revision: 1,
+            document: null, objects: [], layout: "trie",
+          });
+        },
+      });
+      try {
+        await client.delete("notes", id);
+        await client.restore("notes", id);
+        expect(requests.map((request) => {
+          const route = /^\/api\/collections\/notes\/documents\/([^/]+)(\/restore)?$/.exec(
+            new URL(request.url).pathname,
+          );
+          return {
+            method: request.method,
+            id: route ? decodeURIComponent(route[1]!) : null,
+            action: route?.[2] ?? "",
+          };
+        })).toEqual([
+          { method: "DELETE", id, action: "" },
+          { method: "POST", id, action: "/restore" },
+        ]);
+      } finally {
+        client.close();
+        await cache.destroy();
+      }
+    },
+  );
+
   it("rejects stale layout clients before reading retired data", async () => {
     const fixture = trieFixture("products", "product-layout");
     const reader = new FakeReader(fixture.objects);

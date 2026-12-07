@@ -45,8 +45,9 @@ scope and one collection.
 - [Object protocol](${site.url}/docs/protocol/): TDB1 envelopes, snapshots, tries, and conditional writes.
 - [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, local lexical-prefix listings and traversal costs, file replacement, reserved temporary names, and filesystem/durability limits.
 - [Queries and indexes](${site.url}/docs/queries-indexes/): Typed predicates, developer-declared secondary indexes, and explicit covering projections.
-- [Deletion and retention](${site.url}/docs/deletion-retention/): Tombstones, restore windows, and physical collection.
-- [Logical migration](${site.url}/docs/migration/): Portable archives and database adapters.
+- [Deletion and retention](${site.url}/docs/deletion-retention/): Tombstones, restore windows, public-scope formats, and quiescent physical collection.
+- [Operations](${site.url}/docs/operations/): Encrypted-scope key rotation, public-scope maintenance, backups, and recovery limits.
+- [Logical migration](${site.url}/docs/migration/): Portable archives, all-target index preflight, record validation, and database adapters.
 
 ## Evidence and limits
 

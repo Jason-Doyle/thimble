@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   createArchiveCollection,
@@ -71,7 +72,11 @@ describe("logical migration archive", () => {
     ).toEqual(manifest);
   });
 
-  it("rejects unsafe archive paths", () => {
+  it.each([
+    "../notes.ndjson",
+    "collections/../notes.ndjson",
+    "collections\\notes.ndjson",
+  ])("rejects unsafe archive path %s", (file) => {
     expect(() =>
       parseArchiveManifest({
         format: "thimbledb-logical-archive",
@@ -88,7 +93,7 @@ describe("logical migration archive", () => {
             collections: [
               {
                 name: "notes",
-                file: "../notes.ndjson",
+                file,
                 records: 0,
                 sha256: "0".repeat(64),
                 includesDeleted: false,
@@ -127,5 +132,39 @@ describe("logical migration archive", () => {
         archive.ndjson,
       ),
     ).rejects.toThrow("invalid retention dates");
+  });
+
+  it("rejects a tombstone whose retained payload is another tombstone", async () => {
+    const dates = {
+      deletedAt: "2026-09-24T00:00:00.000Z",
+      restoreUntil: "2026-09-25T00:00:00.000Z",
+      purgeAfter: "2026-10-02T00:00:00.000Z",
+    };
+    const archive = await createArchiveCollection(
+      "notes", "collections/public--notes.ndjson",
+      [{
+        id: "note-1", __thimbleTombstone: dates,
+        document: {
+          id: "note-1", __thimbleTombstone: dates,
+          document: { id: "note-1", title: "Hidden after restore" },
+        },
+      }], true,
+    );
+    await expect(parseArchiveCollection(archive.manifest, archive.ndjson))
+      .rejects.toThrow("is malformed");
+  });
+
+  it("rejects overflowing archive numbers without rejecting finite values or numeric text", async () => {
+    const archive = await createArchiveCollection(
+      "notes", "collections/public--notes.ndjson",
+      [{ id: "note-1", value: 1e300, text: "1e400" }], false,
+    );
+    const ndjson = '{"id":"note-1","value":{"nested":[1e400]}}\n';
+    await expect(parseArchiveCollection({
+      ...archive.manifest,
+      sha256: createHash("sha256").update(ndjson).digest("hex"),
+    }, ndjson)).rejects.toThrow("non-finite number");
+    await expect(parseArchiveCollection(archive.manifest, archive.ndjson))
+      .resolves.toEqual([{ id: "note-1", value: 1e300, text: "1e400" }]);
   });
 });

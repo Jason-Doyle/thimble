@@ -115,6 +115,11 @@ path was returned for immediate cache use; secondary-index pages still load
 through the normal object path. The method does not silently fall back to
 separate writes.
 
+Pass slash-containing document IDs unchanged to `delete(id)` and `restore(id)`,
+as with `put()` and `get()`. The SDK encodes the complete ID as one route
+segment; a slash or dot segment inside the ID does not select another document.
+Do not URL-encode IDs before passing them to the SDK.
+
 See [Queries and secondary indexes](QUERIES-INDEXES.md).
 
 Connections created by `createThimbleClient()` use an advertised bounded

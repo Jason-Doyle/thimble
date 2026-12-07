@@ -8,7 +8,7 @@ for the document, restore, purge, and quiescent-maintenance boundaries.
 ## Document lifecycle
 
 1. `DELETE /api/collections/:collection/documents/:id` replaces the live
-   document with an encrypted tombstone.
+   document with a retained tombstone, encrypted in private scopes.
 2. Reads and scans hide the tombstone immediately.
 3. The original document remains inside the tombstone for the configured
    restore window, 30 days by default.
@@ -71,6 +71,10 @@ The command:
 It refuses to run without the explicit quiescent flag. Data-bucket lifecycle
 rules must not delete content generations independently because object storage
 cannot determine live reachability.
+
+For the public scope, set `THIMBLE_SCOPE_ID=public`. Maintenance preserves its
+unencrypted envelope format and does not require scope encryption keys.
+Private scopes retain their configured encryption and read-key versions.
 
 ## Configuration
 

@@ -39,12 +39,13 @@ if (sourceLayout === targetLayout) {
   throw new Error("Source and target layouts must differ");
 }
 const prefix = process.env.THIMBLE_PREFIX ?? "demo";
-const versions = configuredVersions();
+const encrypted = scopeId !== "public";
+const versions = encrypted ? configuredVersions() : [1];
 const materials = await Promise.all(
   versions.map((keyVersion) =>
     loadScopeMaterial({
       scopeId,
-      encrypted: true,
+      encrypted,
       keyVersion,
       local: provider === "local",
     }),
@@ -66,13 +67,18 @@ const store = new EnvelopeObjectStore(
     ),
     scopePrefix,
   ),
-  {
-    key: writeMaterial.key!,
-    keyId: writeMaterial.keyId!,
-    decryptionKeys,
-    compression: "gzip",
-    objectKeyPrefix: scopePrefix,
-  },
+  encrypted
+    ? {
+        key: writeMaterial.key!,
+        keyId: writeMaterial.keyId!,
+        decryptionKeys,
+        compression: "gzip",
+        objectKeyPrefix: scopePrefix,
+      }
+    : {
+        compression: "gzip",
+        objectKeyPrefix: scopePrefix,
+      },
 );
 const indexes = parseIndexConfiguration(
   process.env.THIMBLE_COLLECTION_INDEXES,
