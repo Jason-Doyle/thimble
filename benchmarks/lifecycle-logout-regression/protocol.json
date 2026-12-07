@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P29: Lifecycle-aware logout regression assertions",
+  "baseline": "43255db4bd0db64744ab86f99bea9f87a3e24632",
+  "baselineChecks": {"ci":47611609727,"codeql":47611609808,"allOwnChecksPassed":true},
+  "parkedP28": "e6cf6be19e7befce38f7f28692628705cca883c9",
+  "publicationRule": "Publish before test or oracle edits. Complete authoritative protocol/cohort/identity and derivative-format preflight before source freeze. Publish frozen implementation, tests, driver, collector and independent verifier before one scored local comparison and one scored native invocation. Preserve all original attempts; do not repair frozen inputs or recapture after inspecting scored results.",
+  "discovery": {
+    "ci": "Normal CI47614143499 attempts1/2 on85b8ed9 fails the unchanged P20 historical WebKit logout fixture with7/0 and3/0 remote attempts/publications instead of8/0. Neither retained executable contains P28 Node cache code. The underlying scheduling cause remains unestablished.",
+    "source": "Both archived clients check lifecycle generation after awaiting the target cache lookup and before initiating a remote read. Logout synchronously marks the client inactive. A caller cancelled at that boundary can correctly reject without issuing its remote request.",
+    "local": "Read-only exact-main native Windows WebKit26.6 discovery20 observations: all eight callers reject with the logout error, zero publications/persistent sets and complete cleanup/global restoration; all ten historical rows happen to issue8 reads and all ten qualified-P20 rows issue1. This does not reproduce the Linux count variation or establish its cause.",
+    "industry": "Playwright recommends isolated tests and observable behavioural assertions; MDN distinguishes asynchronous host completion from elapsed event-loop tasks. No fixed wait establishes completion of every admitted asynchronous continuation."
+  },
+  "hypothesis": "Normal CI should require every logout-interrupted caller to reject with the lifecycle error and prohibit cache publication. Only the archived historical logout request count may vary from1 through fanout; the retained qualified-P20 client must still issue exactly1. Keep all other recipe counts and original frozen qualification expectations unchanged.",
+  "scope": {
+    "production": [],
+    "existingTests": ["tests/e2e/immutable-fills.spec.ts"],
+    "change": "A small shared test-only logout observation assertion, used by the normal regression test, with deterministic admission-controlled qualification fixtures and adversarial oracle cases.",
+    "preserve": ["Every checked-in production source byte, package/runtime configuration and dependency", "All P20 fixture/protocol/collector/verifier/raw/executable bytes and their original fixed-count qualification", "P28 and all other parked branches, artifacts, scores and closed-PR outcomes", "Non-logout CI recipe assertions, both retained executable SHA checks and common cleanup/input/ownership assertions", "No test skipping, retries, arbitrary sleeps, timeouts or expected-count edits in the archived P20 campaign"],
+    "boundary": "This changes the normal CI oracle, not database behaviour, the frozen P20 experiment or its historical result. It does not repair or requalify P20/P28, explain the original WebKit scheduler, guarantee zero future flakes or prove production performance.",
+    "excluded": ["Production fixes or public API/options/default/format changes", "Runtime/tool/browser upgrades or dependency installation without a missing-tool failure", "Infrastructure/workflow/MCP/deployment/release changes", "Further P28 qualification, old scored recapture or parked-series edits"]
+  },
+  "matrix": {
+    "paths": ["snapshot-point","trie-point","index-covered"],
+    "fanouts": {"2":[1,2],"8":[1,3,7,8]},
+    "productVariants": ["historical-p20","qualified-p20"],
+    "actualObservationsPerRuntime": 36,
+    "oracleMutations": ["fulfilled-caller","wrong-error","missing-caller","duplicate-caller","zero-reads","excess-reads","fractional-reads","publication","persistent-set"],
+    "mutationBases": "Each path and product variant at fanout8/admitted8, six bases; nine invalid observation mutations per base. These are labelled synthetic oracle faults, not product executions.",
+    "syntheticInvalidObservations": 54,
+    "localInputs": 90,
+    "localOracleRows": 180,
+    "validCancellationTargets": 12,
+    "invalidOutcomeTargets": 24,
+    "completeAcceptedControls": 24,
+    "decisionOnlyRejectControls": 30,
+    "native": {"engines":["chromium","firefox","webkit"],"tests":108,"originalObservations":108,"oracleEvaluations":216,"workers":3,"retries":0},
+    "schedule": "Hold the real lifecycle publication lock. Admit the first read and wait for its publication request. For historical clients admit further reads sequentially until the selected admitted count has requested publication; qualified-P20 followers share the first fill. Hold remaining target-cache misses at an explicit promise gate. Start every caller, await all target misses and required publication requests, invoke logout, release held cache lookups and publication, await every caller and logout.",
+    "expectedRemoteCounts": "historical-p20 equals selected admitted count; qualified-p20 equals1. All fanout callers reject with Error: ThimbleDB client is logged out, with zero completed exercise cache publications/persistent sets.",
+    "capture": "Complete spec/product identity, every gate/action, cache lookup/publication, delegate request/result/payload, lock request/entry/exit, caller outcome, cache metrics/state, preserved inputs and cleanup/global restoration. Every transport envelope has an own __proto__ JSON-data sentinel.",
+    "clock": "Date.now fixed at 2026-12-07T00:00:00.000Z for metadata only. Saved real timers bound owned driver barriers at10 seconds; elapsed time is not scored."
+  },
+  "contracts": {
+    "legacyOracle": "The original common assertions plus exact archived P20 tuple and persistent-set counts. Expected local classification accuracy54/90:24 accepted valid cases and30 rejected invalid cases.",
+    "candidateOracle": "All36 real valid cases accepted; all54 labelled invalid observations rejected. Require exactly fanout unique callers0..fanout-1, owner0/round0, all rejected with the exact source-defined logout error. Require zero publications/persistent sets, integral historical reads1..fanout and exact qualified-P20 reads1. Preserve common fatal/cleanup/input/ownership checks.",
+    "controls": "Twenty-four complete accepted controls preserve the exact same observation, ledger, source inputs and successful oracle outcome. Thirty already-rejected faults retain the rejection decision only; diagnostic strings may differ and are not called complete-work controls.",
+    "negativeCases": "Demonstrate rejection of successful or missing/duplicate callers, unrelated errors, invalid request bounds, publication and persistent writes. These adversarial oracle observations are not evidence that an actual product produced those faults.",
+    "native": "All108 native observations satisfy the independently checked schedule, lifecycle outcomes, zero publication, expected read count, input preservation and cleanup. Both oracles evaluate the same immutable observation; there is no product-performance A/B comparison.",
+    "unchangedCI": "Every non-logout expected count remains byte-identical in the normal test. Archived P20 protocol/fixtures/raw/executables remain byte-identical to main and no original qualified score is changed."
+  },
+  "verification": {
+    "source": "Freeze root src/tests, root manifests/configuration, new experiment scripts/configs/attributes and the exact P20 fixture/protocol/retained executable asset. No production module may change.",
+    "local": "Independent fixture-specification, phase/ledger/outcome, oracle-ground-truth and mutation checks; exact-Git retained executable identities and all19 source-module hashes per archived variant; replay all36 actual Node observations; reconcile every local row/control, CSV cell and both SVGs.",
+    "preflight": "Execute the authoritative published-protocol identity guard and independent cohort/counts before freeze. Run candidate actual/invalid cases and candidate-only CSV/SVG checks; native preparation is non-scoring and separately labelled.",
+    "native": "One scored Playwright invocation with routed localhost fixture and exact archived ESM assets, no server or real network. JSON.stringify inside page.evaluate and parse once in the runner. Retain all original results/attachments, exact executable/fixture identities and declared-count reconciliation.",
+    "liveness": "Release only owned gates, settle every caller/lock/logout, clear owned cache/persistent state and restore Date.now/navigator.locks in finally. Observe errors and bounded waits; no unrelated process or data cleanup.",
+    "derivatives": "Per-observation/oracle CSV, valid/invalid classification graph and explicitly labelled admitted remote-interface-count graph. No CPU/heap/latency/throughput or production benefit claim."
+  },
+  "qualification": ["Focused oracle and adversarial cases; exact historical normal-test-oracle substitution", "Existing immutable-fill/lifecycle/logout/cache and related regression tests", "Root/Studio/Worker and explicit experiment types", "Preserved production/archived/parked source identities and complete recorded input/cleanup", "All original local/native evidence and derivatives verified", "Normal exact-publication-head Linux CI and CodeQL, every job/step and all new functional assertions if proposing a PR"],
+  "hardGates": ["Correct90/90 local classifications and all36 actual lifecycle cases", "All24 accepted controls and30 explicitly decision-only reject controls reconcile", "All173-or-more frozen input identities, actual replays, mutation labels, source graphs, originals and derivatives reconcile", "All108 scored native cases and216 oracle evaluations pass their declared contracts with no skipped/retried cases", "No production, archived P20/P28, parked-series, dependency, runtime or workflow change", "Full exact-head normal Linux CI/CodeQL and required checks pass before a merge recommendation"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumLocalRows":180,"maximumNativeTests":108,"maximumProductionModules":0},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score after qualification; all hard gates mandatory. Distinguish a correct CI assertion from improved production behaviour, original-failure root cause or proof of zero future flakiness."},
+  "sources": [
+    {"url":"https://playwright.dev/docs/best-practices#test-user-visible-behavior","checked":"2026-12-07","application":"Assert observable behaviour, isolate tests and retain explicit contracts rather than incidental asynchronous timing."},
+    {"url":"https://playwright.dev/docs/best-practices#use-web-first-assertions","checked":"2026-12-07","application":"Wait for meaningful conditions; a completed timer is not an asynchronous-operation completion contract."},
+    {"url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model#job_queue_and_event_loop","checked":"2026-12-07","application":"Host completions add jobs asynchronously and task/microtask queues differ; no WebKit-specific root cause follows from this general execution model."}
+  ]
+}
