@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P29: Lifecycle-aware logout regression assertions",
+  "baseline": "43255db4bd0db64744ab86f99bea9f87a3e24632",
+  "sourceCommit": "a572cfece4d74455cfc7fc07336ee5ed14a19f06",
+  "originalLocalNativePublication": "b59ee69806b3d7a6776798f03e3b54a95b6d8870",
+  "score": {
+    "total": 83,
+    "threshold": 85,
+    "decision": "defer; not merge-ready",
+    "originalConditionalScore": 91,
+    "components": {
+      "correctnessAndFit": 37,
+      "compatibilityAndWork": 15,
+      "reproduction": 18,
+      "simplicity": 13
+    },
+    "allHardGatesPassed": false,
+    "blockedGate": "Ordinary unit-fixture loading in the normal depth-one checkout; full normal CI remains unqualified"
+  },
+  "localAndNative": {
+    "complete": true,
+    "localActualCases": 36,
+    "syntheticFaults": 54,
+    "oracleRows": 180,
+    "classificationAccuracy": {
+      "legacy": 54,
+      "lifecycle": 90
+    },
+    "exactActualReplays": 36,
+    "acceptedControls": 24,
+    "decisionOnlyRejectControls": 30,
+    "nativeObservations": 108,
+    "nativeOracleEvaluations": 216,
+    "nativeFailuresRetriesSkipsFlakes": 0,
+    "sourceInputs": 180
+  },
+  "checkout": {
+    "kind": "Read-only normal-CI checkout compatibility diagnostic, not a scored product recapture",
+    "head": "b59ee69806b3d7a6776798f03e3b54a95b6d8870",
+    "clone": {
+      "depth": 1,
+      "noLocalObjectSharing": true,
+      "headMatchesPublication": true,
+      "isShallow": true,
+      "minimalWorktree": [
+        "package.json",
+        "benchmarks/lifecycle-logout-regression/verify.mjs",
+        "benchmarks/immutable-fill-coalescing/results/local-2026-12-04.json"
+      ],
+      "windowsCheckoutLineEndingsNormalisedForSourceIdentity": true
+    },
+    "missingHistoricalCommits": [
+      {
+        "commit": "43255db4bd0db64744ab86f99bea9f87a3e24632",
+        "present": false
+      },
+      {
+        "commit": "257ed4ac0b809aa196e5f3789aafe14b18c2fd7b",
+        "present": false
+      },
+      {
+        "commit": "299a298937e1ce5e20e9254b529e4834e607cd2e",
+        "present": false
+      }
+    ],
+    "probe": {
+      "entrypoint": "benchmarks/lifecycle-logout-regression/verify.mjs:products",
+      "usedBy": "tests/lifecycle-logout-regression.test.ts beforeAll via freshApi",
+      "nodeExitCode": 1,
+      "gitExitCode": 128,
+      "stderrFirstLine": "fatal: path 'benchmarks/immutable-fill-coalescing/results/local-2026-12-04.json' exists on disk, but not in '43255db4bd0db64744ab86f99bea9f87a3e24632'",
+      "stdout": ""
+    },
+    "sourceIdentities": [
+      {
+        "path": "package.json",
+        "checkoutBytes": 8866,
+        "gitBytes": 8664,
+        "checkoutSha256": "baa445b126b01d707dacc221d5a91fa81acfb5ad9bf37640e9cda5c9f0d97edf",
+        "gitSha256": "0338e9c35684da0b8a01923a442f7fc5fd3e9149ffe5807d7af3cd3302c88368",
+        "normalisedSha256": "0338e9c35684da0b8a01923a442f7fc5fd3e9149ffe5807d7af3cd3302c88368",
+        "lineEndingsOnly": true
+      },
+      {
+        "path": "benchmarks/lifecycle-logout-regression/verify.mjs",
+        "checkoutBytes": 19756,
+        "gitBytes": 19575,
+        "checkoutSha256": "3ed2712b4534c134f726126a09459b486cf1c8596833ce327923de113362b75f",
+        "gitSha256": "b08f54a5cc43e7e8f18b259bc65143dbc5de50c3f2bff9761236a5f3046ec5cc",
+        "normalisedSha256": "b08f54a5cc43e7e8f18b259bc65143dbc5de50c3f2bff9761236a5f3046ec5cc",
+        "lineEndingsOnly": true
+      },
+      {
+        "path": "benchmarks/immutable-fill-coalescing/results/local-2026-12-04.json",
+        "checkoutBytes": 24849292,
+        "gitBytes": 24849291,
+        "checkoutSha256": "25c5b391af79325fa8102a9477b83044dddc0a1bddd2cbaf015d243769513fc4",
+        "gitSha256": "89ae930ff6fce02ee5c1c9bc43b090eaa761791c1e1b0d4c84b621e48a7b1090",
+        "normalisedSha256": "89ae930ff6fce02ee5c1c9bc43b090eaa761791c1e1b0d4c84b621e48a7b1090",
+        "lineEndingsOnly": true
+      }
+    ],
+    "workflowSha256": "d5467cb0eb5775f1ce78c8e2fb8d952639229c23e495338b8e4426996d7cec3b",
+    "workflowCheckOut": "actions/checkout@v5 without fetch-depth override",
+    "originalMainCheckoutEvidence": [
+      "verify\tCheck out source\t2026-12-06T05:08:47.3613198Z   fetch-depth: 1",
+      "verify\tCheck out source\t2026-12-06T05:08:47.6746197Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +43255db4bd0db64744ab86f99bea9f87a3e24632:refs/remotes/origin/main"
+    ],
+    "initialDiagnosticMatcher": {
+      "expected": "Invalid object name",
+      "observed": "path exists on disk, but not in the missing commit",
+      "assertionFailedAfterTheLoaderFailureWasRecorded": true,
+      "subsequentStrictByteCheckEncounteredOnlyWindowsCrLfConversion": true,
+      "originalLogsPreserved": true
+    },
+    "conclusion": "The new ordinary unit fixture requires historical Git objects that are absent from the normal shallow checkout. Full-history local/native success does not qualify normal CI."
+  },
+  "interpretation": {
+    "fullHistorySuccessDoesNotQualifyShallowCi": true,
+    "normalHostedCiExecuted": false,
+    "featurePrOpened": false,
+    "originalWebKitSchedulingCauseStillUnknown": true,
+    "productOrAssertionLogicFailureClaim": false,
+    "integrationDefect": "The new ordinary unit fixture imports a qualification loader that depends on historical Git objects"
+  },
+  "disposition": {
+    "candidateAndOriginalEvidenceRetained": true,
+    "canonicalPromotionRemoved": true,
+    "noFrozenSourceFixtureVerifierProtocolChanges": true,
+    "noScoredRecapture": true,
+    "noWorkflowOrRuntimeChange": true,
+    "noDependencyInstall": true,
+    "noP20OrP28Requalification": true,
+    "allParkedRefsPreserved": true
+  },
+  "originalPublicationArtifacts": [
+    {
+      "path": "benchmarks/lifecycle-logout-regression/results/local-2026-12-07.json",
+      "bytes": 2533733,
+      "sha256": "2665caeb5beb8496f78b97ba82f31ba13abc3c05662c3fb9d8fc1742c5103e6f"
+    },
+    {
+      "path": "benchmarks/lifecycle-logout-regression/results/local-2026-12-07-trials.csv",
+      "bytes": 22919,
+      "sha256": "b9536e62858eed49e4a000e36bb8956b51e7e787771ba15ffe8186957af76792"
+    },
+    {
+      "path": "benchmarks/lifecycle-logout-regression/results/local-2026-12-07-decisions.svg",
+      "bytes": 1283,
+      "sha256": "682ea85c3d1966eb79f1b4303723ba3a55aee9c04d179ad421e949c78ffc95a0"
+    },
+    {
+      "path": "benchmarks/lifecycle-logout-regression/results/local-2026-12-07-admissions.svg",
+      "bytes": 1386,
+      "sha256": "1400fd3d9614786ddef31167134c78e65d32e43c522b7cf1050ae46bcb16dad9"
+    },
+    {
+      "path": "benchmarks/lifecycle-logout-regression/results/native-2026-12-07.json",
+      "bytes": 2910659,
+      "sha256": "97b2b6b7db8741fa6af02264c93f926133743d8c936e1b909affeaabb45fd59e"
+    },
+    {
+      "path": "benchmarks/lifecycle-logout-regression/results/qualification-2026-12-07.json",
+      "bytes": 57051,
+      "sha256": "3aef9da613ae9ba0e9d7b80ef9058e2637e48b36d773bc733f1f28cdee7ba777"
+    }
+  ],
+  "originalPrePublicationDocuments": [
+    {
+      "path": "benchmarks/lifecycle-logout-regression/README.md",
+      "bytes": 11318,
+      "sha256": "15eb88c31e7d5661b19a3b7352a6179799192fe503985b47dabe748ec4b54488",
+      "gitCommit": "b59ee69806b3d7a6776798f03e3b54a95b6d8870"
+    },
+    {
+      "path": "docs/EVALUATION.md",
+      "bytes": 17492,
+      "sha256": "bf81fd7e2d5c814c74ffdee988f0c75a7b1ce724171e40f5ba0c136de5f900b8",
+      "gitCommit": "b59ee69806b3d7a6776798f03e3b54a95b6d8870"
+    }
+  ],
+  "originalDiagnosticIdentities": [
+    {
+      "path": "p29-shallow-checkout.mjs",
+      "bytes": 3817,
+      "sha256": "113fc45bc5d1e5c328d5b85bda146443f6c57ae92608741109b77568ef46c723"
+    },
+    {
+      "path": "p29-shallow-reconcile.mjs",
+      "bytes": 4186,
+      "sha256": "41927655bde720572e354a7290af091a9b1d64ddf3c11d9a3dd8a8040875e1e6"
+    },
+    {
+      "path": "p29-shallow-diagnostic.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p29-shallow-diagnostic.stderr.log",
+      "bytes": 7202,
+      "sha256": "96c3d90d5a6c2e0ee5d0744e205de780f87904d8d27306df4f237497a81e526c"
+    },
+    {
+      "path": "p29-shallow-loader.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p29-shallow-loader.stderr.log",
+      "bytes": 2651,
+      "sha256": "9087a2d8bd0d7463097fcf4b1947da0a298216380964a0970c53f31a8df2edc0"
+    },
+    {
+      "path": "p29-shallow-reconciliation-final.stdout.log",
+      "bytes": 168,
+      "sha256": "d1985b64a17de129694e8368a86eb9104d055d7bf07e663b28cd86e982714891"
+    },
+    {
+      "path": "p29-shallow-reconciliation-final.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p29-shallow-checkout.json",
+      "bytes": 3904,
+      "sha256": "522a7cfb78a86227ed8bea6e8ced0d88cb98331a7b6c364b55a402b9ce477f0c"
+    }
+  ]
+}

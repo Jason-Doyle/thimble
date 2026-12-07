@@ -2,9 +2,11 @@
 
 Date: 7 December 2026 UTC.
 
-Merge-worthiness: 91/100, conditional on full normal publication-head Linux
-CI and CodeQL. Local and native qualification pass. There is no production
-source, public API, package, dependency, runtime or workflow change.
+Merge-worthiness: 83/100. Defer. Local and native qualification pass, but
+the new ordinary unit fixture cannot load in the normal shallow checkout.
+The earlier conditional 91/100 score is not a completed qualification.
+No feature PR is proposed. There is no production source, public API,
+package, dependency, runtime or workflow change.
 
 The normal immutable-fill regression test previously required every
 historical caller to initiate a remote request before logout. A caller can
@@ -30,7 +32,11 @@ The [original local JSON](results/local-2026-12-07.json) and
 The [per-oracle CSV](results/local-2026-12-07-trials.csv), graphs and
 [qualification manifest](results/qualification-2026-12-07.json) retain the
 derived counts, original attachments, source identities and preparation-log
-identities. No frozen input was repaired and no scored capture was repeated.
+identities. That manifest is the original local/native record, including
+its conditional score and document identities at publication `b59ee69`.
+The [checkout qualification outcome](results/checkout-qualification-2026-12-07.json)
+records the subsequent compatibility blocker and final defer decision.
+No frozen input was repaired and no scored capture was repeated.
 
 The original P20 fixture, protocol, raw data, executables and fixed-count
 qualification remain byte-identical to main. P29 does not rescore that
@@ -170,17 +176,50 @@ current-production coverage claim; existing current-client/cache regressions
 remain in the related and normal suites. The broader runtime/build/package/
 browser/site/container/Kubernetes checks must pass on the exact publication
 head before recommending a merge. Local Node remains 22.22.2; the supported
-site build is required through normal CI, without a shared runtime upgrade.
+site build would be required through normal CI, without a shared runtime upgrade.
+
+### Shallow-checkout blocker
+
+The new unit suite calls `freshApi`, which imports the qualification
+verifier's `products()` loader. That loader reads the archived asset through
+Git at baseline `43255db`, then verifies historical source at `257ed4a`
+and `299a298`. A normal depth-one checkout does not contain those commits.
+The existing workflow uses `actions/checkout@v5` without a depth override;
+its original main-run log records `fetch-depth: 1` and `git fetch --depth=1`.
+
+An isolated depth-one checkout of the exact publication reproduces failure
+in that loader before any ordinary unit case can start. The archived asset
+is present on disk, but Git cannot resolve the requested historical object:
+
+```text
+fatal: path 'benchmarks/immutable-fill-coalescing/results/local-2026-12-04.json' exists on disk, but not in '43255db4bd0db64744ab86f99bea9f87a3e24632'
+```
+
+The loader exits with Node status 1 and Git status 128. All three required
+historical commits are absent. Checked-out source differs only by Windows
+line endings, which are normalised for source identity; those endings do
+not supply missing Git objects. The initial diagnostic matcher assumed a
+different Git error wording, and its first byte check encountered CRLF.
+Both observations and the original loader failure are retained. Reconciliation
+does not rerun or alter the scored candidate.
+
+Full-history local/native success therefore does not qualify normal CI.
+No hosted CI run or feature PR is started after this blocker is established.
+The frozen unit fixture/verifier is not repaired, history is not fetched to
+bypass the normal checkout contract, and no workflow change or recapture is
+made. Canonical documentation promotion is removed. A separate qualification
+would need an ordinary test-loading path that does not require historical
+Git objects.
 
 ## Score and rejection criteria
 
 | Component | Score | Basis |
 | --- | --- | --- |
 | Correctness and fit | 37/40 | Correct valid cancellation classification and stronger rejection/publication checks; test-only scope. |
-| Compatibility and work | 23/25 | No production or archived changes; normal historical logout count becomes a justified bound. |
+| Compatibility and work | 15/25 | No production or archived changes; the new ordinary unit loader requires history absent from normal CI. |
 | Reproduction | 18/20 | Prospective freeze, exact identities/replays and three native engines; original Linux scheduling cause remains unknown. |
 | Simplicity | 13/15 | Small shared assertion and five-line CI integration, with a larger isolated qualification driver. |
-| Total | 91/100 | Above the 85 threshold only if all mandatory publication-head checks pass. |
+| Total | 83/100 | Below the 85 threshold; shallow-checkout compatibility and the full normal-CI gate remain unqualified. |
 
 Reject promotion if valid/invalid classification, complete accepted controls,
 declared reject controls, gate/ledger/cleanup, original/source identities,
