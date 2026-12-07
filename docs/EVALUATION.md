@@ -48,6 +48,14 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
+The [current-checkout immutable-fill regression qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/current-sdk-regression/README.md)
+examines tests importing the current SDK rather than saved executable strings.
+It preserves strict request/publication counts and checks complete caller
+results, errors and index plans. Ordinary Node/browser loading is validated
+in a depth-one checkout before source freeze; historical Git audits remain
+separate qualification tools. This changes test coverage, not database
+behaviour, and leaves archived experimental results unchanged.
+
 For the Node-only local provider, the
 [lexical-prefix qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/local-lexical-prefix-listing/README.md)
 examines partial/exact-file prefixes, same-prefix siblings and raw/scoped
