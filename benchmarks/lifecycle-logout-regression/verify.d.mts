@@ -1,0 +1,10 @@
+import type {Spec,Observation} from "./fixtures.js";
+export function verifyProtocol():Promise<Record<string,unknown>>;
+export function products():Promise<{asset:string;sha256:string;variants:Record<string,{sourceCommit:string;code:string;sha256:string;loaded:Array<{path:string;sha256:string}>}>}>;
+export function freshApi(spec:Spec):Promise<typeof import("../../src/index.js")>;
+export function verifyObservation(row:Observation):true;
+export function specifications():Spec[];
+export function normalised(row:Observation):unknown;
+export function fixtureBundle(commit:string|null):Promise<{code:string;sha256:string;loaded:Array<{path:string;sha256:string}>}>;
+export function sha(body:string|Buffer):string;
+export function git(...args:string[]):Buffer;

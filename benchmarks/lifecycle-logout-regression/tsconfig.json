@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","compilerOptions":{"noEmit":true,"allowImportingTsExtensions":true},"include":["assert-logout.ts","fixtures.ts","native.ts","native.config.ts","baseline-vitest.config.ts","../../tests/lifecycle-logout-regression.test.ts","../../tests/e2e/immutable-fills.spec.ts"]}

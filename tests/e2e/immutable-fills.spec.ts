@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { caseId, nativeSpecs } from "../../benchmarks/immutable-fill-coalescing/fixtures.js";
+import { assertLogoutContract } from "../../benchmarks/lifecycle-logout-regression/assert-logout.js";
 
 const retained = JSON.parse(readFileSync(new URL("../../benchmarks/immutable-fill-coalescing/results/local-2026-12-04.json", import.meta.url), "utf8")) as {
   sourceCommit: string; baseline: string;
@@ -37,6 +38,10 @@ for (const [index, spec] of nativeSpecs().entries()) test(caseId(spec), async ({
     expect(observation.cleanup).toEqual({ empty: true, restored: true });
     expect(observation.inputsUnchanged).toBe(true);
     expect(observation.ownership.detached).toBe(true);
+    if (spec.recipe === "logout-during-fill") {
+      assertLogoutContract(observation, spec.fanout, arm === "baseline" ? "historical-p20" : "qualified-p20");
+      continue;
+    }
     const counts = protocol.expectedExerciseWork[spec.recipe]![arm]!.map((value) => value === "fanout" ? spec.fanout : value);
     expect([observation.work.exercise.remoteAttempts, observation.work.exercise.publications]).toEqual(counts);
     expect(observation.work.exercise.persistentSets).toBe(counts[1]);
