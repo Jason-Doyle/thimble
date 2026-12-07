@@ -21,6 +21,11 @@ for the document, restore, purge, and quiescent-maintenance boundaries.
 The reserved field `__thimbleTombstone` cannot be supplied by application
 documents.
 
+Restore and purge compare timestamp instants at JavaScript Date's
+millisecond precision, including offsets in imported tombstones. Stored
+timestamp text is not rewritten. This protects existing retained records without
+re-import, but cannot recover content already removed by earlier maintenance.
+
 ## Scope erasure
 
 An administrator can tombstone every live document in selected collections

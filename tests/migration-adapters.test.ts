@@ -33,6 +33,42 @@ describe("migration adapters", () => {
     expect(JSON.parse(recordsToJson(records))).toEqual(records);
   });
 
+  it.each(["constructor", "__proto__"])(
+    "exports blank cells for a missing own %s field",
+    (field) => {
+      const records = JSON.parse(
+        `[{"id":"one","${field}":"kept"},{"id":"two"}]`,
+      );
+      const roundTrip = recordsFromCsv(recordsToCsv(records));
+      expect(roundTrip[0]![field]).toBe("kept");
+      expect(roundTrip[1]![field]).toBe("");
+    },
+  );
+
+  it.each(["\n", "\r\n", ""])(
+    "preserves a quoted trailing carriage return with record ending %j",
+    (ending) => {
+      const csv = `id,text${ending || "\n"}row,"value\r"${ending}`;
+      expect(recordsFromCsv(csv)).toEqual([
+        { id: "row", text: "value\r" },
+      ]);
+    },
+  );
+
+  it("preserves carriage returns in document IDs through its own CSV writer", () => {
+    const records = [{ id: "row\r" }];
+    expect(recordsFromCsv(recordsToCsv(records))).toEqual(records);
+  });
+
+  it("does not include CRLF record delimiters in unquoted or quoted values", () => {
+    expect(
+      recordsFromCsv('id,title\r\none,plain\r\ntwo,"quoted"\r\n'),
+    ).toEqual([
+      { id: "one", title: "plain" },
+      { id: "two", title: "quoted" },
+    ]);
+  });
+
   it("round-trips the lossless SQLite document table", async () => {
     const directory = await mkdtemp(
       path.join(os.tmpdir(), "thimbledb-sqlite-"),

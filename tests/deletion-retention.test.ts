@@ -2,8 +2,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import type { ObjectStore } from "../src/core.js";
 import { ContentAddressedTrieEngine } from "../src/engines/content-trie.js";
 import { ImmutableSnapshotEngine } from "../src/engines/immutable-snapshot.js";
+import {
+  createArchiveCollection,
+  parseArchiveCollection,
+} from "../src/migration/archive.js";
 import { LocalObjectStore, PrefixObjectStore } from "../src/stores.js";
 
 const day = 24 * 60 * 60 * 1_000;
@@ -159,6 +164,158 @@ describe("immutable snapshot deletion retention", () => {
     }
   });
 });
+
+const retentionEngines = [
+  {
+    layout: "trie",
+    create: (store: ObjectStore) =>
+      new ContentAddressedTrieEngine(store, 40, undefined, true),
+  },
+  {
+    layout: "snapshot",
+    create: (store: ObjectStore) =>
+      new ImmutableSnapshotEngine(store, 40, undefined, true),
+  },
+];
+
+const retentionDates = [
+  {
+    format: "negative offset",
+    restoreUntil: "2026-12-01T00:00:00-10:00",
+    purgeAfter: "2026-12-01T01:00:00-10:00",
+  },
+  {
+    format: "positive offset",
+    restoreUntil: "2026-12-01T20:00:00+10:00",
+    purgeAfter: "2026-12-01T21:00:00+10:00",
+  },
+  {
+    format: "UTC without fractional seconds",
+    restoreUntil: "2026-12-01T10:00:00Z",
+    purgeAfter: "2026-12-01T11:00:00Z",
+  },
+  {
+    format: "canonical UTC",
+    restoreUntil: "2026-12-01T10:00:00.000Z",
+    purgeAfter: "2026-12-01T11:00:00.000Z",
+  },
+];
+
+describe.each(retentionEngines)(
+  "$layout imported retention instants",
+  ({ layout, create }) => {
+    it.each(retentionDates)(
+      "honours $format deadlines without rewriting stored dates",
+      async ({ restoreUntil, purgeAfter }) => {
+        const directory = await mkdtemp(
+          path.join(os.tmpdir(), `thimbledb-retention-instants-${layout}-`),
+        );
+        try {
+          const engine = create(new LocalObjectStore(directory));
+          const document = { id: "one", value: "retained" };
+          const archive = await createArchiveCollection(
+            "products",
+            "collections/public--products.ndjson",
+            [
+              {
+                id: document.id,
+                __thimbleTombstone: {
+                  deletedAt: "2026-11-01T10:00:00.000Z",
+                  restoreUntil,
+                  purgeAfter,
+                },
+                document,
+              },
+            ],
+            true,
+          );
+          const records = await parseArchiveCollection(
+            archive.manifest,
+            archive.ndjson,
+          );
+          await engine.replaceStored("products", records);
+          await expect(
+            engine.purgeDeleted(
+              "products",
+              new Date("2026-12-01T02:00:00.000Z"),
+            ),
+          ).resolves.toBe(0);
+          await engine.compact("products");
+          await expect(engine.exportStored("products")).resolves.toEqual(records);
+          await expect(
+            engine.restore(
+              "products",
+              "one",
+              new Date("2026-12-01T10:00:00.001Z"),
+            ),
+          ).resolves.toBeNull();
+          await expect(
+            engine.restore(
+              "products",
+              "one",
+              new Date("2026-12-01T10:00:00.000Z"),
+            ),
+          ).resolves.toEqual(document);
+          await engine.replaceStored("products", records);
+          await expect(
+            engine.purgeDeleted(
+              "products",
+              new Date("2026-12-01T10:59:59.999Z"),
+            ),
+          ).resolves.toBe(0);
+          await expect(
+            engine.purgeDeleted(
+              "products",
+              new Date("2026-12-01T11:00:00.000Z"),
+            ),
+          ).resolves.toBe(1);
+          await engine.compact("products");
+          await expect(engine.exportStored("products")).resolves.toEqual([]);
+        } finally {
+          await rm(directory, { recursive: true, force: true });
+        }
+      },
+    );
+
+    it("does not restore or purge records with an unreadable stored deadline", async () => {
+      const directory = await mkdtemp(
+        path.join(os.tmpdir(), `thimbledb-retention-invalid-${layout}-`),
+      );
+      try {
+        const engine = create(new LocalObjectStore(directory));
+        const records = [
+          {
+            id: "one",
+            __thimbleTombstone: {
+              deletedAt: "2026-11-01T10:00:00.000Z",
+              restoreUntil: "invalid",
+              purgeAfter: "invalid",
+            },
+            document: { id: "one", value: "retained" },
+          },
+        ];
+        await engine.replaceStored("products", records);
+        await expect(
+          engine.restore(
+            "products",
+            "one",
+            new Date("2026-12-01T02:00:00.000Z"),
+          ),
+        ).resolves.toBeNull();
+        await expect(
+          engine.purgeDeleted(
+            "products",
+            new Date("2026-12-01T02:00:00.000Z"),
+          ),
+        ).resolves.toBe(0);
+        await engine.compact("products");
+        await expect(engine.exportStored("products")).resolves.toEqual(records);
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    });
+  },
+);
 
 async function engineFixture(label: string): Promise<{
   engine: ContentAddressedTrieEngine;
