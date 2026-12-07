@@ -48,6 +48,15 @@ remain independent. See the [local request-count qualification](https://github.c
 for exact tables, raw evidence, browser coverage and workload limits. Those
 measurements do not establish cloud latency or production savings.
 
+The [lifecycle-aware logout assertion qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/lifecycle-logout-regression/README.md)
+examines normal regression assertions when logout cancels callers before
+remote admission. It requires every caller to reject and prohibits cache
+publication, while retaining exact non-logout counts. Controlled schedules
+and labelled synthetic oracle faults establish classification behaviour;
+they are not production incidents or performance measurements.
+Archived P20/P28 results remain unchanged, and the original Linux WebKit
+scheduling cause is not established.
+
 For the Node-only local provider, the
 [lexical-prefix qualification](https://github.com/Jason-Doyle/thimble/blob/main/benchmarks/local-lexical-prefix-listing/README.md)
 examines partial/exact-file prefixes, same-prefix siblings and raw/scoped

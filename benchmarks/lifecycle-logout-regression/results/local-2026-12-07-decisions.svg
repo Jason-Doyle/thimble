@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img">
+<title>Logout oracle classification accuracy</title>
+<desc>Correct classification of36 real valid inputs and54 labelled synthetic faults.</desc>
+<text x="10" y="24" font-size="18">Logout oracle classification accuracy</text>
+<text x="10" y="48" font-size="12">Blue: legacy. Green: lifecycle.</text>
+<rect data-group="valid" data-series="legacy" data-count="24" x="340" y="90" width="266.67" height="12" fill="#4267a4"/><text x="10" y="102" font-size="12">valid: legacy 24</text>
+<rect data-group="valid" data-series="lifecycle" data-count="36" x="340" y="106" width="400.00" height="12" fill="#24834b"/><text x="10" y="118" font-size="12">valid: lifecycle 36</text>
+<rect data-group="invalid" data-series="legacy" data-count="30" x="340" y="160" width="333.33" height="12" fill="#4267a4"/><text x="10" y="172" font-size="12">invalid: legacy 30</text>
+<rect data-group="invalid" data-series="lifecycle" data-count="54" x="340" y="176" width="600.00" height="12" fill="#24834b"/><text x="10" y="188" font-size="12">invalid: lifecycle 54</text>
+<text x="10" y="320" font-size="12">Oracle decisions, not runtime performance; fault observations are not product executions.</text>
+</svg>

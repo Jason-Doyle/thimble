@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img">
+<title>Remote attempts under explicit admission schedules</title>
+<desc>Archived product variants under controlled cancellation; no P29 production code change.</desc>
+<text x="10" y="24" font-size="18">Remote attempts under explicit admission schedules</text>
+<text x="10" y="48" font-size="12">Blue: historical-p20. Green: qualified-p20.</text>
+<rect data-group="fanout2" data-series="historical-p20" data-count="9" x="340" y="90" width="94.74" height="12" fill="#4267a4"/><text x="10" y="102" font-size="12">fanout2: historical-p20 9</text>
+<rect data-group="fanout2" data-series="qualified-p20" data-count="6" x="340" y="106" width="63.16" height="12" fill="#24834b"/><text x="10" y="118" font-size="12">fanout2: qualified-p20 6</text>
+<rect data-group="fanout8" data-series="historical-p20" data-count="57" x="340" y="160" width="600.00" height="12" fill="#4267a4"/><text x="10" y="172" font-size="12">fanout8: historical-p20 57</text>
+<rect data-group="fanout8" data-series="qualified-p20" data-count="12" x="340" y="176" width="126.32" height="12" fill="#24834b"/><text x="10" y="188" font-size="12">fanout8: qualified-p20 12</text>
+<text x="10" y="320" font-size="12">Scheduled interface counts, not a P29 performance comparison, CPU, heap, latency or throughput.</text>
+</svg>
