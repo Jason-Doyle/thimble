@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","compilerOptions":{"noEmit":true,"allowImportingTsExtensions":true},"include":["cases.ts","native.ts","native.config.ts","../../tests/helpers/immutable-fill-contract.ts","../../tests/browser-immutable-fills.test.ts","../../tests/e2e/immutable-fills.spec.ts"]}
