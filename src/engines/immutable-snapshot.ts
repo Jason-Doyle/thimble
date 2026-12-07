@@ -163,8 +163,10 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
       if (
         !document ||
         !isTrieTombstone(document) ||
-        document.__thimbleTombstone.restoreUntil <
-          now.toISOString()
+        !(
+          Date.parse(document.__thimbleTombstone.restoreUntil) >=
+          now.getTime()
+        )
       ) {
         return { changed: false, result: null };
       }
@@ -217,8 +219,8 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
       for (const [id, document] of Object.entries(current)) {
         if (
           isTrieTombstone(document) &&
-          document.__thimbleTombstone.purgeAfter <=
-            now.toISOString()
+          Date.parse(document.__thimbleTombstone.purgeAfter) <=
+            now.getTime()
         ) {
           delete current[id];
           purged += 1;

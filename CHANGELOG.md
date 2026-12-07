@@ -6,6 +6,16 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Fixed retained-deletion deadlines being compared as text in trie and
+  snapshot collections. Existing imported timestamps with offsets or
+  different fractional precision now use their actual instants for restore
+  and purge decisions. Stored timestamps and archive checksums are unchanged.
+
+- Fixed CSV migration exports fabricating values for missing prototype-named
+  fields and CSV imports stripping carriage returns from quoted data,
+  including document IDs. Missing fields export as blank cells, and CRLF
+  record delimiters remain separate from quoted content.
+
 - Matched local object listings by lexical key prefix, including partial names,
   same-prefix siblings and exact files. Append `/` for directory-boundary
   matching. Traversal prunes unrelated subtrees and retains staging-file and

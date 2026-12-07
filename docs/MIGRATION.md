@@ -65,6 +65,11 @@ npx thimbledb export `
 
 Add `--include-deleted` only when retained tombstones are required.
 
+Retained-deletion deadlines are interpreted as instants at JavaScript Date's
+millisecond precision, including valid ISO 8601 offsets. Import preserves the
+timestamp strings and archive checksums. Existing imported records use the
+same instant-based restore and purge decisions without re-import.
+
 Validate the archive:
 
 ```powershell
@@ -147,6 +152,11 @@ npx thimbledb ingest `
 
 CSV fields are imported as strings. Use JSON when types, arrays, or nested
 objects must be preserved.
+
+Quoted carriage returns and line feeds are preserved, including in document
+IDs. CRLF record delimiters are not field content. A column absent from an
+exported record produces a blank cell; inherited properties such as
+`constructor` and `__proto__` are not exported as values.
 
 ## SQLite into ThimbleDB
 

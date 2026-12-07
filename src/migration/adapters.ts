@@ -2,6 +2,7 @@ import type {
   JsonDocument,
   JsonValue,
 } from "../core.js";
+import { ownValue } from "../shared-utils.js";
 
 export function recordsFromJson(
   value: unknown,
@@ -95,7 +96,7 @@ export function recordsToCsv(
     ...records.map((record) =>
       fields
         .map((field) =>
-          csvCell(csvValue(record[field])),
+          csvCell(csvValue(ownValue(record, field))),
         )
         .join(","),
     ),
@@ -239,8 +240,13 @@ function parseCsv(input: string): string[][] {
     } else if (character === ",") {
       row.push(cell);
       cell = "";
+    } else if (
+      character === "\r" &&
+      (input[index + 1] === "\n" || index === input.length - 1)
+    ) {
+      continue;
     } else if (character === "\n") {
-      row.push(cell.replace(/\r$/, ""));
+      row.push(cell);
       rows.push(row);
       row = [];
       cell = "";
@@ -252,7 +258,7 @@ function parseCsv(input: string): string[][] {
     throw new Error("CSV migration input has an unterminated quote");
   }
   if (cell.length > 0 || row.length > 0) {
-    row.push(cell.replace(/\r$/, ""));
+    row.push(cell);
     rows.push(row);
   }
   return rows;

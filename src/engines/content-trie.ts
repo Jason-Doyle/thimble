@@ -285,7 +285,10 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       if (
         !current ||
         !isTrieTombstone(current) ||
-        current.__thimbleTombstone.restoreUntil < now.toISOString()
+        !(
+          Date.parse(current.__thimbleTombstone.restoreUntil) >=
+          now.getTime()
+        )
       ) {
         return null;
       }
@@ -373,7 +376,8 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       const expired = documents.filter(
         (document): document is TrieTombstone =>
           isTrieTombstone(document) &&
-          document.__thimbleTombstone.purgeAfter <= now.toISOString(),
+          Date.parse(document.__thimbleTombstone.purgeAfter) <=
+            now.getTime(),
       );
       if (expired.length === 0) {
         return 0;
