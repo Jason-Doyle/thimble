@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" role="img">
+<title>Current-SDK exercise interfaces</title>
+<desc>Six actual current-source cases per recipe. Synthetic faults are excluded.</desc>
+<text x="10" y="24" font-size="18">Current-SDK exercise interfaces</text>
+<text x="10" y="48" font-size="12">Blue: remote requests. Green: completed publications. No saved-SDK performance comparison.</text>
+<rect data-recipe="publication-gap" data-metric="remoteAttempts" data-count="6" x="380" y="85" width="130.00" height="11" fill="#4267a4"/><text x="10" y="97" font-size="12">publication-gap: remoteAttempts 6</text>
+<rect data-recipe="publication-gap" data-metric="publications" data-count="6" x="380" y="99" width="130.00" height="11" fill="#24834b"/><text x="10" y="111" font-size="12">publication-gap: publications 6</text>
+<rect data-recipe="remote-overlap" data-metric="remoteAttempts" data-count="6" x="380" y="145" width="130.00" height="11" fill="#4267a4"/><text x="10" y="157" font-size="12">remote-overlap: remoteAttempts 6</text>
+<rect data-recipe="remote-overlap" data-metric="publications" data-count="6" x="380" y="159" width="130.00" height="11" fill="#24834b"/><text x="10" y="171" font-size="12">remote-overlap: publications 6</text>
+<rect data-recipe="sequential-cold" data-metric="remoteAttempts" data-count="30" x="380" y="205" width="650.00" height="11" fill="#4267a4"/><text x="10" y="217" font-size="12">sequential-cold: remoteAttempts 30</text>
+<rect data-recipe="sequential-cold" data-metric="publications" data-count="30" x="380" y="219" width="650.00" height="11" fill="#24834b"/><text x="10" y="231" font-size="12">sequential-cold: publications 30</text>
+<rect data-recipe="warm-hit" data-metric="remoteAttempts" data-count="0" x="380" y="265" width="0.00" height="11" fill="#4267a4"/><text x="10" y="277" font-size="12">warm-hit: remoteAttempts 0</text>
+<rect data-recipe="warm-hit" data-metric="publications" data-count="0" x="380" y="279" width="0.00" height="11" fill="#24834b"/><text x="10" y="291" font-size="12">warm-hit: publications 0</text>
+<rect data-recipe="different-keys" data-metric="remoteAttempts" data-count="30" x="380" y="325" width="650.00" height="11" fill="#4267a4"/><text x="10" y="337" font-size="12">different-keys: remoteAttempts 30</text>
+<rect data-recipe="different-keys" data-metric="publications" data-count="30" x="380" y="339" width="650.00" height="11" fill="#24834b"/><text x="10" y="351" font-size="12">different-keys: publications 30</text>
+<rect data-recipe="different-clients" data-metric="remoteAttempts" data-count="30" x="380" y="385" width="650.00" height="11" fill="#4267a4"/><text x="10" y="397" font-size="12">different-clients: remoteAttempts 30</text>
+<rect data-recipe="different-clients" data-metric="publications" data-count="30" x="380" y="399" width="650.00" height="11" fill="#24834b"/><text x="10" y="411" font-size="12">different-clients: publications 30</text>
+<rect data-recipe="remote-failure-retry" data-metric="remoteAttempts" data-count="12" x="380" y="445" width="260.00" height="11" fill="#4267a4"/><text x="10" y="457" font-size="12">remote-failure-retry: remoteAttempts 12</text>
+<rect data-recipe="remote-failure-retry" data-metric="publications" data-count="6" x="380" y="459" width="130.00" height="11" fill="#24834b"/><text x="10" y="471" font-size="12">remote-failure-retry: publications 6</text>
+<rect data-recipe="logout-during-fill" data-metric="remoteAttempts" data-count="6" x="380" y="505" width="130.00" height="11" fill="#4267a4"/><text x="10" y="517" font-size="12">logout-during-fill: remoteAttempts 6</text>
+<rect data-recipe="logout-during-fill" data-metric="publications" data-count="0" x="380" y="519" width="0.00" height="11" fill="#24834b"/><text x="10" y="531" font-size="12">logout-during-fill: publications 0</text>
+<text x="10" y="650" font-size="12">Recorded interfaces, not latency, throughput, heap or production savings.</text>
+</svg>

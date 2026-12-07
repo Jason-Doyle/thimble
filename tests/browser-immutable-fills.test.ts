@@ -1,36 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import * as api from "../src/index.js";
-import { nativeSpecs, runCase } from "../benchmarks/immutable-fill-coalescing/fixtures.js";
+import { caseId, nativeSpecs, runCase, type Observation } from "../benchmarks/immutable-fill-coalescing/fixtures.js";
+import { faults, faultSpec, mutate } from "../benchmarks/current-sdk-regression/cases.js";
+import { assertImmutableFillContract } from "./helpers/immutable-fill-contract.js";
 
 describe("immutable fill publication", () => {
-  it.each(nativeSpecs().filter((spec) => spec.fanout === 8))(
-    "$recipe/$path",
-    async (spec) => {
-      const row = await runCase(api, spec);
-      expect(row.fatal, JSON.stringify(row.fatal)).toBeNull();
-      expect(row.cleanup).toEqual({ empty: true, restored: true });
-      expect(row.inputsUnchanged).toBe(true);
-      expect(row.ownership.detached).toBe(true);
-      const expected = {
-        "publication-gap": [1, 1], "remote-overlap": [1, 1],
-        "sequential-cold": [8, 8], "warm-hit": [0, 0],
-        "different-keys": [8, 8], "different-clients": [8, 8],
-        "remote-failure-retry": [2, 1], "logout-during-fill": [1, 0],
-      }[spec.recipe]!;
-      expect([row.work.exercise.remoteAttempts, row.work.exercise.publications]).toEqual(expected);
-      expect(row.work.exercise.persistentSets).toBe(expected[1]);
-      const fulfilled = row.outcomes.filter((outcome) => outcome.status === "fulfilled");
-      expect(fulfilled).toHaveLength(spec.recipe === "logout-during-fill" ? 0 : spec.recipe === "remote-failure-retry" ? 1 : 8);
-      for (const outcome of fulfilled) {
-        const document = row.fixtures[outcome.owner]!.document;
-        expect(outcome.value).toEqual(spec.path === "index-covered" ? {
-          documents: [{ id: document.id, label: document.label }],
-          plan: "index", indexName: "by-kind", scannedDocuments: 1,
-        } : document);
-      }
-    },
-    30_000,
-  );
+  const observations = new Map<string, Observation>();
+  beforeAll(async () => {
+    for (const spec of nativeSpecs()) observations.set(caseId(spec), await runCase(api, spec));
+  }, 60_000);
+  it.each(nativeSpecs())("$recipe/$path/$fanout", (spec) => {
+    expect(() => assertImmutableFillContract(observations.get(caseId(spec))!, spec)).not.toThrow();
+  });
+  it.each(faults)("rejects an invalid current observation: %s", (fault) => {
+    const spec = faultSpec(fault), row = mutate(observations.get(caseId(spec))!, fault);
+    expect(() => assertImmutableFillContract(row, spec)).toThrow();
+  });
 
   it.each(["none", "locations"] as const)("refetches settled snapshot fills under %s policy", async (policy) => {
     const collection = "notes", hash = "d".repeat(64), document = { id: "record", label: { count: 1 } };

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "experiment": "P30: Current-checkout immutable-fill regression coverage",
+  "baseline": "43255db4bd0db64744ab86f99bea9f87a3e24632",
+  "baselineChecks": {"ci":47611609727,"codeql":47611609808,"allOwnChecksPassed":true},
+  "parked": {"P29":"4174201c51c2a19915b79381df5a8af794dc9671","P28":"e6cf6be19e7befce38f7f28692628705cca883c9"},
+  "publicationRule": "Publish before test edits. A preparation snapshot is explicitly not frozen: prove ordinary tests and the exact browser test file work in a depth-one checkout before declaring source frozen. Then execute authoritative protocol/cohort/source/format preflight, publish the final frozen source and run one scored local capture and one scored native invocation. Preserve every original attempt; no frozen repair or scored recapture.",
+  "discovery": {
+    "browser": "The normal immutable-fill browser suite routes saved P20 historical/qualified executable strings rather than importing current src/index.ts.",
+    "provenance": "Five of the nineteen saved qualified-product project module hashes differ from main: browser cache/client/remote-reader and both engines. This is target identity, not a branch-coverage or defect-incidence measurement.",
+    "unit": "Existing current-SDK immutable-fill unit tests pass28/28, including24 fanout8 recipe/path cases plus four policy/authorisation cases.",
+    "ci": "Normal checkout fetches one commit. P29's Git-history-dependent ordinary fixture is parked unchanged; P30 ordinary tests must not import qualification/history loaders.",
+    "industry": "Playwright recommends isolated behavioural tests; actions/checkout documents a single commit by default. Existing own-field browser regressions already import /src/index.ts."
+  },
+  "hypothesis": "Run the ordinary immutable-fill browser regression suite once against the current checked-out SDK, using shared strict work and public-outcome assertions with the current Node suite. Remove saved-SDK replay from the ordinary test only; preserve archived experiments and their original qualification.",
+  "scope": {
+    "production": [],
+    "existingTests": ["tests/e2e/immutable-fills.spec.ts","tests/browser-immutable-fills.test.ts"],
+    "ordinaryHelper": "tests/helpers/immutable-fill-contract.ts",
+    "change": "Browser tests import /src/index.ts and use JSON text transport. Node tests import ../src/index.js directly, cover both fanouts and six focused oracle faults. A small pure shared assertion checks common invariants, current work counts, every caller/result/error and projected index results.",
+    "preserve": ["All production, package, dependency, runtime and workflow bytes", "All archived P20 fixture/protocol/collector/verifier/raw/executable bytes", "Parked P29/P28/P26/P24/P22/P19/P7 refs, artifacts and scores", "Existing Node policy and401/403 cases", "Strict qualified-product work counts for every recipe, including exactly1 remote read and0 publications for logout"],
+    "ordinaryBoundary": "Ordinary unit/browser tests read only current source and checked-in fixture modules. No historical Git commits, saved SDK assets, qualification verifier or history loader may be required. Qualification-only Git source audits remain separate.",
+    "excluded": ["Production behaviour or public API/options/default/format changes", "Weakening count bounds, skipping tests, changing retries or adding scheduling sleeps", "Requalifying or repairing archived P20/P28/P29 campaigns", "Workflow history-depth changes, shared runtime/tool upgrades, infrastructure/MCP/deployment/release changes"]
+  },
+  "matrix": {
+    "recipes": ["publication-gap","remote-overlap","sequential-cold","warm-hit","different-keys","different-clients","remote-failure-retry","logout-during-fill"],
+    "paths": ["snapshot-point","trie-point","index-covered"],
+    "fanouts": [2,8],
+    "payload": "multibyte",
+    "replicate": 0,
+    "actualCurrentCases": 48,
+    "syntheticFaults": ["wrong-document","wrong-index-plan","fulfilled-logout","logout-publication","missing-caller","extra-remote"],
+    "syntheticFaultCases": 6,
+    "localInputs": 54,
+    "localOracleRows": 108,
+    "legacyComparator": "Only the existing browser candidate-arm common/exact-work assertions, evaluated on the same recorded inputs. This is not a replay or rescore of the archived P20 experiment.",
+    "expectedClassifications": {"legacyQualifiedBrowserAssertions":50,"currentSharedAssertions":54,"completeAcceptedControls":48,"decisionOnlyRejectControls":2,"additionalRejectedFaults":4},
+    "ordinaryFocusedCases": 58,
+    "native": {"engines":["chromium","firefox","webkit"],"tests":144,"originalObservations":144,"workers":3,"retries":0,"testFile":"tests/e2e/immutable-fills.spec.ts"},
+    "driver": "Reuse unchanged P20 fixture runCase/nativeSpecs with current SDK exports, preserving explicit existing gates and metadata clock. Native qualification imports the actual changed ordinary browser test file; only localhost asset routes substitute a current-worktree SDK bundle and unchanged fixture bundle for the normal Vite source URLs.",
+    "faultMeaning": "Six separately labelled observation mutations test assertion sensitivity. They are not real product executions or production-defect evidence.",
+    "capture": "Complete spec, current SDK/driver module identities, full fixture observation/ledger/clones/caller results/work, strong/legacy oracle decisions, JSON-data sentinel, transport provenance, globals and cleanup. No current-source target may be replaced by an archived SDK executable.",
+    "derivatives": "Per-input/oracle CSV, valid/fault classification graph and explicitly labelled current-SDK exercise request/publication counts by recipe. No performance benefit is inferred."
+  },
+  "preparation": {
+    "mustPrecedeFreeze": true,
+    "snapshot": "Commit a clearly labelled non-frozen preparation snapshot after implementation. Make an isolated --depth=1 --no-local clone of that snapshot; verify baseline and archived historical commits are absent.",
+    "dependencies": "Reuse already-installed dependencies through an owned node_modules junction. Do not reinstall or upgrade shared dependencies. Remove only the junction itself during cleanup.",
+    "ordinaryUnit": "Run all58 affected ordinary Node tests from the shallow checkout using its own current source/configuration. No history fetch or qualified-helper import is permitted.",
+    "ordinaryBrowser": "Run all144 cases of the exact changed ordinary browser test from the shallow checkout through serverless current-source asset routing, all three engines, no retries/skips. Preparation results are separately labelled and not scored.",
+    "dependencyAudit": "Build/inspect the ordinary Node project import graph with the framework external. Require current src/index.ts, unchanged fixture and pure assertion; reject qualification/history-loader or saved-SDK asset dependencies.",
+    "identity": "Normalise CRLF only for source identity, record actual bytes, and preserve failed preparation attempts. Do not broaden the workflow or fetch old commits to make preparation pass."
+  },
+  "contracts": {
+    "currentTarget": "All project source modules executed by the qualified SDK bundle match the current frozen checkout. Normal browser code imports /src/index.ts, ordinary Node code imports ../src/index.js, and neither uses saved P20 SDK code.",
+    "strictWork": "Current counts retain the prior qualified-P20 tuple: publication-gap1/1; remote-overlap1/1; sequential-cold, different-keys and different-clients fanout/fanout; warm-hit0/0; remote-failure-retry2/1; logout1/0. Exercise persistent sets equal completed publications.",
+    "outcomes": "Every expected unique caller/round/owner is present. Positive reads and index projections match fixture data. Logout rejects all callers with the source-defined logout error. Remote-failure-retry rejects every initial caller with503 and permits only the declared successful retry.",
+    "common": "Fatal null, cache cleanup empty/restored, preserved inputs and detached ownership. Native envelopes also restore Date.now, navigator.locks and structuredClone and preserve an own __proto__ JSON-data sentinel.",
+    "oracles": "All48 real cases accepted and all6 synthetic faults rejected by the shared assertion. The legacy browser candidate-arm assertions accept four invalid semantic faults and reject two count faults; expected accuracy50/54 versus54/54.",
+    "controls": "Forty-eight complete accepted controls use the same immutable observations and ledgers. Two count faults preserve rejection decision only, not diagnostic text or CPU work.",
+    "native": "All144 actual current-SDK observations satisfy strict work/outcome/common/provenance contracts. Windows browser observations establish no Linux/Safari/cloud performance equivalence."
+  },
+  "verification": {
+    "source": "Freeze root src/tests, root manifests/configuration, new experiment scripts/configs/attributes and the unchanged P20 fixture/protocol/retained metadata asset. Production changes must remain zero.",
+    "beforeFreeze": "Pass shallow ordinary-unit/browser preparation, import-graph audit, root/Studio/Worker/experiment types and targeted regressions. Execute the current authoritative protocol guard, independent cohort, current-source identity and candidate-only CSV/SVG checks.",
+    "local": "Independently verify expected specifications, every classification/mutation/control, complete observations/ledgers, current module hashes and exact-Git frozen inputs. Replay all48 actual Node cases with declared global-interleaving normalisation; reconcile every CSV cell and both graphs.",
+    "native": "One scored invocation, exact normal browser test file, routed secure localhost assets without a server or real network. Encode JSON inside page.evaluate and parse once. Retain all original results/attachments, source identities and exact cohort reconciliation.",
+    "liveness": "Keep existing owned fixture barrier bounds and cleanup. Use a15-minute global native limit; release/settle owned work, restore globals and close browser contexts. Never touch shared user data or start the default data-clearing e2e server.",
+    "ci": "After qualification, require full normal exact-publication-head Linux CI and CodeQL, every job/step and all affected current-SDK cases. Shallow preparation does not replace this gate."
+  },
+  "hardGates": ["Ordinary58-case unit and144-case exact-browser preparation pass in a depth-one checkout before freeze without fetching history", "All54 local shared classifications,48 real strict contracts,6 fault labels and48accepted/2decision-only controls reconcile", "All144 scored native observations pass with no skips/retries/flakes", "Every current SDK module/source input/original/derivative and target identity reconciles; ordinary dependency graph excludes qualification/history/saved SDK loaders", "No production, archived, parked-series, dependency, runtime or workflow change", "Full exact-head normal Linux CI/CodeQL and all PR checks pass before merge recommendation"],
+  "limits": {"maximumRunMinutes":15,"maximumRawBytes":67108864,"maximumLocalRows":108,"maximumNativeTests":144,"maximumProductionModules":0},
+  "score": {"threshold":85,"correctnessAndFit":40,"compatibilityAndWork":25,"reproduction":20,"simplicity":15,"rule":"Score after qualification; all hard gates mandatory. Disclose test-only scope, changed target identity, synthetic faults, archived results unchanged and unmeasured runtime or future-flakiness benefits."},
+  "sources": [
+    {"url":"https://playwright.dev/docs/best-practices#test-user-visible-behavior","checked":"2026-12-07","application":"Exercise the implementation developers currently ship and assert observable results rather than only fixed saved code."},
+    {"url":"https://playwright.dev/docs/best-practices#make-tests-as-isolated-as-possible","checked":"2026-12-07","application":"Use isolated browser contexts and controlled owned fixture state."},
+    {"url":"https://raw.githubusercontent.com/actions/checkout/v5/README.md","checked":"2026-12-07","application":"The default checkout fetches one commit. Ordinary test loading must work with that contract; no workflow-depth expansion."}
+  ]
+}
