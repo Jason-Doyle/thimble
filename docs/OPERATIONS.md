@@ -26,6 +26,11 @@ and disables mappings that do not already contain an external identity.
 
 ## Key rotation
 
+Key rotation applies only to encrypted scopes. The unencrypted public scope
+has no encryption key to rotate; `migrate:keys` rejects it before opening the
+data store. Public layout migration and retention maintenance preserve the
+unencrypted format.
+
 Normal scope rotation:
 
 1. Set `THIMBLE_KEY_VERSION` to the new write version.

@@ -844,8 +844,9 @@ export class ThimbleClient {
     return this.mutateDocument(
       "POST",
       collection,
-      `${id}/restore`,
+      id,
       "{}",
+      "restore",
     );
   }
 
@@ -1498,8 +1499,9 @@ export class ThimbleClient {
   private async mutateDocument(
     method: "DELETE" | "POST",
     collection: string,
-    routeId: string,
+    id: string,
     body: string,
+    action?: "restore",
   ): Promise<TrieReadBundle> {
     await this.ensureLayoutCurrent(true);
     const generation = this.currentGeneration();
@@ -1508,10 +1510,7 @@ export class ThimbleClient {
       this.options.fetchImplementation ?? fetch;
     const response = await fetchImplementation.call(
       globalThis,
-      `${baseUrl}/api/collections/${encodeURIComponent(collection)}/documents/${routeId
-        .split("/")
-        .map((segment) => encodeURIComponent(segment))
-        .join("/")}`,
+      `${baseUrl}/api/collections/${encodeURIComponent(collection)}/documents/${encodeURIComponent(id)}${action ? `/${action}` : ""}`,
       {
         method,
         credentials: "same-origin",

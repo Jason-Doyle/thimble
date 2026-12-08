@@ -25,11 +25,13 @@ const collections = required("THIMBLE_COLLECTIONS")
   .map((value) => value.trim())
   .filter(Boolean);
 const prefix = process.env.THIMBLE_PREFIX ?? "demo";
+const encrypted = scopeId !== "public";
+const versions = encrypted ? configuredVersions() : [1];
 const materials = await Promise.all(
-  configuredVersions().map((keyVersion) =>
+  versions.map((keyVersion) =>
     loadScopeMaterial({
       scopeId,
-      encrypted: true,
+      encrypted,
       keyVersion,
       local: provider === "local",
     }),
@@ -45,18 +47,23 @@ const store = new EnvelopeObjectStore(
     ),
     scopePrefix,
   ),
-  {
-    key: writeMaterial.key!,
-    keyId: writeMaterial.keyId!,
-    decryptionKeys: new Map(
-      materials.map(
-        (material) =>
-          [material.keyId!, material.key!] as const,
-      ),
-    ),
-    compression: "gzip",
-    objectKeyPrefix: scopePrefix,
-  },
+  encrypted
+    ? {
+        key: writeMaterial.key!,
+        keyId: writeMaterial.keyId!,
+        decryptionKeys: new Map(
+          materials.map(
+            (material) =>
+              [material.keyId!, material.key!] as const,
+          ),
+        ),
+        compression: "gzip",
+        objectKeyPrefix: scopePrefix,
+      }
+    : {
+        compression: "gzip",
+        objectKeyPrefix: scopePrefix,
+      },
 );
 const indexes = parseIndexConfiguration(
   process.env.THIMBLE_COLLECTION_INDEXES,

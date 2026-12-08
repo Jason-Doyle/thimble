@@ -395,6 +395,7 @@ async function importArchive(
           archiveCollectionKey(scope.scopeId, collection.name),
         )!;
         const engine = runtime.engine(collection.name);
+        await engine.assertIndexConfiguration(collection.name);
         const current = await engine.exportStored(collection.name);
         const expected = importRecords(mode, current, source);
         plans.push({

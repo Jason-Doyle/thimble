@@ -6,6 +6,23 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Fixed browser delete and restore requests splitting slash-containing document
+  IDs into route segments. Complete IDs are encoded independently from the
+  restore action, preventing dot segments from targeting a different document.
+
+- Kept public collections unencrypted during layout migration and retention
+  maintenance. Key rotation now rejects the unencrypted public scope before
+  opening its data store.
+
+- Preflighted every archive import target's active secondary-index definitions,
+  including dry runs, before replacing any collection. Missing or mismatched
+  definitions no longer cause an avoidable partial import.
+
+- Allowed consecutive dots inside archive filenames for valid collection names
+  such as `notes..v2`, while retaining path-traversal rejection. Archive validation
+  now rejects non-finite numeric values and retained payloads containing the
+  reserved tombstone field, before they can be imported.
+
 - Fixed retained-deletion deadlines being compared as text in trie and
   snapshot collections. Existing imported timestamps with offsets or
   different fractional precision now use their actual instants for restore

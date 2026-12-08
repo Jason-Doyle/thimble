@@ -63,6 +63,10 @@ Layout migration requires a write freeze:
    the layout configuration.
 9. Disable maintenance mode.
 
+Set `THIMBLE_SCOPE_ID=public` when migrating a public collection. The command
+preserves the unencrypted public envelope format; it does not create or require
+public-scope encryption keys. Private scopes retain their configured keys.
+
 The source layout remains available for rollback until quiescent retention
 maintenance drops its entire retired prefix. Open browser clients periodically
 check the layout generation and reload before they can read or mutate through
