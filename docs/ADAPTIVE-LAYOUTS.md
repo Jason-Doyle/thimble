@@ -65,7 +65,14 @@ Layout migration requires a write freeze:
 
 Set `THIMBLE_SCOPE_ID=public` when migrating a public collection. The command
 preserves the unencrypted public envelope format; it does not create or require
-public-scope encryption keys. Private scopes retain their configured keys.
+public-scope encryption keys. The Worker administrator migration endpoint
+uses the same public envelope and address format. Private scopes retain their
+configured keys.
+
+These guards prevent new incorrectly encrypted public generations. They do
+not automatically decrypt or rewrite public data produced incorrectly by
+earlier maintenance. Retain the source layout and provider backup, and qualify
+any required recovery with the original keys before retiring old objects.
 
 The source layout remains available for rollback until quiescent retention
 maintenance drops its entire retired prefix. Open browser clients periodically

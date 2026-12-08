@@ -173,6 +173,39 @@ cloud-provider performance.
 Use SQLite, OS file locks, or another transactional embedded store when a
 durable multi-process local provider is required.
 
+## Optional Node cache wrapper
+
+The local package entry point exports `CachedObjectStore` for advanced Node
+integrations. Shipped authorities do not automatically wrap their providers
+with it.
+
+Use one canonical spelling for each delegate key. Provider-specific path
+aliases are distinct cache keys and do not share invalidation.
+
+The wrapper owns its resident bytes and returns independently mutable cached
+buffers and ETag metadata. This includes Node `Buffer` inputs. These copies
+add allocation and CPU work; resident byte limits do not include returned
+copies or all in-flight work.
+
+Writes, deletes and their failures invalidate same-key pending cache fills.
+An already-admitted read can still return its older snapshot, but cannot put
+that snapshot back into the cache after invalidation. Clears and policy changes
+also fence admitted reads. Unrelated keys remain independent, and tracking is
+retired when active operations settle rather than retained for historical keys.
+
+Overlapping same-key mutations leave the cached outcome cold until a
+quiescent read reconciles the provider state. Errors retain their original
+identity. The wrapper does not queue or retry delegated mutations, and an error
+does not prove that the provider rejected the write before committing it.
+Conservative invalidation can add later provider reads.
+
+`clear()` does not cancel in-flight storage mutations. A later successful,
+uncontended completion can populate according to the current policy.
+There is no cross-instance or cross-process invalidation. Updates outside the
+wrapper retain the mutable-key TTL limitation; immutable addresses must not
+be reused for different content. Use the provider directly when those cache
+consistency boundaries do not fit the deployment.
+
 ## Azure Blob Storage
 
 Azure maps protocol conditions to `If-None-Match` and `If-Match`. Browser reads

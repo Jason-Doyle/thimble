@@ -9,6 +9,7 @@ import {
   type StoredObject,
 } from "../core.js";
 import {
+  assertUserDocument,
   createAsyncOperationLimiter,
   createDictionary,
   decodeJson,
@@ -444,10 +445,11 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
     collection: string,
     documents: TrieStoredDocument[],
   ): Promise<void> {
+    const owned = structuredClone(documents);
     const current = await this.exportStored(collection);
-    const desiredIds = new Set(documents.map((document) => document.id));
+    const desiredIds = new Set(owned.map((document) => document.id));
     await this.applyChanges(collection, [
-      ...documents.map((document) => ({
+      ...owned.map((document) => ({
         id: document.id,
         document,
       })),
@@ -534,15 +536,16 @@ export class ContentAddressedTrieEngine implements DatabaseEngine {
       ...new Map(
         changes.map((change) => [change.id, change]),
       ).values(),
-    ];
+    ].map((change) => ({
+      id: change.id,
+      document: change.document ? structuredClone(change.document) : null,
+    }));
     const updates = await Promise.all(
       collapsedChanges.map(async (change) => {
         const [first, second] = await this.pathFor(change.id);
         return {
           id: change.id,
-          document: change.document
-            ? structuredClone(change.document)
-            : null,
+          document: change.document,
           first,
           second,
         };
@@ -1765,12 +1768,4 @@ function groupUpdates(
     leaves.set(update.second, leafUpdates);
   }
   return branches;
-}
-
-function assertUserDocument(document: JsonDocument): void {
-  if ("__thimbleTombstone" in document) {
-    throw new Error(
-      'Document field "__thimbleTombstone" is reserved',
-    );
-  }
 }

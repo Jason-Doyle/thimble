@@ -127,6 +127,246 @@ describe("local object store", () => {
   });
 });
 
+describe("object-store cache consistency", () => {
+  const options = { mutableTtlMs: 60_000, maxBytes: 65_536, maxEntries: 10 };
+  const text = (object: StoredObject | null) =>
+    object ? new TextDecoder().decode(object.bytes) : null;
+
+  it.each(["put", "delete", "clear", "policy"] as const)(
+    "fences every admitted late read after %s",
+    async (operation) => {
+      const store = new MemoryStore();
+      const key = operation === "delete" ? "notes/nodes/leaf.json" : "notes/HEAD.json";
+      await store.put(key, Buffer.from("old"));
+      const cache = new CachedObjectStore(store, options);
+      const entered = deferred();
+      const release = deferred();
+      let arrivals = 0;
+      store.afterGet = async () => {
+        if (++arrivals <= 3) {
+          if (arrivals === 3) entered.resolve();
+          await release.promise;
+        }
+      };
+      const pending = Array.from({ length: 3 }, () => cache.get(key));
+      try {
+        await entered.promise;
+        if (operation === "put") await cache.put(key, Buffer.from("new"));
+        else if (operation === "delete") await cache.delete(key);
+        else {
+          await store.put(key, Buffer.from("new"));
+          if (operation === "clear") cache.clear();
+          else {
+            cache.setPolicy("none");
+            cache.setPolicy("content");
+          }
+        }
+        release.resolve();
+        expect((await Promise.all(pending)).map(text)).toEqual(["old", "old", "old"]);
+        expect(text(await cache.get(key))).toBe(operation === "delete" ? null : "new");
+      } finally {
+        release.resolve();
+        await Promise.allSettled(pending);
+      }
+    },
+  );
+
+  it("keeps an unrelated in-flight fill eligible", async () => {
+    const store = new MemoryStore();
+    await store.put("a/HEAD.json", Buffer.from("old-a"));
+    await store.put("b/HEAD.json", Buffer.from("old-b"));
+    const cache = new CachedObjectStore(store, options);
+    const entered = deferred();
+    const release = deferred();
+    let arrivals = 0;
+    store.afterGet = async () => {
+      if (++arrivals <= 2) {
+        if (arrivals === 2) entered.resolve();
+        await release.promise;
+      }
+    };
+    const pending = [cache.get("a/HEAD.json"), cache.get("b/HEAD.json")];
+    try {
+      await entered.promise;
+      await cache.put("a/HEAD.json", Buffer.from("new-a"));
+      release.resolve();
+      expect((await Promise.all(pending)).map(text)).toEqual(["old-a", "old-b"]);
+      expect(text(await cache.get("a/HEAD.json"))).toBe("new-a");
+      expect(text(await cache.get("b/HEAD.json"))).toBe("old-b");
+      expect(store.getCalls).toBe(2);
+    } finally {
+      release.resolve();
+      await Promise.allSettled(pending);
+    }
+  });
+
+  it.each(["conflict", "uncertain"] as const)(
+    "does not refill old state after a %s write failure",
+    async (mode) => {
+      const store = new MemoryStore();
+      const key = "notes/HEAD.json";
+      await store.put(key, Buffer.from("old"));
+      const cache = new CachedObjectStore(store, options);
+      const entered = deferred();
+      const release = deferred();
+      let held = false;
+      store.afterGet = async () => {
+        if (!held) { held = true; entered.resolve(); await release.promise; }
+      };
+      const pending = cache.get(key);
+      const failure = mode === "conflict" ? new PreconditionFailedError("stale") : new Error("receipt lost");
+      try {
+        await entered.promise;
+        if (mode === "conflict") {
+          await store.put(key, Buffer.from("new"));
+          store.beforePut = async () => { throw failure; };
+        } else store.afterPut = async () => { throw failure; };
+        await expect(cache.put(key, Buffer.from("new"))).rejects.toBe(failure);
+        release.resolve();
+        expect(text(await pending)).toBe("old");
+        expect(text(await cache.get(key))).toBe("new");
+      } finally {
+        release.resolve();
+        await Promise.allSettled([pending]);
+      }
+    },
+  );
+
+  it("invalidates cache fills after an uncertain delete outcome", async () => {
+    const store = new MemoryStore();
+    const key = "notes/nodes/leaf.json";
+    await store.put(key, Buffer.from("old"));
+    const cache = new CachedObjectStore(store, options);
+    const entered = deferred();
+    const release = deferred();
+    let held = false;
+    store.afterGet = async () => {
+      if (!held) { held = true; entered.resolve(); await release.promise; }
+    };
+    const pending = cache.get(key);
+    const failure = new Error("delete receipt lost");
+    try {
+      await entered.promise;
+      store.afterDelete = async () => { throw failure; };
+      await expect(cache.delete(key)).rejects.toBe(failure);
+      release.resolve();
+      expect(text(await pending)).toBe("old");
+      expect(await cache.get(key)).toBeNull();
+    } finally {
+      release.resolve();
+      await Promise.allSettled([pending]);
+    }
+  });
+
+  it.each(["put-put", "put-delete", "delete-put"] as const)(
+    "does not downgrade cache state when %s responses finish out of order",
+    async (order) => {
+      const store = new MemoryStore();
+      const key = "notes/HEAD.json";
+      await store.put(key, Buffer.from("old"));
+      const cache = new CachedObjectStore(store, options);
+      const entered = deferred();
+      const release = deferred();
+      let held = false;
+      const hold = async () => {
+        if (!held) { held = true; entered.resolve(); await release.promise; }
+      };
+      if (order.startsWith("put")) store.afterPut = hold;
+      else store.afterDelete = hold;
+      const first = order.startsWith("put")
+        ? cache.put(key, Buffer.from("first"))
+        : cache.delete(key);
+      try {
+        await entered.promise;
+        if (order.endsWith("put")) await cache.put(key, Buffer.from("second"));
+        else await cache.delete(key);
+        release.resolve();
+        await first;
+        expect(text(await cache.get(key))).toBe(order.endsWith("put") ? "second" : null);
+      } finally {
+        release.resolve();
+        await Promise.allSettled([first]);
+      }
+    },
+  );
+
+  it.each([
+    { maxEntries: 1, maxBytes: 1_024 },
+    { maxEntries: 10, maxBytes: 3 },
+  ])("enforces budgets when the oldest key is empty: %j", async (limits) => {
+    const cache = new CachedObjectStore(new MemoryStore(), { ...options, ...limits });
+    await cache.put("", Buffer.from("aaa"));
+    await cache.put("next", Buffer.from("b"));
+    expect(cache.snapshot().entries).toBeLessThanOrEqual(limits.maxEntries);
+    expect(cache.snapshot().bytes).toBeLessThanOrEqual(limits.maxBytes);
+  });
+
+  it.each(["Uint8Array", "Buffer"] as const)("owns cached bytes independently of caller %s buffers", async (kind) => {
+    const store = new MemoryStore();
+    const cache = new CachedObjectStore(store, options);
+    const input = kind === "Buffer" ? Buffer.from("value") : new TextEncoder().encode("value");
+    const committed = await cache.put("notes/HEAD.json", input);
+    input.fill(0);
+    const hit = await cache.get("notes/HEAD.json");
+    expect(text(hit)).toBe("value");
+    hit!.bytes.fill(0);
+    hit!.etag = "caller-change";
+    const again = await cache.get("notes/HEAD.json");
+    expect(text(again)).toBe("value");
+    expect(again!.etag).toBe(committed.etag);
+    cache.clear();
+    const miss = await cache.get("notes/HEAD.json");
+    miss!.bytes.fill(0);
+    expect(text(await cache.get("notes/HEAD.json"))).toBe("value");
+  });
+});
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((complete) => { resolve = complete; });
+  return { promise, resolve };
+}
+
+class MemoryStore implements ObjectStore {
+  private readonly objects = new Map<string, StoredObject>();
+  private revision = 0;
+  getCalls = 0;
+  afterGet?: (key: string) => Promise<void>;
+  beforePut?: (key: string) => Promise<void>;
+  afterPut?: (key: string) => Promise<void>;
+  afterDelete?: (key: string) => Promise<void>;
+
+  async get(key: string): Promise<StoredObject | null> {
+    this.getCalls++;
+    const current = this.objects.get(key);
+    const snapshot = current ? { bytes: new Uint8Array(current.bytes), etag: current.etag } : null;
+    await this.afterGet?.(key);
+    return snapshot;
+  }
+
+  async put(key: string, bytes: Uint8Array, conditions: PutConditions = {}): Promise<{ etag: string }> {
+    await this.beforePut?.(key);
+    const current = this.objects.get(key);
+    if (conditions.ifNoneMatch && current ||
+        conditions.ifMatch !== undefined && conditions.ifMatch !== current?.etag) {
+      throw new PreconditionFailedError(key);
+    }
+    const etag = String(++this.revision);
+    this.objects.set(key, { bytes: new Uint8Array(bytes), etag });
+    await this.afterPut?.(key);
+    return { etag };
+  }
+
+  async delete(key: string): Promise<void> {
+    this.objects.delete(key);
+    await this.afterDelete?.(key);
+  }
+
+  async list(prefix: string): Promise<string[]> {
+    return [...this.objects.keys()].filter((key) => key.startsWith(prefix)).sort();
+  }
+}
+
 class PrefixMatchingStore implements ObjectStore {
   lastPrefix = "";
 

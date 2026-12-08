@@ -13,6 +13,8 @@ import { ContentAddressedTrieEngine } from "../src/engines/content-trie.js";
 import { LogSnapshotEngine } from "../src/engines/log-snapshot.js";
 import { MonolithEngine } from "../src/engines/monolith.js";
 import { ImmutableSnapshotEngine } from "../src/engines/immutable-snapshot.js";
+import { snapshotHeadKey, snapshotIndexKey } from "../src/snapshot-protocol.js";
+import { trieHeadKey, trieIndexKey } from "../src/trie-protocol.js";
 import {
   LocalObjectStore,
   PrefixObjectStore,
@@ -169,6 +171,76 @@ describe("content-addressed trie maintenance", () => {
       });
     } finally {
       await rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  });
+});
+
+describe.each([
+  { layout: "trie", Engine: ContentAddressedTrieEngine },
+  { layout: "snapshot", Engine: ImmutableSnapshotEngine },
+])("$layout input publication boundary", ({ Engine, layout }) => {
+  it.each([
+    { name: "inherited ID", value: () => Object.assign(Object.create({ id: "inherited" }), { value: 1 }), error: "own string id" },
+    { name: "array document", value: () => Object.assign([], { id: "array" }), error: "JSON object" },
+    { name: "overflowing number", value: () => ({ id: "bad", nested: [Infinity] }), error: "non-finite number" },
+    { name: "sparse array", value: () => ({ id: "bad", nested: new Array(2) }), error: "sparse array" },
+  ])("rejects $name before publishing any batch member", async ({ value, error }) => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-input-boundary-"));
+    try {
+      const store = new PrefixObjectStore(new LocalObjectStore(directory), "scope");
+      const engine = new Engine(store);
+      await expect(engine.putMany("notes", [
+        { id: "otherwise-valid" }, value() as JsonDocument,
+      ])).rejects.toThrow(error);
+      await expect(store.list("")).resolves.toEqual([]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("builds document and index roots from one admitted input snapshot", async () => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-input-snapshot-"));
+    let entered!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let pending: Promise<void> | undefined;
+    try {
+      const store = new PrefixObjectStore(new LocalObjectStore(directory), "scope");
+      const get = store.get.bind(store);
+      let held = false;
+      store.get = async (key) => {
+        if (!held && key.endsWith("/HEAD.json")) {
+          held = true;
+          entered();
+          await gate;
+        }
+        return get(key);
+      };
+      const engine = new Engine(store, 40, undefined, false, {
+        notes: [{ name: "by-status", fields: ["status"], mode: "equality" }],
+      });
+      const document = { id: "one", status: "before" };
+      pending = engine.putMany("notes", [document]);
+      await started;
+      document.status = "after";
+      release();
+      await pending;
+      await expect(engine.get("notes", "one")).resolves.toEqual({ id: "one", status: "before" });
+      const head = await store.get(layout === "trie" ? trieHeadKey("notes") : snapshotHeadKey("notes"));
+      const metadata = JSON.parse(new TextDecoder().decode(head!.bytes)) as {
+        indexes: Record<string, { hash: string }>;
+      };
+      const hash = metadata.indexes["by-status"]!.hash;
+      const index = await store.get(layout === "trie"
+        ? trieIndexKey("notes", "by-status", hash)
+        : snapshotIndexKey("notes", "by-status", hash));
+      expect(JSON.parse(new TextDecoder().decode(index!.bytes)).entries)
+        .toEqual([{ values: ["before"], ids: ["one"] }]);
+    } finally {
+      release();
+      if (pending) await Promise.allSettled([pending]);
+      await rm(directory, { recursive: true, force: true });
     }
   });
 });

@@ -9,6 +9,7 @@ import {
   type StoredObject,
 } from "../core.js";
 import {
+  assertUserDocument,
   createAsyncOperationLimiter,
   createDictionary,
   decodeJson,
@@ -116,9 +117,10 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
     documents: JsonDocument[],
   ): Promise<void> {
     documents.forEach(assertUserDocument);
+    const owned = documents.map((document) => structuredClone(document));
     await this.mutate(collection, (current) => {
-      for (const document of documents) {
-        current[document.id] = structuredClone(document);
+      for (const document of owned) {
+        current[document.id] = document;
       }
       return { changed: true, result: undefined };
     });
@@ -320,12 +322,13 @@ export class ImmutableSnapshotEngine implements DatabaseEngine {
     collection: string,
     documents: TrieStoredDocument[],
   ): Promise<void> {
+    const owned = structuredClone(documents);
     await this.mutate(collection, (current) => {
       for (const id of Object.keys(current)) {
         delete current[id];
       }
-      for (const document of documents) {
-        current[document.id] = structuredClone(document);
+      for (const document of owned) {
+        current[document.id] = document;
       }
       return { changed: true, result: undefined };
     });
@@ -899,14 +902,6 @@ function assertBundleCapacity(
   ) {
     throw new BoundedReadError(
       `Read bundle exceeds ${limits.maxObjects} objects or ${limits.maxDecodedBytes} decoded bytes`,
-    );
-  }
-}
-
-function assertUserDocument(document: JsonDocument): void {
-  if ("__thimbleTombstone" in document) {
-    throw new Error(
-      'Document field "__thimbleTombstone" is reserved',
     );
   }
 }

@@ -19,6 +19,7 @@ import {
   type TrieRootNode,
 } from "../trie-protocol.js";
 import {
+  assertUserDocument,
   createDictionary,
   encodeJson,
   ownValue,
@@ -115,6 +116,8 @@ export class ThimbleClient {
   private authorityCleanupComplete = false;
   private cleanupPromise: Promise<void> | undefined;
   private authorityCleanupRequested = false;
+  private keyExpiryTimer: ReturnType<typeof setTimeout> | undefined;
+  private channelsClosed = false;
   private headPublications: Promise<void> = Promise.resolve();
   private readonly immutableReads = new Map<
     string,
@@ -171,13 +174,14 @@ export class ThimbleClient {
       this.sessionChannel.onmessage = (
         event: MessageEvent<unknown>,
       ) => {
-        if (isLogoutMessage(event.data)) {
+        if (this.active && isLogoutMessage(event.data)) {
           void this.handleLogout().catch(() => undefined);
         }
       };
     }
     if (this.channel) {
       this.channel.onmessage = (event: MessageEvent<unknown>) => {
+        if (!this.active) return;
         if (isReadBundle(event.data)) {
           void this.applyBundle(
             event.data,
@@ -196,16 +200,7 @@ export class ThimbleClient {
       };
     }
     if (options.keyExpiresAt) {
-      const delay =
-        new Date(options.keyExpiresAt).getTime() - Date.now();
-      if (delay <= 0) {
-        void this.handleLogout().catch(() => undefined);
-      } else {
-        setTimeout(
-          () => void this.handleLogout().catch(() => undefined),
-          Math.min(delay, 2_147_483_647),
-        );
-      }
+      this.scheduleKeyExpiry();
     }
   }
 
@@ -689,6 +684,10 @@ export class ThimbleClient {
     id: string,
     document: JsonDocument,
   ): Promise<TrieReadBundle> {
+    this.requireActive();
+    const normalized = { ...document, id };
+    assertUserDocument(normalized);
+    const body = JSON.stringify(normalized);
     await this.ensureLayoutCurrent(true);
     this.requireActive();
     const generation = this.lifecycleGeneration;
@@ -716,7 +715,7 @@ export class ThimbleClient {
               }
             : {}),
         },
-        body: JSON.stringify({ ...document, id }),
+        body,
       },
     );
     if (!response.ok) {
@@ -745,12 +744,14 @@ export class ThimbleClient {
         "Mutation batching is not enabled by the authority",
       );
     }
-    await this.ensureLayoutCurrent(true);
-    this.requireActive();
     const parsed = mutationBatchDocuments({
       version: 1,
       documents,
     });
+    const requestedIds = parsed.map((document) => document.id);
+    const body = JSON.stringify({ version: 1, documents: parsed });
+    await this.ensureLayoutCurrent(true);
+    this.requireActive();
     const generation = this.lifecycleGeneration;
     const fetchImplementation =
       this.options.fetchImplementation ?? fetch;
@@ -775,10 +776,7 @@ export class ThimbleClient {
               }
             : {}),
         },
-        body: JSON.stringify({
-          version: 1,
-          documents: parsed,
-        }),
+        body,
       },
     );
     if (!response.ok) {
@@ -794,10 +792,10 @@ export class ThimbleClient {
     );
     if (
       bundle.collection !== collection ||
-      bundle.documents.length !== parsed.length ||
+      bundle.documents.length !== requestedIds.length ||
       bundle.documents.some(
         (document, index) =>
-          document.id !== parsed[index]!.id,
+          document.id !== requestedIds[index],
       )
     ) {
       throw new Error(
@@ -926,7 +924,7 @@ export class ThimbleClient {
       this.channel?.postMessage({ type: "logout" });
     }
     if (!this.authorityCleanupComplete) {
-      this.sessionChannel?.postMessage({ type: "logout" });
+      this.broadcastSessionLogout();
     }
     await this.handleLogout();
   }
@@ -935,7 +933,7 @@ export class ThimbleClient {
     try {
       await this.handleLogout(false, false);
     } finally {
-      this.sessionChannel?.close();
+      this.closeChannels();
     }
   }
 
@@ -967,8 +965,50 @@ export class ThimbleClient {
 
   close(): void {
     this.active = false;
+    this.clearKeyExpiryTimer();
+    this.closeChannels();
+  }
+
+  private clearKeyExpiryTimer(): void {
+    if (this.keyExpiryTimer !== undefined) {
+      clearTimeout(this.keyExpiryTimer);
+      this.keyExpiryTimer = undefined;
+    }
+  }
+
+  private scheduleKeyExpiry(): void {
+    this.clearKeyExpiryTimer();
+    if (!this.active || !this.options.keyExpiresAt) return;
+    const remaining = Date.parse(this.options.keyExpiresAt) - Date.now();
+    if (!Number.isFinite(remaining) || remaining <= 0) {
+      void this.handleLogout(true, false).catch(() => undefined);
+      return;
+    }
+    this.keyExpiryTimer = setTimeout(() => {
+      this.keyExpiryTimer = undefined;
+      this.scheduleKeyExpiry();
+    }, Math.min(remaining, 2_147_483_647));
+  }
+
+  private closeChannels(): void {
+    if (this.channelsClosed) return;
+    this.channelsClosed = true;
     this.channel?.close();
     this.sessionChannel?.close();
+  }
+
+  private broadcastSessionLogout(): void {
+    if (this.sessionChannel && !this.channelsClosed) {
+      this.sessionChannel.postMessage({ type: "logout" });
+      return;
+    }
+    if (!this.options.sessionChannelName || typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel(this.options.sessionChannelName);
+    try {
+      channel.postMessage({ type: "logout" });
+    } finally {
+      channel.close();
+    }
   }
 
   private async readHead(
@@ -1190,6 +1230,12 @@ export class ThimbleClient {
     notify = true,
     authorityWide = true,
   ): Promise<void> {
+    this.clearKeyExpiryTimer();
+    if (this.active) {
+      this.active = false;
+      this.lifecycleGeneration += 1;
+    }
+    this.closeChannels();
     if (authorityWide && !this.authorityCleanupComplete) {
       this.authorityCleanupRequested = true;
     }
@@ -1202,11 +1248,6 @@ export class ThimbleClient {
     }
     if (this.cleanupPromise) {
       return this.cleanupPromise;
-    }
-    if (this.active) {
-      this.active = false;
-      this.lifecycleGeneration += 1;
-      this.channel?.close();
     }
     let failure: unknown;
     this.cleanupPromise = (async () => {
@@ -1224,7 +1265,6 @@ export class ThimbleClient {
         await this.options.onAuthorityLogout?.();
         this.authorityCleanupComplete = true;
         this.authorityCleanupRequested = false;
-        this.sessionChannel?.close();
       }
     })().finally(() => {
       this.cleanupPromise = undefined;
@@ -1243,14 +1283,16 @@ export class ThimbleClient {
   }
 
   private requireActive(): void {
-    if (
-      this.options.keyExpiresAt &&
-      new Date(this.options.keyExpiresAt).getTime() <= Date.now()
-    ) {
-      void this.handleLogout().catch(() => undefined);
-    }
     if (!this.active) {
       throw new Error("ThimbleDB client is logged out");
+    }
+    const expiresAt = this.options.keyExpiresAt;
+    if (expiresAt) {
+      const deadline = Date.parse(expiresAt);
+      if (!Number.isFinite(deadline) || deadline <= Date.now()) {
+        void this.handleLogout(true, false).catch(() => undefined);
+        throw new Error("ThimbleDB client is logged out");
+      }
     }
   }
 
@@ -1449,11 +1491,11 @@ export class ThimbleClient {
   private async handleAuthorizationFailure(
     status: number,
   ): Promise<void> {
-    if (status !== 401 && status !== 403) {
+    if (!this.active || (status !== 401 && status !== 403)) {
       return;
     }
     if (status === 401) {
-      this.sessionChannel?.postMessage({ type: "logout" });
+      this.broadcastSessionLogout();
       this.channel?.postMessage({ type: "logout" });
       await this.handleLogout();
       return;
@@ -1605,6 +1647,7 @@ export class ThimbleClient {
     if (!this.active) {
       return;
     }
+    this.clearKeyExpiryTimer();
     this.active = false;
     this.lifecycleGeneration += 1;
     this.channel?.postMessage({ type: "layout-change" });
@@ -1613,8 +1656,7 @@ export class ThimbleClient {
         () => this.options.cache.destroy(),
       );
     } finally {
-      this.channel?.close();
-      this.sessionChannel?.close();
+      this.closeChannels();
       this.options.onLayoutChange?.();
     }
   }

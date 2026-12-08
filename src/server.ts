@@ -63,6 +63,7 @@ import {
 } from "./workload.js";
 import { scopeStoragePrefix } from "./trie-protocol.js";
 import {
+  assertUserDocument,
   createDictionary,
   stableStringify,
   validateName,
@@ -134,6 +135,7 @@ type ServerContext = {
   developmentIdentity: boolean;
   oidcProviders: string[];
   scope(scopeId: string): Promise<ScopeRuntime>;
+  keyMaterials(scopeId: string): Promise<ScopeMaterial[]>;
   forDiagnostics?(diagnostics: RequestDiagnosticsRecorder): ServerContext;
 };
 
@@ -370,6 +372,7 @@ async function createContext(
       (provider) => provider !== DEVELOPMENT_IDENTITY_ADAPTER_ID,
     ),
     scope,
+    keyMaterials: (scopeId) => createScopeMaterials(scopeId, provider === "local"),
   };
   if (diagnosticsEnabled) {
     context.forDiagnostics = (diagnostics) => ({
@@ -387,9 +390,17 @@ async function createScopeRuntime(
   local: boolean,
   collectionIndexes: CollectionIndexConfiguration,
 ): Promise<ScopeRuntime> {
+  const materials = await createScopeMaterials(scopeId, local);
+  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
+}
+
+function createScopeMaterials(
+  scopeId: string,
+  local: boolean,
+): Promise<ScopeMaterial[]> {
   const encrypted = scopeId !== "public";
   const versions = encrypted ? configuredKeyVersions() : [1];
-  const materials = await Promise.all(
+  return Promise.all(
     versions.map((keyVersion) =>
       loadScopeMaterial({
         scopeId,
@@ -399,7 +410,6 @@ async function createScopeRuntime(
       }),
     ),
   );
-  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
 }
 
 async function handleRequest(
@@ -919,33 +929,39 @@ async function handleRequest(
     requireAuthenticated(authenticated);
     const scopeId = decodePathSegment(keyRoute[1]);
     requireGrant(authenticated.session.grants, scopeId, "read");
-    const runtime = await context.scope(scopeId);
-    if (!runtime.material.encrypted) {
-      throw new AuthError(
-        404,
-        "scope_key_not_found",
-        "Encrypted scope not found",
-      );
+    // Key grants must not borrow raw buffers from an evictable runtime.
+    const materials = await context.keyMaterials(scopeId);
+    try {
+      const current = materials[0]!;
+      if (!current.encrypted) {
+        throw new AuthError(
+          404,
+          "scope_key_not_found",
+          "Encrypted scope not found",
+        );
+      }
+      sendJson(response, 200, {
+        scopeId,
+        writeKeyId: current.keyId,
+        keys: materials
+          .filter(
+            (
+              material,
+            ): material is ScopeMaterial & {
+              keyId: string;
+              rawKey: Uint8Array;
+            } => Boolean(material.keyId && material.rawKey),
+          )
+          .map((material) => ({
+            keyId: material.keyId,
+            key: scopeKeyResponse(material).key,
+          })),
+        algorithm: "A256GCM",
+        expiresAt: authenticated.session.expiresAt,
+      });
+    } finally {
+      materials.forEach((material) => material.rawKey?.fill(0));
     }
-    sendJson(response, 200, {
-      scopeId,
-      writeKeyId: runtime.material.keyId,
-      keys: runtime.materials
-        .filter(
-          (
-            material,
-          ): material is ScopeMaterial & {
-            keyId: string;
-            rawKey: Uint8Array;
-          } => Boolean(material.keyId && material.rawKey),
-        )
-        .map((material) => ({
-          keyId: material.keyId,
-          key: scopeKeyResponse(material).key,
-        })),
-      algorithm: "A256GCM",
-      expiresAt: authenticated.session.expiresAt,
-    });
     return;
   }
 
@@ -1542,7 +1558,16 @@ function asDocument(value: unknown, id: string): JsonDocument {
       "Document id must match the route id",
     );
   }
-  return value as JsonDocument;
+  const document = value as JsonDocument;
+  try {
+    assertUserDocument(document);
+  } catch (error) {
+    throw new AuthError(
+      400, "invalid_document",
+      error instanceof Error ? error.message : "Invalid document",
+    );
+  }
+  return document;
 }
 
 function requireAdministratorSession(

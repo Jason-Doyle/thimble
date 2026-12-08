@@ -1,10 +1,13 @@
-import type { JsonValue } from "./core.js";
+import type { JsonDocument, JsonValue } from "./core.js";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 export function stableStringify(value: JsonValue): string {
   if (value === null || typeof value !== "object") {
+    if (typeof value === "number" && !Number.isFinite(value)) {
+      throw new TypeError("Unsupported JSON value");
+    }
     const serialized = JSON.stringify(value);
     if (serialized === undefined) {
       throw new TypeError("Unsupported JSON value");
@@ -13,7 +16,14 @@ export function stableStringify(value: JsonValue): string {
   }
 
   if (Array.isArray(value)) {
-    return `[${value.map((item) => stableStringify(item)).join(",")}]`;
+    const items: string[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      if (!Object.hasOwn(value, index)) {
+        throw new TypeError("Unsupported JSON value");
+      }
+      items.push(stableStringify(value[index]!));
+    }
+    return `[${items.join(",")}]`;
   }
 
   const entries = Object.entries(value)
@@ -34,6 +44,50 @@ export function encodeJson(value: JsonValue): Uint8Array {
 
 export function decodeJson<T>(bytes: Uint8Array): T {
   return JSON.parse(decoder.decode(bytes)) as T;
+}
+
+export function assertUserDocument(document: JsonDocument): void {
+  if (
+    typeof document !== "object" ||
+    document === null ||
+    Array.isArray(document) ||
+    !Object.hasOwn(document, "id") ||
+    typeof document.id !== "string"
+  ) {
+    throw new Error("Document must be a JSON object with an own string id");
+  }
+  if ("__thimbleTombstone" in document) {
+    throw new Error('Document field "__thimbleTombstone" is reserved');
+  }
+  assertJsonValueRepresentation(document);
+}
+
+export function assertJsonValueRepresentation(value: unknown, label = "Document"): void {
+  const pending: unknown[] = [value];
+  const seen = new Set<object>();
+  while (pending.length > 0) {
+    const item = pending.pop();
+    if (typeof item === "number" && !Number.isFinite(item)) {
+      throw new Error(`${label} contains a non-finite number`);
+    }
+    if (typeof item === "object" && item !== null && !seen.has(item)) {
+      seen.add(item);
+      if (Array.isArray(item)) {
+        for (let index = 0; index < item.length; index += 1) {
+          if (!Object.hasOwn(item, index)) {
+            throw new Error(`${label} contains a sparse array`);
+          }
+          const child = item[index];
+          if (child === undefined) {
+            throw new Error(`${label} contains an undefined array value`);
+          }
+          pending.push(child);
+        }
+      } else {
+        for (const child of Object.values(item)) pending.push(child);
+      }
+    }
+  }
 }
 
 export function validateName(value: string, label: string): string {

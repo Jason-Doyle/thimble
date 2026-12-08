@@ -272,8 +272,15 @@ type CacheEntry = {
   expiresAt: number | null;
 };
 
+type CacheMutation = {
+  active: number;
+  contended: boolean;
+};
+
 export class CachedObjectStore implements ObjectStore {
   private readonly cache = new Map<string, CacheEntry>();
+  private readonly pendingReads = new Map<string, Set<object>>();
+  private readonly pendingMutations = new Map<string, CacheMutation>();
   private hits = 0;
   private misses = 0;
   private expired = 0;
@@ -302,18 +309,37 @@ export class CachedObjectStore implements ObjectStore {
         this.hits += 1;
         this.cache.delete(key);
         this.cache.set(key, cached);
-        return cached.object;
+        return cloneStoredObject(cached.object);
       }
       this.expired += 1;
       this.remove(key);
     }
 
     this.misses += 1;
-    const object = await this.delegate.get(key);
-    if (object !== null && this.isCacheable(key, object.bytes)) {
-      this.set(key, object);
+    const token = {};
+    let readers = this.pendingReads.get(key);
+    if (!readers) {
+      readers = new Set();
+      this.pendingReads.set(key, readers);
     }
-    return object;
+    readers.add(token);
+    try {
+      const object = await this.delegate.get(key);
+      if (
+        object !== null &&
+        this.pendingReads.get(key) === readers &&
+        !this.pendingMutations.has(key) &&
+        this.isCacheable(key, object.bytes)
+      ) {
+        this.set(key, object);
+      }
+      return object;
+    } finally {
+      readers.delete(token);
+      if (readers.size === 0 && this.pendingReads.get(key) === readers) {
+        this.pendingReads.delete(key);
+      }
+    }
   }
 
   async put(
@@ -321,28 +347,31 @@ export class CachedObjectStore implements ObjectStore {
     bytes: Uint8Array,
     conditions?: PutConditions,
   ): Promise<{ etag: string }> {
+    const mutation = this.beginMutation(key);
     try {
       const result = await this.delegate.put(key, bytes, conditions);
-      if (this.isCacheable(key, bytes)) {
+      if (!mutation.contended && this.isCacheable(key, bytes)) {
         this.set(key, { bytes, etag: result.etag });
       } else {
         this.remove(key);
       }
       return result;
     } catch (error) {
-      if (
-        error instanceof Error &&
-        error.name === "PreconditionFailedError"
-      ) {
-        this.remove(key);
-      }
+      this.remove(key);
       throw error;
+    } finally {
+      this.endMutation(key, mutation);
     }
   }
 
   async delete(key: string): Promise<void> {
-    await this.delegate.delete(key);
-    this.remove(key);
+    const mutation = this.beginMutation(key);
+    try {
+      await this.delegate.delete(key);
+    } finally {
+      this.remove(key);
+      this.endMutation(key, mutation);
+    }
   }
 
   list(prefix: string): Promise<string[]> {
@@ -351,6 +380,7 @@ export class CachedObjectStore implements ObjectStore {
 
   clear(): void {
     this.cache.clear();
+    this.pendingReads.clear();
     this.bytes = 0;
   }
 
@@ -389,13 +419,35 @@ export class CachedObjectStore implements ObjectStore {
     this.remove(key);
     const immutable = isImmutableObjectKey(key);
     this.cache.set(key, {
-      object,
+      object: cloneStoredObject(object),
       expiresAt: immutable
         ? null
         : Date.now() + this.options.mutableTtlMs,
     });
     this.bytes += object.bytes.byteLength;
     this.evictIfNeeded();
+  }
+
+  private beginMutation(key: string): CacheMutation {
+    this.pendingReads.delete(key);
+    this.remove(key);
+    const current = this.pendingMutations.get(key);
+    if (current) {
+      current.active += 1;
+      current.contended = true;
+      return current;
+    }
+    const mutation = { active: 1, contended: false };
+    this.pendingMutations.set(key, mutation);
+    return mutation;
+  }
+
+  private endMutation(key: string, mutation: CacheMutation): void {
+    this.pendingReads.delete(key);
+    mutation.active -= 1;
+    if (mutation.active === 0 && this.pendingMutations.get(key) === mutation) {
+      this.pendingMutations.delete(key);
+    }
   }
 
   private isCacheable(key: string, bytes: Uint8Array): boolean {
@@ -425,13 +477,17 @@ export class CachedObjectStore implements ObjectStore {
       const oldestKey = this.cache.keys().next().value as
         | string
         | undefined;
-      if (!oldestKey) {
+      if (oldestKey === undefined) {
         return;
       }
       this.remove(oldestKey);
       this.evictions += 1;
     }
   }
+}
+
+function cloneStoredObject(object: StoredObject): StoredObject {
+  return { bytes: new Uint8Array(object.bytes), etag: object.etag };
 }
 
 async function replaceLocalObject(

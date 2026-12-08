@@ -168,6 +168,34 @@ Before deployment:
 
 The authority refuses to start with the development identity in production.
 
+## Release-candidate gates
+
+Run the ordinary checks above on the exact candidate commit. Browser and
+scaffold checks need a disposable checkout, dedicated fixture data and
+unoccupied test ports; do not use application data or production credentials.
+
+| Software gate | Checked-in coverage | Qualification boundary |
+| --- | --- | --- |
+| Scope keys and writes | `tests/authority-diagnostics.test.ts`, `tests/engines.test.ts`, `tests/browser-client.test.ts` | Controlled Node/Worker cases, key versions, atomic index snapshots, expiry and retired-client side effects |
+| Optional Node cache | `tests/stores.test.ts` | Late fills, mutation order, uncertain outcomes, caller ownership and resident budgets; not a heap or throughput measurement |
+| JSON and browser compatibility | `tests/query.test.ts`, `tests/e2e/json-boundaries.spec.ts`, protocol fixtures | Current SDK behaviour in Chromium, Firefox and WebKit; not production network latency |
+| Package/runtime compatibility | `verify:package` and `verify:node-runtime` | Packed imports and authenticated encrypted round trips on the runtime actually selected; not every future runtime/provider combination |
+| Deployment artifacts | Normal CI container, Lambda and Helm/kind checks | Build and controlled deployment checks; not live cloud failover or production capacity |
+
+A successful CI run is a software-candidate gate, not evidence that an enterprise
+deployment is ready. Before production, define the supported provider, topology,
+dataset sizes, request rates and contention limits, plus measurable
+availability, latency and recovery objectives. Complete an independent
+security assessment and deployment-specific load/failure qualification.
+Rehearse backup restoration and key rotation with historical keys and measure
+the resulting recovery time and data-loss boundary.
+
+Physical restoration can lower HEAD revisions. Include the client-cache
+generation change described in [Operations](OPERATIONS.md#backup) in the
+recovery procedure. Check [Tradeoffs](TRADEOFFS.md) for unproven guarantees and
+poor-fit workloads. Local memory models, emulated R2 bindings and loopback
+browser checks do not establish production SLO, RPO or RTO.
+
 ## Documentation diagrams
 
 Mermaid remains the source format in repository Markdown. The static website

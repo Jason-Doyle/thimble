@@ -173,6 +173,26 @@ Applications control any persistence request and handle its denial. Browser
 storage estimates are approximate, and even an available cache does not
 guarantee that a complete document path is retained for offline use.
 
+## Key expiry and client retirement
+
+Expiry timers belong to an active client. `close()`, `dispose()`, explicit
+logout and layout invalidation cancel them and close the client's channels.
+Deadlines beyond one timer's maximum delay are rechecked rather than treated
+as expired early. Invalid deadlines fail closed.
+
+Automatic expiry destroys the local scope cache and notifies `onLogout`.
+It does not request authority-wide cleanup or notify other sessions to log
+out. Retired clients reject later work without escalating cleanup, and ignore
+late authentication failures and queued channel effects. Explicit logout can
+still perform authority-wide cache cleanup and notify peers after disposal.
+
+`close()` is resource retirement, not cache erasure. Await `dispose()` before
+replacing an authentication context. Revoke the HTTP session separately
+through `POST /api/auth/logout` with the required Origin and CSRF protection.
+Already-admitted mutations can still commit, and already-started cleanup can
+finish after retirement; client teardown is not a storage cancellation or
+durable mutation-receipt mechanism.
+
 ## Discarded HTTP response bodies
 
 The HTTP byte reader, including its JSON-reader delegate path, initiates

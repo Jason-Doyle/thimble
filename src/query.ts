@@ -370,7 +370,27 @@ function equalJson(
   ) {
     return left === right;
   }
-  return stableStringify(left) === stableStringify(right);
+  if (Array.isArray(left) || Array.isArray(right)) {
+    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+      return false;
+    }
+    for (let index = 0; index < left.length; index += 1) {
+      if (!Object.hasOwn(left, index) || !Object.hasOwn(right, index) ||
+          !equalJson(left[index], right[index]!)) {
+        return false;
+      }
+    }
+    return true;
+  }
+  const leftEntries = Object.entries(left).filter(([, value]) => value !== undefined);
+  const rightEntries = Object.entries(right).filter(([, value]) => value !== undefined);
+  if (leftEntries.length !== rightEntries.length) {
+    return false;
+  }
+  const expected = new Map(rightEntries);
+  return leftEntries.every(([key, value]) =>
+    expected.has(key) && equalJson(value, expected.get(key)!),
+  );
 }
 
 function orderDocuments<T extends { id: string }>(
@@ -468,9 +488,13 @@ function isJsonValue(
       return false;
     }
     seen.add(value);
-    const valid = value.every((item) =>
-      isJsonValue(item, depth + 1, seen),
-    );
+    let valid = true;
+    for (let index = 0; index < value.length; index += 1) {
+      if (!Object.hasOwn(value, index) || !isJsonValue(value[index], depth + 1, seen)) {
+        valid = false;
+        break;
+      }
+    }
     seen.delete(value);
     return valid;
   }
