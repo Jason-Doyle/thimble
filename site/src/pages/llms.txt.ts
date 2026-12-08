@@ -22,7 +22,7 @@ scope and one collection.
 
 - [Should you use ThimbleDB for a vibe-coded app?](${site.url}/vibe-coded-apps/): Exact fit and rejection criteria for AI-assisted small apps.
 - [Quickstart](${site.url}/docs/quickstart/): Install the package and configure Cloudflare, Node, and browser clients.
-- [Local development](${site.url}/docs/development/): Scaffold a complete local app with the safe development identity.
+- [Local development](${site.url}/docs/development/): Safe local identity, packed-runtime checks, release-candidate gates, and separate production qualification.
 - [Configuration reference](${site.url}/docs/configuration/): Authority options, own collection-option entries, inherited-setting compatibility, environment variables, defaults, providers, and templates.
 - [ThimbleDB Studio](${site.url}/docs/studio/): Package-owned management UI, bounded queries, NDJSON exports, explicit TOON API output, and guarded operations.
 - [Starter examples](${site.url}/examples/): Local notes and Cloudflare authority examples.
@@ -34,17 +34,17 @@ scope and one collection.
 ## Architecture and security
 
 - [Architecture](${site.url}/docs/architecture/): Browser cache, authority, object storage, and scopes.
-- [Browser cache budgets](${site.url}/docs/browser-cache/): Opt-in namespace limits, immutable fills, persistent-read coalescing, best-effort discarded HTTP body cancellation, quota recovery, diagnostics, and offline-coverage limits.
+- [Browser cache budgets](${site.url}/docs/browser-cache/): Namespace budgets, lifetime-bound key expiry, retired-client isolation, immutable fills, persistent-read coalescing, quota recovery, and offline limits.
 - [In-app and separate authority deployment](${site.url}/docs/authority-deployment/): Topologies, scaling opportunities, trust boundaries, and same-origin requirements.
 - [Request-scoped authority diagnostics](${site.url}/docs/request-diagnostics/): Optional data/auth store observations, selected phases, CAS amplification, bounded delivery, measured overhead, and Worker clock limits.
 - [System diagrams](${site.url}/docs/diagrams/): Rendered trust, deployment, read, write, deletion, key, migration, Studio, and provider flows.
-- [Security](${site.url}/security/): Threat model, encryption, key handling, and browser boundaries.
+- [Security](${site.url}/security/): Threat model, encryption, request-owned scope-key grants, and browser boundaries.
 - [Authentication](${site.url}/docs/authentication/): External OIDC identities and revocable sessions.
 - [Machine and service access](${site.url}/docs/service-access/): Entra roles, service principals, live viewers, and why there is no global admin key.
 - [Kubernetes deployment](${site.url}/docs/deployment-kubernetes/): Signed multi-architecture image, OCI Helm chart, secure defaults, same-origin routing, and scaling limits.
 - [Object protocol](${site.url}/docs/protocol/): TDB1 envelopes, snapshots, tries, and conditional writes.
-- [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, local lexical-prefix listings and traversal costs, file replacement, reserved temporary names, and filesystem/durability limits.
-- [Queries and indexes](${site.url}/docs/queries-indexes/): Typed predicates, developer-declared secondary indexes, and explicit covering projections.
+- [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, optional Node cache coherence/ownership, local lexical-prefix listings, file replacement, and filesystem/durability limits.
+- [Queries and indexes](${site.url}/docs/queries-indexes/): Typed predicates, own-member JSON equality, developer-declared secondary indexes, and explicit covering projections.
 - [Deletion and retention](${site.url}/docs/deletion-retention/): Tombstones, restore windows, public-scope formats, and quiescent physical collection.
 - [Operations](${site.url}/docs/operations/): Encrypted-scope key rotation, public-scope maintenance, backups, and recovery limits.
 - [Logical migration](${site.url}/docs/migration/): Portable archives, all-target index preflight, record validation, and database adapters.

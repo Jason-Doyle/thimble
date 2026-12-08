@@ -6,6 +6,37 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Bound key-expiry timers and broadcast channels to client lifetime. Retired
+  clients ignore late authentication and channel side effects; long deadlines
+  are rechecked instead of expiring at the timeout clamp. Automatic key expiry
+  clears only its local context. Explicit logout still performs authority-wide
+  cache cleanup and peer notification, including after local disposal.
+
+- Gave each key-grant request its own raw scope material through response
+  serialization, then cleared those buffers. Scope-cache eviction no longer
+  zeroes an in-flight grant when diagnostics is enabled. Grants perform fresh
+  derivation; authorisation, expiry and historical-key selection are unchanged.
+
+- Fenced late Node `CachedObjectStore` fills after writes, deletes, errors,
+  clears and policy changes. Overlapping mutations no longer publish a stale
+  completion order. Cached bytes and returned buffers are independently owned,
+  and empty delegate keys no longer block budget eviction. Conservative
+  invalidation and copying can add reads, CPU and allocation.
+
+- Rejected non-finite numbers, sparse arrays and malformed raw-engine document
+  identities before publication. Canonical encoding no longer emits malformed
+  JSON for array holes. Browser writes capture their serialized payload before
+  asynchronous checks, and document/index writers share an admitted snapshot.
+
+- Preserved Node-compatible unencrypted envelopes and public content addresses
+  during Worker administrator layout migration. This does not automatically
+  repair public data incorrectly encrypted by earlier maintenance.
+
+- Compared JSON objects by their own members for `eq`, `ne`, `in` and array
+  `contains`, including distinct Unicode keys that collate equally. Object
+  insertion order no longer changes those results. String comparison,
+  ordering, planning and valid stored bytes are unchanged.
+
 - Fixed browser delete and restore requests splitting slash-containing document
   IDs into route segments. Complete IDs are encoded independently from the
   restore action, preventing dot segments from targeting a different document.

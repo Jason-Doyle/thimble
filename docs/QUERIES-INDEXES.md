@@ -144,6 +144,13 @@ ascending and first descending, with the existing ID tie-breaker. An absent
 field is not supplied from `Object.prototype`. Genuine own shadowing values,
 such as an optional `toString` JSON field, remain data.
 
+Equality-based operators compare objects by their own member names and values,
+independently of member insertion order. Arrays remain positional. Distinct
+Unicode member names are not merged merely because they collate equally;
+string values are not Unicode-normalised. `eq`, `ne`, `in` and array `contains`
+share these rules. Sparse arrays are invalid query values. This does not change
+ordering, scalar index planning or stored JSON encoding.
+
 Selected missing fields are omitted as own properties. Projection schemas
 must accept that omission when a field is optional. Returned records still
 have ordinary JavaScript prototypes; use `Object.hasOwn` rather than `in`

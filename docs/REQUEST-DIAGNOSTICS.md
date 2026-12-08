@@ -14,6 +14,11 @@ conditional writes, and selected processing phases. Enabling diagnostics
 does not reduce latency, change retry policy, or change stored objects and
 HTTP response formats.
 
+Key-grant requests own their raw material until response serialization and
+clear it afterward, independently of diagnostics and scope-runtime eviction.
+Fresh key derivation and any local secret-file access are outside the
+data/auth ObjectStore counters described below.
+
 ## Enable through code
 
 Node:

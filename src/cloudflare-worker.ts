@@ -50,6 +50,7 @@ import {
 } from "./workload.js";
 import { scopeStoragePrefix } from "./trie-protocol.js";
 import {
+  assertUserDocument,
   createDictionary,
   stableStringify,
   validateName,
@@ -169,6 +170,7 @@ type Runtime = {
   oidcProviders: string[];
   allowedOrigin: string;
   scope(scopeId: string): Promise<ScopeRuntime>;
+  keyMaterials(scopeId: string): Promise<WorkerScopeMaterial[]>;
   forDiagnostics?(diagnostics: RequestDiagnosticsRecorder): Runtime;
 };
 
@@ -745,37 +747,39 @@ async function route(
     requireAuthenticated(authenticated);
     const scopeId = decodePathSegment(keyRoute[1]);
     requireGrant(authenticated.session.grants, scopeId, "read");
-    const scope = await runtime.scope(scopeId);
-    if (
-      !scope.material.encrypted ||
-      !scope.material.keyId ||
-      !scope.material.rawKey
-    ) {
-      throw new AuthError(
-        404,
-        "scope_key_not_found",
-        "Encrypted scope not found",
-      );
+    // Key grants must not borrow raw buffers from an evictable runtime.
+    const materials = await runtime.keyMaterials(scopeId);
+    try {
+      const current = materials[0]!;
+      if (!current.encrypted || !current.keyId || !current.rawKey) {
+        throw new AuthError(
+          404,
+          "scope_key_not_found",
+          "Encrypted scope not found",
+        );
+      }
+      return json({
+        scopeId,
+        writeKeyId: current.keyId,
+        keys: materials
+          .filter(
+            (
+              material,
+            ): material is WorkerScopeMaterial & {
+              keyId: string;
+              rawKey: Uint8Array;
+            } => Boolean(material.keyId && material.rawKey),
+          )
+          .map((material) => ({
+            keyId: material.keyId,
+            key: bytesToBase64(material.rawKey),
+          })),
+        algorithm: "A256GCM",
+        expiresAt: authenticated.session.expiresAt,
+      });
+    } finally {
+      materials.forEach((material) => material.rawKey?.fill(0));
     }
-    return json({
-      scopeId,
-      writeKeyId: scope.material.keyId,
-      keys: scope.materials
-        .filter(
-          (
-            material,
-          ): material is WorkerScopeMaterial & {
-            keyId: string;
-            rawKey: Uint8Array;
-          } => Boolean(material.keyId && material.rawKey),
-        )
-        .map((material) => ({
-          keyId: material.keyId,
-          key: bytesToBase64(material.rawKey),
-        })),
-      algorithm: "A256GCM",
-      expiresAt: authenticated.session.expiresAt,
-    });
   }
 
   const readBundleRoute =
@@ -1249,7 +1253,7 @@ async function createRuntime(
         dataRootStore,
         masterKey,
         scopeId,
-        configuredKeyVersions(env),
+        scopeId === "public" ? [1] : configuredKeyVersions(env),
         collectionIndexes,
       ),
     );
@@ -1275,6 +1279,9 @@ async function createRuntime(
     oidcProviders: [...adapters.keys()],
     allowedOrigin: env.THIMBLE_ALLOWED_ORIGIN,
     scope,
+    keyMaterials: (scopeId) => createScopeMaterials(
+      masterKey, scopeId, scopeId === "public" ? [1] : configuredKeyVersions(env),
+    ),
   };
   if (diagnosticsEnabled) {
     runtime.forDiagnostics = (diagnostics) => ({
@@ -1293,12 +1300,20 @@ async function createScopeRuntime(
   versions: number[],
   collectionIndexes: CollectionIndexConfiguration,
 ): Promise<ScopeRuntime> {
-  const materials = await Promise.all(
+  const materials = await createScopeMaterials(masterKey, scopeId, versions);
+  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
+}
+
+function createScopeMaterials(
+  masterKey: Uint8Array,
+  scopeId: string,
+  versions: number[],
+): Promise<WorkerScopeMaterial[]> {
+  return Promise.all(
     versions.map((version) =>
       scopeMaterial(masterKey, scopeId, version),
     ),
   );
-  return createAuthorityScopeRuntime(dataRootStore, materials, collectionIndexes);
 }
 
 async function scopeMaterial(
@@ -1306,6 +1321,13 @@ async function scopeMaterial(
   scopeId: string,
   versionNumber: number,
 ): Promise<WorkerScopeMaterial> {
+  if (scopeId === "public") {
+    const addressKey = await importHmacKey(new TextEncoder().encode("thimbledb-public-address-v1"));
+    return {
+      scopeId, encrypted: false, keyId: null, rawKey: null, key: null,
+      addressNode: (bytes) => hmacHex(addressKey, bytes),
+    };
+  }
   const version = `v${versionNumber}`;
   const rawKey = await deriveBytes(
     masterKey,
@@ -1613,7 +1635,16 @@ function asDocument(value: unknown, id: string): JsonDocument {
       "Document id must match the route id",
     );
   }
-  return value as JsonDocument;
+  const document = value as JsonDocument;
+  try {
+    assertUserDocument(document);
+  } catch (error) {
+    throw new AuthError(
+      400, "invalid_document",
+      error instanceof Error ? error.message : "Invalid document",
+    );
+  }
+  return document;
 }
 
 function requireAdministratorSession(

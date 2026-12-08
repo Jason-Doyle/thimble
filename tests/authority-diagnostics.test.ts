@@ -1,12 +1,20 @@
 import { mkdtemp, rm } from "node:fs/promises";
+import { createHmac, hkdfSync } from "node:crypto";
 import type { Server } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { OidcIdentityAdapter } from "../src/auth/oidc.js";
 import { createCloudflareAuthority } from "../src/cloudflare-worker.js";
-import type { R2BucketBinding } from "../src/cloudflare/r2-object-store.js";
-import { PreconditionFailedError, type JsonDocument } from "../src/core.js";
+import { R2ObjectStore, type R2BucketBinding } from "../src/cloudflare/r2-object-store.js";
+import { PreconditionFailedError, type JsonDocument, type ObjectStore } from "../src/core.js";
+import { ContentAddressedTrieEngine } from "../src/engines/content-trie.js";
+import { ImmutableSnapshotEngine } from "../src/engines/immutable-snapshot.js";
+import { EnvelopeObjectStore } from "../src/envelope-store.js";
+import { inspectEnvelope } from "../src/envelope.js";
+import { PrefixObjectStore } from "../src/prefix-store.js";
+import { snapshotHeadKey, snapshotPageKey } from "../src/snapshot-protocol.js";
+import { scopeStoragePrefix } from "../src/trie-protocol.js";
 import type {
   AuthorityRequestDiagnostics,
   RequestDiagnosticsHandler,
@@ -219,6 +227,134 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
     }
   });
 
+  it.each([false, true])(
+    "keeps current and historical key grants valid through scope eviction (diagnostics=%s)",
+    async (diagnostics) => {
+      const roles = Array.from({ length: 100 }, (_, index) => `key-fixture-${index}`);
+      const fixture = await diagnosticsFixture(runtime, {
+        diagnostics, roles: ["thimble.tenant.writer", ...roles],
+        scopeCacheMax: 1, keyVersion: 2, readKeyVersions: "1",
+      });
+      const session = await fixture.login();
+      const headers = { cookie: session.cookie };
+      const configure = async (role: string) => {
+        const response = await fixture.request(
+          `/api/config?scope=${encodeURIComponent(`role:${role}`)}`, { headers },
+        );
+        expect(response.status).toBe(200);
+        await response.text();
+      };
+      for (const role of roles.slice(0, runtime === "Node" ? 2 : 100)) await configure(role);
+      const expected = (version: number) => Buffer.from(hkdfSync(
+        "sha256", Buffer.alloc(32, 9), Buffer.from("thimbledb-scope-v1"),
+        Buffer.from(`encryption:${scopeId}:v${version}`), 32,
+      ));
+      const originalImport = crypto.subtle.importKey;
+      let entered = false;
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => { release = resolve; });
+      vi.spyOn(crypto.subtle, "importKey").mockImplementation(async (...args) => {
+        const [format, value, algorithm] = args;
+        const bytes = value instanceof ArrayBuffer ? new Uint8Array(value)
+          : ArrayBuffer.isView(value)
+            ? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+            : null;
+        const name = typeof algorithm === "string" ? algorithm : algorithm.name;
+        if (!entered && format === "raw" && name === "AES-GCM" &&
+            bytes && Buffer.from(bytes).equals(expected(2))) {
+          entered = true;
+          await gate;
+        }
+        return Reflect.apply(originalImport, crypto.subtle, args);
+      });
+      const pending = fixture.request(`/api/keys/${encodeURIComponent(scopeId)}`, { headers });
+      try {
+        await vi.waitFor(() => expect(entered).toBe(true), { timeout: 10_000 });
+        for (const role of roles.slice(0, runtime === "Node" ? 1 : 100)) await configure(role);
+        release();
+        const response = await pending;
+        expect(response.status).toBe(200);
+        expect(response.headers.get("cache-control")).toBe("no-store");
+        const grant = await response.json() as {
+          writeKeyId: string;
+          keys: Array<{ keyId: string; key: string }>;
+        };
+        expect(grant.writeKeyId).toBe(`${scopeId}:v2`);
+        expect(grant.keys.map((key) => key.keyId)).toEqual([`${scopeId}:v2`, `${scopeId}:v1`]);
+        for (const [index, version] of [2, 1].entries()) {
+          expect(Buffer.from(grant.keys[index]!.key, "base64")).toEqual(expected(version));
+        }
+      } finally {
+        release();
+        await Promise.allSettled([pending]);
+      }
+    },
+    30_000,
+  );
+
+  it("preserves the public envelope and address format during administrator layout migration", async () => {
+    const fixture = await diagnosticsFixture(runtime, {
+      maintenance: true, roles: ["thimble.admin"],
+    });
+    const prefix = scopeStoragePrefix("public");
+    const raw = new PrefixObjectStore(fixture.dataStore, prefix);
+    const store = new EnvelopeObjectStore(raw, { compression: "gzip", objectKeyPrefix: prefix });
+    const address = (bytes: Uint8Array) =>
+      createHmac("sha256", "thimbledb-public-address-v1").update(bytes).digest("hex");
+    const source = new ContentAddressedTrieEngine(store, 40, address);
+    const document = { id: "public-one", value: "retained" };
+    await source.put("public-notes", document.id, document);
+    const session = await fixture.login();
+    const response = await fixture.request("/api/admin/scopes/public/migrate-layout", {
+      method: "POST",
+      headers: {
+        cookie: session.cookie, origin, "content-type": "application/json",
+        "x-thimble-csrf": session.csrfToken,
+        "x-thimble-layout-generation": session.layoutGeneration,
+      },
+      body: JSON.stringify({ collection: "public-notes", targetLayout: "snapshot" }),
+    });
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ migrated: 1 });
+    const key = snapshotHeadKey("public-notes");
+    expect(inspectEnvelope((await raw.get(key))!.bytes).encrypted).toBe(false);
+    const head = JSON.parse(new TextDecoder().decode((await store.get(key))!.bytes)) as { snapshotHash: string };
+    const page = await store.get(snapshotPageKey("public-notes", head.snapshotHash));
+    expect(head.snapshotHash).toBe(address(page!.bytes));
+    await expect(new ImmutableSnapshotEngine(store).scan("public-notes")).resolves.toEqual([document]);
+    await expect(source.scan("public-notes")).resolves.toEqual([document]);
+  });
+
+  it.each(["single", "batch"] as const)(
+    "rejects overflowing %s JSON numbers before uploading any data",
+    async (operation) => {
+      const fixture = await diagnosticsFixture(runtime, { mutationBatches: true });
+      const session = await fixture.login();
+      let writes = 0;
+      fixture.hooks.beforePut = async (key) => { if (key.includes("/scopes/")) writes++; };
+      const body = operation === "single"
+        ? '{"id":"overflow","value":{"nested":[1e400]}}'
+        : '{"version":1,"documents":[{"id":"otherwise-valid"},{"id":"overflow","value":1e400}]}';
+      const response = await fixture.request(operation === "single"
+        ? "/api/collections/sensitive-trie/documents/overflow"
+        : "/api/mutation-batches/sensitive-trie", {
+        method: "POST",
+        headers: {
+          cookie: session.cookie, origin, "content-type": "application/json",
+          "x-thimble-csrf": session.csrfToken,
+          "x-thimble-scope": scopeId,
+          "x-thimble-layout-generation": session.layoutGeneration,
+        },
+        body,
+      });
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toMatchObject({
+        error: operation === "single" ? "invalid_document" : "invalid_mutation_batch",
+      });
+      expect(writes).toBe(0);
+    },
+  );
+
   it("rejects a non-function callback before constructing the authority", async () => {
     const options = { onRequestDiagnostics: null as unknown as RequestDiagnosticsHandler };
     await expect(Promise.resolve().then(async () => {
@@ -228,7 +364,15 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
   });
 });
 
-async function diagnosticsFixture(runtime: Runtime) {
+async function diagnosticsFixture(runtime: Runtime, settings: {
+  diagnostics?: boolean;
+  roles?: string[];
+  scopeCacheMax?: number;
+  keyVersion?: number;
+  readKeyVersions?: string;
+  maintenance?: boolean;
+  mutationBatches?: boolean;
+} = {}) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-diagnostics-"));
   const hooks: Hooks = {};
   const events: AuthorityRequestDiagnostics[] = [];
@@ -239,6 +383,7 @@ async function diagnosticsFixture(runtime: Runtime) {
     return sink(event);
   };
   let server: Server | undefined;
+  let dataStore: ObjectStore;
   onTestFinished(async () => {
     try {
       if (server) {
@@ -257,7 +402,7 @@ async function diagnosticsFixture(runtime: Runtime) {
     issuer: "https://identity.example.test",
     subject: "sensitive-subject",
     tenantId: "sensitive-diagnostics-tenant",
-    roles: ["thimble.tenant.writer"],
+    roles: settings.roles ?? ["thimble.tenant.writer"],
     scopes: ["thimble.access"],
   });
   const environment = {
@@ -266,6 +411,14 @@ async function diagnosticsFixture(runtime: Runtime) {
     THIMBLE_PREFIX: "diagnostics",
     THIMBLE_HEAD_TTL_MS: "0",
     THIMBLE_AUTH_RATE_LIMIT: "100",
+    ...(settings.maintenance ? { THIMBLE_MAINTENANCE_MODE: "true" } : {}),
+    ...(settings.scopeCacheMax === undefined ? {} : {
+      THIMBLE_SCOPE_CACHE_MAX: String(settings.scopeCacheMax),
+    }),
+    ...(settings.keyVersion === undefined ? {} : {
+      THIMBLE_KEY_VERSION: String(settings.keyVersion),
+      THIMBLE_READ_KEY_VERSIONS: settings.readKeyVersions ?? "",
+    }),
     OIDC_PROVIDER_ID: "diagnostics",
     OIDC_ISSUER: "https://identity.example.test",
     OIDC_AUDIENCE: "thimbledb",
@@ -273,8 +426,9 @@ async function diagnosticsFixture(runtime: Runtime) {
     OIDC_REQUIRED_SCOPE: "thimble.access",
   };
   const options = {
-    onRequestDiagnostics,
+    ...(settings.diagnostics === false ? {} : { onRequestDiagnostics }),
     readBundles: true,
+    mutationBatches: settings.mutationBatches ?? false,
     studio: true,
     studioOrigin: origin,
     collections: ["sensitive-trie", "sensitive-snapshot", "slow", "fast"],
@@ -312,6 +466,9 @@ async function diagnosticsFixture(runtime: Runtime) {
       },
     );
     server = (await createNodeAuthorityServer(options)).server;
+    dataStore = new PrefixObjectStore(
+      new LocalObjectStore(path.join(directory, "data")), "diagnostics",
+    );
     await new Promise<void>((resolve, reject) => {
       server!.once("error", reject);
       server!.listen(0, "127.0.0.1", resolve);
@@ -324,11 +481,13 @@ async function diagnosticsFixture(runtime: Runtime) {
     request = (target, init) => fetch(new URL(target, base), init);
   } else {
     const authority = createCloudflareAuthority(options);
+    const dataBucket = memoryBucket(hooks);
     const bindings = {
       ...environment,
-      DB: memoryBucket(hooks),
+      DB: dataBucket,
       AUTH_DB: memoryBucket(hooks),
     };
+    dataStore = new PrefixObjectStore(new R2ObjectStore(dataBucket), "diagnostics");
     request = (target, init) => authority.fetch(
       new Request(new URL(target, origin), init),
       bindings,
@@ -339,6 +498,7 @@ async function diagnosticsFixture(runtime: Runtime) {
     events,
     background,
     hooks,
+    dataStore,
     request,
     setSink(value: RequestDiagnosticsHandler) { sink = value; },
     async login(): Promise<Session> {

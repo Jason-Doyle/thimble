@@ -157,4 +157,28 @@ describe("bounded query evaluator", () => {
       } as unknown as ThimbleQuery<Note>),
     ).toThrow("comparison is malformed");
   });
+
+  it.each(["eq", "ne", "in", "contains"] as const)(
+    "compares JSON object keys independently of insertion order for %s",
+    (operator) => {
+      const value = { "\u00e9": 1, "e\u0301": 2 };
+      const reverse = Object.fromEntries(Object.entries(value).reverse());
+      const documents = [{ id: "one", payload: operator === "contains" ? [value] : value }];
+      const query = (expected: typeof reverse) => ({
+        version: 1 as const,
+        where: { field: "payload" as const, operator, value: operator === "in" ? [expected] : expected },
+      });
+      expect(evaluateThimbleQuery(documents, query(reverse)).documents)
+        .toEqual(operator === "ne" ? [] : documents);
+      expect(evaluateThimbleQuery(documents, query({ ...reverse, "e\u0301": 99 })).documents)
+        .toEqual(operator === "ne" ? documents : []);
+    },
+  );
+
+  it("rejects sparse arrays as query values", () => {
+    expect(() => evaluateThimbleQuery([{ id: "one", values: [null, null] }], {
+      version: 1,
+      where: { field: "values", operator: "eq", value: new Array(2) },
+    })).toThrow("comparison is malformed");
+  });
 });

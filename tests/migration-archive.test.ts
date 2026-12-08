@@ -167,4 +167,11 @@ describe("logical migration archive", () => {
     await expect(parseArchiveCollection(archive.manifest, archive.ndjson))
       .resolves.toEqual([{ id: "note-1", value: 1e300, text: "1e400" }]);
   });
+
+  it("does not produce invalid NDJSON from a sparse payload array", async () => {
+    await expect(createArchiveCollection(
+      "notes", "collections/public--notes.ndjson",
+      [{ id: "sparse", values: new Array(2) }], false,
+    )).rejects.toThrow("Unsupported JSON value");
+  });
 });

@@ -115,10 +115,34 @@ path was returned for immediate cache use; secondary-index pages still load
 through the normal object path. The method does not silently fall back to
 separate writes.
 
+Document payloads use JSON values: numbers must be finite and arrays must
+contain explicit elements. Use `null` rather than holes or `undefined` array
+members. Overflowing HTTP JSON numbers are rejected before data uploads;
+these invalid SDK values fail before a mutation request. Raw trie/snapshot engine
+documents must be objects with an own string `id`, not arrays or inherited IDs.
+
+Ordinary browser and engine writes capture document data before asynchronous
+configuration checks or storage work. Later edits to the caller's document
+do not change that admitted write. Document and secondary-index roots use the
+same snapshot, including after a retry.
+
 Pass slash-containing document IDs unchanged to `delete(id)` and `restore(id)`,
 as with `put()` and `get()`. The SDK encodes the complete ID as one route
 segment; a slash or dot segment inside the ID does not select another document.
 Do not URL-encode IDs before passing them to the SDK.
+
+`close()` stops the client's activity, timers and channels; it is not cache
+erasure or server-session revocation. Await `dispose()` for local cache cleanup
+before replacing an authentication context. Explicit `logout()` coordinates
+cooperating peers and authority-wide cache cleanup, even after local disposal.
+Revoke the server session separately through `POST /api/auth/logout`.
+
+Key expiry retires its own context and notifies `onLogout`; it does not request
+authority-wide cleanup. Long deadlines are rechecked in bounded timer chunks,
+and invalid deadlines fail closed. Retired clients do not act on later
+authentication responses or channel messages. Retirement does not cancel
+already-admitted server mutations or cleanup; reconcile uncertain write
+outcomes rather than assuming an error means no commit.
 
 See [Queries and secondary indexes](QUERIES-INDEXES.md).
 

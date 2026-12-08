@@ -1,6 +1,7 @@
 import type {
   JsonDocument,
 } from "./core.js";
+import { assertUserDocument } from "./shared-utils.js";
 import type {
   CollectionLayout,
 } from "./snapshot-protocol.js";
@@ -102,6 +103,15 @@ export function mutationBatchDocuments(
       );
     }
     const document = value as JsonDocument;
+    try {
+      assertUserDocument(document);
+    } catch (error) {
+      throw new MutationBatchRequestError(
+        400,
+        "invalid_mutation_batch",
+        error instanceof Error ? error.message : "Invalid document",
+      );
+    }
     if (ids.has(document.id)) {
       throw new MutationBatchRequestError(
         400,

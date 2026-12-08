@@ -54,6 +54,10 @@ than silently turning into `null` during import. A retained tombstone's
 `document` must be a live payload without the reserved `__thimbleTombstone`
 field.
 
+Programmatic archive creation also rejects sparse arrays rather than emitting
+invalid NDJSON. Use explicit `null` array elements when a placeholder is
+required.
+
 The optional [Studio TOON export](STUDIO.md#export-format) is a bounded
 plaintext representation for external consumers. It is not a logical archive
 and cannot be passed to the archive importer. CLI archives and migration

@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import type { JsonValue } from "../src/core.js";
+import type { JsonDocument, JsonValue } from "../src/core.js";
 import {
   IndexedDbObjectCache,
   MemoryObjectCache,
@@ -1023,6 +1023,176 @@ describe("ThimbleDB browser client", () => {
     expect(authorityCleanup).toBe(1);
   });
 
+  it.each(["close", "dispose", "logout", "layout"] as const)(
+    "retires the expiry timer on %s and leaves later sessions alone",
+    async (operation) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+      const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+      const cleanup = vi.fn(async () => {});
+      const destroyed = vi.fn(async () => {});
+      const client = new ThimbleClient({
+        reader: new FakeReader(new Map()), cache, headTtlMs: 1_000,
+        keyExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+        channelName: uniqueName(), sessionChannelName: uniqueName(),
+        onAuthorityLogout: cleanup, onCacheDestroyed: destroyed,
+      });
+      try {
+        expect(vi.getTimerCount()).toBe(1);
+        if (operation === "close") client.close();
+        else if (operation === "dispose") await client.dispose();
+        else if (operation === "logout") await client.logout();
+        else await expect(client.applyBundle({
+          collection: "notes", id: "one", revision: 1,
+          document: null, objects: [], layout: "snapshot",
+        })).rejects.toThrow("layout changed");
+        expect(vi.getTimerCount()).toBe(0);
+        const authorityCalls = cleanup.mock.calls.length;
+        const cacheCalls = destroyed.mock.calls.length;
+        await vi.advanceTimersByTimeAsync(60_001);
+        await expect(client.get("notes", "one")).rejects.toThrow("logged out");
+        await vi.advanceTimersByTimeAsync(0);
+        expect(cleanup).toHaveBeenCalledTimes(authorityCalls);
+        expect(destroyed).toHaveBeenCalledTimes(cacheCalls);
+      } finally {
+        client.close();
+        await cache.destroy();
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("expires only its local key context, not a replacement authority session", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const cleanup = vi.fn(async () => {});
+    const expired = vi.fn();
+    const client = new ThimbleClient({
+      reader: new FakeReader(new Map()), cache, headTtlMs: 1_000,
+      keyExpiresAt: new Date(Date.now() + 1_000).toISOString(),
+      channelName: uniqueName(), sessionChannelName: uniqueName(),
+      onAuthorityLogout: cleanup, onLogout: expired,
+    });
+    try {
+      await vi.advanceTimersByTimeAsync(1_000);
+      await expect(client.get("notes", "one")).rejects.toThrow("logged out");
+      await vi.advanceTimersByTimeAsync(0);
+      expect(expired).toHaveBeenCalledTimes(1);
+      expect(cleanup).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      client.close();
+      await cache.destroy();
+      vi.useRealTimers();
+    }
+  });
+
+  it("reschedules long key deadlines rather than expiring at the timeout clamp", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+    const maximumDelay = 2_147_483_647;
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const cleanup = vi.fn(async () => {});
+    const client = new ThimbleClient({
+      reader: new FakeReader(new Map()), cache, headTtlMs: 1_000,
+      keyExpiresAt: new Date(Date.now() + maximumDelay + 1_000).toISOString(),
+      channelName: uniqueName(), onAuthorityLogout: cleanup,
+    });
+    try {
+      await vi.advanceTimersByTimeAsync(maximumDelay);
+      await expect(client.get("notes", "one")).resolves.toBeNull();
+      expect(vi.getTimerCount()).toBe(1);
+      await vi.advanceTimersByTimeAsync(1_000);
+      await expect(client.get("notes", "one")).rejects.toThrow("logged out");
+      expect(cleanup).not.toHaveBeenCalled();
+    } finally {
+      client.close();
+      await cache.destroy();
+      vi.useRealTimers();
+    }
+  });
+
+  it("fails closed for an invalid key deadline without leaving a timer", async () => {
+    vi.useFakeTimers();
+    const reader = new FakeReader(new Map());
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const cleanup = vi.fn(async () => {});
+    const client = new ThimbleClient({
+      reader, cache, headTtlMs: 1_000, keyExpiresAt: "invalid",
+      channelName: uniqueName(), onAuthorityLogout: cleanup,
+    });
+    try {
+      await expect(client.get("notes", "one")).rejects.toThrow("logged out");
+      expect(reader.calls).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(cleanup).not.toHaveBeenCalled();
+    } finally {
+      client.close();
+      await cache.destroy();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each((["close", "dispose"] as const).flatMap((operation) =>
+    ([401, 403] as const).map((status) => ({ operation, status })),
+  ))("ignores late $status cleanup side effects after $operation", async ({ operation, status }) => {
+    let entered!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const failure = new HttpObjectReadError(status, trieHeadKey("notes"));
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const cleanup = vi.fn(async () => {});
+    const destroyed = vi.fn(async () => {});
+    const client = new ThimbleClient({
+      reader: { async get() { entered(); await gate; throw failure; } },
+      cache, headTtlMs: 1_000, channelName: uniqueName(), sessionChannelName: uniqueName(),
+      onAuthorityLogout: cleanup, onCacheDestroyed: destroyed,
+    });
+    const pending = client.get("notes", "one");
+    const settled = Promise.allSettled([pending]);
+    try {
+      await started;
+      if (operation === "close") client.close();
+      else await client.dispose();
+      const cacheCalls = destroyed.mock.calls.length;
+      release();
+      await expect(pending).rejects.toBe(failure);
+      expect(cleanup).not.toHaveBeenCalled();
+      expect(destroyed).toHaveBeenCalledTimes(cacheCalls);
+    } finally {
+      release();
+      await settled;
+      client.close();
+      await cache.destroy();
+    }
+  });
+
+  it("can explicitly log out and notify peers after local disposal", async () => {
+    const sessionName = uniqueName();
+    const receiver = new BroadcastChannel(sessionName);
+    let notified = false;
+    receiver.onmessage = event => { if (event.data?.type === "logout") notified = true; };
+    const cleanup = vi.fn(async () => {});
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      reader: new FakeReader(new Map()), cache, headTtlMs: 1_000,
+      channelName: uniqueName(), sessionChannelName: sessionName, onAuthorityLogout: cleanup,
+    });
+    try {
+      await client.dispose();
+      await expect(client.logout()).resolves.toBeUndefined();
+      await vi.waitFor(() => expect(notified).toBe(true));
+      expect(cleanup).toHaveBeenCalledTimes(1);
+    } finally {
+      receiver.close();
+      client.close();
+      await cache.destroy();
+    }
+  });
+
   it("does not roll cached HEAD backwards when bundles arrive out of order", async () => {
     const cache = cacheFor("content", uniqueName());
     const client = new ThimbleClient({
@@ -1223,6 +1393,107 @@ describe("ThimbleDB browser client", () => {
     await expect(client.dispose()).resolves.toBeUndefined();
     expect(attempts).toBe(2);
     expect(logoutCallbacks).toBe(0);
+  });
+
+  it.each((["single", "batch"] as const).flatMap((operation) => [
+    { operation, kind: "non-finite", value: () => [Infinity], error: "non-finite number" },
+    { operation, kind: "sparse", value: () => new Array<JsonValue>(2), error: "sparse array" },
+    { operation, kind: "undefined array", value: () => [undefined] as unknown as JsonValue[], error: "undefined array value" },
+  ]))("rejects $kind $operation values before JSON can turn them into null", async ({ operation, value, error }) => {
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const fetchImplementation = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as {
+        id: string;
+        documents: Array<{ id: string }>;
+      };
+      const common = {
+        collection: "notes", revision: 1, layout: "trie", objects: [{
+          key: trieHeadKey("notes"), etag: "head",
+          value: { revision: 1, rootHash: null },
+        }],
+      };
+      return Response.json(operation === "single"
+        ? { ...common, id: body.id, document: body }
+        : { ...common, version: 1, documents: body.documents, cacheComplete: false });
+    });
+    const client = new ThimbleClient({
+      reader: new FakeReader(new Map()), cache, headTtlMs: 1_000,
+      mutationBatchBaseUrl: "/api/mutation-batches", channelName: uniqueName(),
+      fetchImplementation,
+    });
+    try {
+      const document = { id: "overflow", nested: value() };
+      await expect(operation === "single"
+        ? client.write("notes", document.id, document)
+        : client.writeBatch("notes", [document])).rejects.toThrow(error);
+      expect(fetchImplementation).not.toHaveBeenCalled();
+    } finally {
+      client.close();
+      await cache.destroy();
+    }
+  });
+
+  it.each(["single", "batch"] as const)("captures %s inputs before an asynchronous layout check", async (operation) => {
+    let enterConfig!: () => void;
+    let releaseConfig!: () => void;
+    let enterRequest!: () => void;
+    let releaseResponse!: () => void;
+    const configEntered = new Promise<void>((resolve) => { enterConfig = resolve; });
+    const configGate = new Promise<void>((resolve) => { releaseConfig = resolve; });
+    const requestEntered = new Promise<void>((resolve) => { enterRequest = resolve; });
+    const responseGate = new Promise<void>((resolve) => { releaseResponse = resolve; });
+    let sentBody: unknown;
+    const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+    const client = new ThimbleClient({
+      reader: new FakeReader(new Map()), cache, headTtlMs: 1_000,
+      layoutGeneration: "same", scopeKeyId: null,
+      configurationUrl: "https://authority.example.test/api/config",
+      writeBaseUrl: "https://authority.example.test",
+      mutationBatchBaseUrl: "https://authority.example.test/api/mutation-batches",
+      channelName: uniqueName(),
+      fetchImplementation: async (input, init) => {
+        if (new URL(String(input)).pathname === "/api/config") {
+          enterConfig();
+          await configGate;
+          return Response.json({ layoutGeneration: "same", scope: { keyId: null } });
+        }
+        const body = JSON.parse(String(init?.body)) as JsonDocument & { documents: JsonDocument[] };
+        sentBody = body;
+        enterRequest();
+        await responseGate;
+        const common = {
+          collection: "notes", revision: 1, layout: "trie", objects: [{
+            key: trieHeadKey("notes"), etag: "head", value: { revision: 1, rootHash: null },
+          }],
+        };
+        return Response.json(operation === "single"
+          ? { ...common, id: body.id, document: body }
+          : { ...common, version: 1, documents: body.documents, cacheComplete: false });
+      },
+    });
+    const document = { id: "original", nested: { value: "before" } };
+    const pending = operation === "single"
+      ? client.write("notes", document.id, document)
+      : client.writeBatch("notes", [document]);
+    const settled = Promise.allSettled([pending]);
+    try {
+      await configEntered;
+      document.id = "changed";
+      document.nested.value = "after";
+      releaseConfig();
+      await requestEntered;
+      const expected = { id: "original", nested: { value: "before" } };
+      expect(sentBody).toEqual(operation === "single" ? expected : { version: 1, documents: [expected] });
+      document.id = "changed-again";
+      releaseResponse();
+      await expect(pending).resolves.toMatchObject({ collection: "notes" });
+    } finally {
+      releaseConfig();
+      releaseResponse();
+      await settled;
+      client.close();
+      await cache.destroy();
+    }
   });
 
   it.each(["ordinary", "folder/note", "folder/../victim"])(

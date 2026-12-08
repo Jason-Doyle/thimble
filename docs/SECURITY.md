@@ -47,6 +47,19 @@ authorising a session. The browser imports the 32-byte key as a
 non-extractable AES-GCM CryptoKey and clears the temporary byte buffer. The key
 is not written to cookies, localStorage, or IndexedDB.
 
+Key-grant handlers use request-owned raw buffers, not buffers borrowed from
+the evictable scope-runtime cache. They clear those buffers after response
+serialization; cached runtimes retain their separate eviction cleanup.
+Each grant therefore performs fresh derivation. Local Node deployments can
+also read the local master-key file again when no environment secret is set.
+These operations are not a guarantee of erasing every runtime memory copy.
+
+Key expiry retires its local client context without requesting authority-wide
+cleanup against a later session. Retired clients cancel expiry timers and
+ignore late authentication/channel effects. Explicit logout and an active
+401 response retain authority-wide cache cleanup. Server-session revocation
+still requires the authenticated logout endpoint.
+
 The session cookie contains only a user ID and a 256-bit random opaque token.
 Only its SHA-256 digest is stored in the private auth store. Cookies use
 HttpOnly and SameSite, plus Secure outside local development.
