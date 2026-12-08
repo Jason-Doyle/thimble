@@ -238,6 +238,7 @@ export class ThimbleCollection<T extends { id: string }> {
     query: ThimbleQuery<T>,
   ): Promise<ThimbleQueryResult<T>> {
     validateThimbleQuery(query);
+    query = structuredClone(query);
     if (this.client.queryDocuments) {
       const result = await this.client.queryDocuments(
         this.definition.name,
@@ -271,7 +272,10 @@ export class ThimbleCollection<T extends { id: string }> {
     fields: K[],
     schema: ThimbleSchema<ProjectedDocument<T, K>>,
   ): Promise<ThimbleQueryResult<ProjectedDocument<T, K>>> {
+    validateThimbleQuery(query);
     validateProjectionFields(fields);
+    query = structuredClone(query);
+    fields = [...fields];
     if (this.client.queryDocuments) {
       const result = await this.client.queryDocuments(
         this.definition.name,

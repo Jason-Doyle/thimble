@@ -233,8 +233,10 @@ export class ThimbleClient {
     projectionFields?: string[],
   ): Promise<ThimbleQueryResult<T>> {
     validateThimbleQuery(query);
+    query = structuredClone(query);
     if (projectionFields) {
       validateProjectionFields(projectionFields);
+      projectionFields = [...projectionFields];
     }
     const pointId = pointReadId(query);
     if (pointId) {
@@ -691,12 +693,11 @@ export class ThimbleClient {
     await this.ensureLayoutCurrent(true);
     this.requireActive();
     const generation = this.lifecycleGeneration;
-    const baseUrl = this.options.writeBaseUrl ?? "";
     const fetchImplementation =
       this.options.fetchImplementation ?? fetch;
     const response = await fetchImplementation.call(
       globalThis,
-      `${baseUrl}/api/collections/${encodeURIComponent(collection)}/documents/${encodeURIComponent(id)}`,
+      this.documentMutationUrl(collection, id),
       {
         method: "POST",
         credentials: "same-origin",
@@ -1547,12 +1548,11 @@ export class ThimbleClient {
   ): Promise<TrieReadBundle> {
     await this.ensureLayoutCurrent(true);
     const generation = this.currentGeneration();
-    const baseUrl = this.options.writeBaseUrl ?? "";
     const fetchImplementation =
       this.options.fetchImplementation ?? fetch;
     const response = await fetchImplementation.call(
       globalThis,
-      `${baseUrl}/api/collections/${encodeURIComponent(collection)}/documents/${encodeURIComponent(id)}${action ? `/${action}` : ""}`,
+      this.documentMutationUrl(collection, id, action),
       {
         method,
         credentials: "same-origin",
@@ -1586,6 +1586,20 @@ export class ThimbleClient {
     this.assertGeneration(generation);
     await this.applyBundle(bundle, true, generation);
     return bundle;
+  }
+
+  private documentMutationUrl(
+    collection: string,
+    id: string,
+    action?: "restore",
+  ): string {
+    const baseUrl = this.options.writeBaseUrl ?? "";
+    const path = `${baseUrl}/api/collections/${encodeURIComponent(collection)}/documents`;
+    if (id === "." || id === "..") {
+      // URL parsers remove dot segments even when they are percent-encoded.
+      return `${path}?id=${id}${action ? `&action=${action}` : ""}`;
+    }
+    return `${path}/${encodeURIComponent(id)}${action ? `/${action}` : ""}`;
   }
 
   private ensureLayoutCurrent(force: boolean): Promise<void> {

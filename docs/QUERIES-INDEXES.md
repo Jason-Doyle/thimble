@@ -119,6 +119,12 @@ console.log(result.documents);
 The callback builds a serialisable query expression. ThimbleDB does not parse
 or execute arbitrary JavaScript on the authority.
 
+Browser queries and typed collection fallbacks capture the expression and
+projection field list before asynchronous reads. Later changes to those inputs
+do not alter the admitted read, its index filtering or its selected fields.
+Capturing inputs adds allocation and CPU proportional to query data.
+Boolean group arrays must contain explicit expressions; holes are rejected.
+
 Supported expressions:
 
 - `eq`

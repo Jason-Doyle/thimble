@@ -125,6 +125,22 @@ describe("local object store", () => {
     ]);
     expect(delegate.lastPrefix).toBe("app/");
   });
+
+  it.each(["/app", "///app///"])(
+    "lists the same normalised namespace used by writes for %s",
+    async (prefix) => {
+      const delegate = new MemoryStore();
+      const store = new PrefixObjectStore(delegate, prefix);
+      await store.put("one.json", Buffer.from("one"));
+      await store.put("nested/two.json", Buffer.from("two"));
+      await delegate.put("app-other/private.json", Buffer.from("outside"));
+      expect(await store.get("one.json")).not.toBeNull();
+      await expect(store.list("")).resolves.toEqual(["nested/two.json", "one.json"]);
+      await expect(store.list("nested/")).resolves.toEqual(["nested/two.json"]);
+      await store.delete("one.json");
+      await expect(store.list("")).resolves.toEqual(["nested/two.json"]);
+    },
+  );
 });
 
 describe("object-store cache consistency", () => {

@@ -783,7 +783,7 @@ async function route(
   }
 
   const readBundleRoute =
-    /^\/api\/read-bundles\/([^/]+)\/([^/]+)\/([^/]+)$/.exec(
+    /^\/api\/read-bundles\/([^/]+)\/([^/]+)(?:\/([^/]+))?$/.exec(
       url.pathname,
     );
   if (
@@ -791,13 +791,15 @@ async function route(
     runtime.readBundlesEnabled &&
     readBundleRoute?.[1] &&
     readBundleRoute[2] &&
-    readBundleRoute[3]
+    (readBundleRoute[3] || url.searchParams.get("id"))
   ) {
     requireAuthenticated(authenticated);
     const scopeId = decodePathSegment(readBundleRoute[1]);
     requireGrant(authenticated.session.grants, scopeId, "read");
     const collection = decodePathSegment(readBundleRoute[2]);
-    const id = decodePathSegment(readBundleRoute[3]);
+    const id = readBundleRoute[3]
+      ? decodePathSegment(readBundleRoute[3])
+      : url.searchParams.get("id")!;
     const scope = await runtime.scope(scopeId);
     try {
       const bundle = await readPointBundle(
@@ -930,18 +932,22 @@ async function route(
     );
   }
 
+  const queryDocumentId = url.searchParams.get("id");
+  const queryDocumentRoute = queryDocumentId
+    ? /^\/api\/collections\/([^/]+)\/documents$/.exec(url.pathname)
+    : null;
+  const restoreAction = url.searchParams.get("action") === "restore";
   const writeRoute =
     /^\/api\/collections\/([^/]+)\/documents\/([^/]+)$/.exec(
       url.pathname,
-    );
+    ) ?? (url.searchParams.has("action") ? null : queryDocumentRoute);
   const restoreRoute =
     /^\/api\/collections\/([^/]+)\/documents\/([^/]+)\/restore$/.exec(
       url.pathname,
-    );
+    ) ?? (restoreAction ? queryDocumentRoute : null);
   if (
     request.method === "POST" &&
-    restoreRoute?.[1] &&
-    restoreRoute[2]
+    restoreRoute?.[1]
   ) {
     requireAuthenticated(authenticated);
     requireWritesEnabled(runtime);
@@ -957,7 +963,9 @@ async function route(
     );
     const scope = await runtime.scope(grant.scopeId);
     const collection = decodePathSegment(restoreRoute[1]);
-    const id = decodePathSegment(restoreRoute[2]);
+    const id = restoreRoute[2]
+      ? decodePathSegment(restoreRoute[2])
+      : queryDocumentId!;
     const engine = engineFor(runtime, scope, collection);
     const restored = await engine.restore(collection, id);
     if (!restored) {
@@ -971,8 +979,7 @@ async function route(
   }
   if (
     request.method === "DELETE" &&
-    writeRoute?.[1] &&
-    writeRoute[2]
+    writeRoute?.[1]
   ) {
     requireAuthenticated(authenticated);
     requireWritesEnabled(runtime);
@@ -988,7 +995,9 @@ async function route(
     );
     const scope = await runtime.scope(grant.scopeId);
     const collection = decodePathSegment(writeRoute[1]);
-    const id = decodePathSegment(writeRoute[2]);
+    const id = writeRoute[2]
+      ? decodePathSegment(writeRoute[2])
+      : queryDocumentId!;
     const engine = engineFor(runtime, scope, collection);
     const deleted = await engine.delete(
       collection,
@@ -1004,7 +1013,7 @@ async function route(
     }
     return json(await engine.readBundle(collection, id));
   }
-  if (request.method === "POST" && writeRoute?.[1] && writeRoute[2]) {
+  if (request.method === "POST" && writeRoute?.[1]) {
     requireAuthenticated(authenticated);
     requireWritesEnabled(runtime);
     requireLayoutGeneration(runtime, request);
@@ -1019,7 +1028,9 @@ async function route(
     );
     const scope = await runtime.scope(grant.scopeId);
     const collection = decodePathSegment(writeRoute[1]);
-    const id = decodePathSegment(writeRoute[2]);
+    const id = writeRoute[2]
+      ? decodePathSegment(writeRoute[2])
+      : queryDocumentId!;
     const document = asDocument(
       await readJsonRequest(request),
       id,
@@ -1149,7 +1160,7 @@ async function route(
     });
   }
 
-  if (url.pathname.startsWith("/api/")) {
+  if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
     return json({ error: "not_found" }, 404);
   }
   if (

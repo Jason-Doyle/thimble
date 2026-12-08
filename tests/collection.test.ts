@@ -5,6 +5,7 @@ import {
   defineCollection,
   defineIndex,
   type CollectionClient,
+  type ThimbleQuery,
 } from "../src/index.js";
 
 type Note = {
@@ -346,6 +347,38 @@ describe("typed collections", () => {
       collection.filter(() => true, Number.POSITIVE_INFINITY),
     ).rejects.toThrow("between 1 and 100000");
   });
+
+  it.each(["query", "projection"] as const)(
+    "captures fallback %s inputs while its scan is pending",
+    async (operation) => {
+      type DetailedNote = Note & { body: string };
+      const document = { id: "one", title: "Original", body: "Body" };
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => { release = resolve; });
+      const scan = vi.fn(async () => { await gate; return [document]; });
+      const collection = new ThimbleCollection<DetailedNote>(
+        client({ scan }), defineCollection("notes"),
+      );
+      const query: ThimbleQuery<DetailedNote> = {
+        version: 1, where: { field: "title", operator: "eq", value: "Original" },
+      };
+      const fields: Array<"title" | "body"> = ["title"];
+      const pending = operation === "query" ? collection.query(query)
+        : collection.queryProjection(query, fields, {
+          parse: (value: unknown) => value as Pick<DetailedNote, "id" | "title" | "body">,
+        });
+      const settled = Promise.allSettled([pending]);
+      try {
+        await vi.waitFor(() => expect(scan).toHaveBeenCalledOnce());
+        if (operation === "query") {
+          query.where = { field: "title", operator: "eq", value: "Changed" };
+        } else fields[0] = "body";
+        release();
+        expect((await pending).documents).toEqual([operation === "query"
+          ? document : { id: document.id, title: document.title }]);
+      } finally { release(); await settled; }
+    },
+  );
 
   it("rejects duplicate collection index declarations", () => {
     const definition = defineCollection<Note>("notes", {

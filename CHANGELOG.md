@@ -6,6 +6,25 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Kept whole document IDs `.` and `..` out of URL path normalisation.
+  Browser writes, deletes, restores and point bundles use query selectors
+  for these IDs. Restoring `.` no longer overwrites a document named
+  `restore`. Upgrade the SDK and authority together; previously overwritten
+  records are not automatically recovered.
+
+- Kept unknown `/api` routes out of browser asset fallbacks, including the
+  Worker `/api` root. Unavailable point-bundle endpoints return JSON 404
+  responses so clients can use ordinary object reads.
+
+- Normalised leading and trailing `/` in `PrefixObjectStore` namespaces
+  consistently for listings, reads and writes, without including sibling
+  namespaces.
+
+- Captured browser query expressions and projection fields before asynchronous
+  reads, including typed collection fallbacks. Later caller edits no longer
+  change an admitted query. Sparse boolean expression groups are rejected.
+  Input snapshots add allocation and CPU proportional to query data.
+
 - Bound key-expiry timers and broadcast channels to client lifetime. Retired
   clients ignore late authentication and channel side effects; long deadlines
   are rechecked instead of expiring at the timeout clamp. Automatic key expiry

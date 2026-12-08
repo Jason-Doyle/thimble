@@ -42,9 +42,9 @@ scope and one collection.
 - [Authentication](${site.url}/docs/authentication/): External OIDC identities and revocable sessions.
 - [Machine and service access](${site.url}/docs/service-access/): Entra roles, service principals, live viewers, and why there is no global admin key.
 - [Kubernetes deployment](${site.url}/docs/deployment-kubernetes/): Signed multi-architecture image, OCI Helm chart, secure defaults, same-origin routing, and scaling limits.
-- [Object protocol](${site.url}/docs/protocol/): TDB1 envelopes, snapshots, tries, and conditional writes.
-- [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, optional Node cache coherence/ownership, local lexical-prefix listings, file replacement, and filesystem/durability limits.
-- [Queries and indexes](${site.url}/docs/queries-indexes/): Typed predicates, own-member JSON equality, developer-declared secondary indexes, and explicit covering projections.
+- [Object protocol](${site.url}/docs/protocol/): TDB1 envelopes, snapshots, tries, conditional writes, exact document targets, and API error boundaries.
+- [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, optional Node cache coherence/ownership, consistent namespace listings, file replacement, and filesystem/durability limits.
+- [Queries and indexes](${site.url}/docs/queries-indexes/): Captured query inputs, typed predicates, own-member JSON equality, developer-declared secondary indexes, and explicit covering projections.
 - [Deletion and retention](${site.url}/docs/deletion-retention/): Tombstones, restore windows, public-scope formats, and quiescent physical collection.
 - [Operations](${site.url}/docs/operations/): Encrypted-scope key rotation, public-scope maintenance, backups, and recovery limits.
 - [Logical migration](${site.url}/docs/migration/): Portable archives, all-target index preflight, record validation, and database adapters.
