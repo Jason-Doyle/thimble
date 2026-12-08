@@ -161,12 +161,16 @@ implements PointReadBundleReader {
     id: string,
   ): Promise<RemoteReadBundle> {
     const url = new URL(this.baseUrl, this.origin);
+    const dotSegment = id === "." || id === "..";
     url.pathname = [
       withoutTrailingSlashes(url.pathname),
       encodeURIComponent(this.scopeId),
       encodeURIComponent(collection),
-      encodeURIComponent(id),
+      ...(dotSegment ? [] : [encodeURIComponent(id)]),
     ].join("/");
+    if (dotSegment) {
+      url.searchParams.set("id", id);
+    }
     const response = await this.fetchImplementation.call(
       globalThis,
       url,

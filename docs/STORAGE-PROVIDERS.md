@@ -98,6 +98,11 @@ files and skips directories that cannot contain a match. Root and slash-ended
 directory listings retain their traversal. Reserved staging names remain
 hidden, and `PrefixObjectStore` retains its namespace boundary.
 
+`PrefixObjectStore` removes leading and trailing `/` from its configured
+namespace consistently for reads, writes and listings. A namespace such as
+`/app/` lists the objects written through that wrapper, excluding `app-other/`.
+This does not change internal separators or the delegate's key rules.
+
 Existing local key/path resolution remains. Leading/backslash/redundant
 separator and valid dot aliases follow the host filesystem. Prefix filtering
 on returned logical names is case-sensitive, but a case-insensitive host can

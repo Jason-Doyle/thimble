@@ -181,4 +181,11 @@ describe("bounded query evaluator", () => {
       where: { field: "values", operator: "eq", value: new Array(2) },
     })).toThrow("comparison is malformed");
   });
+
+  it.each(["and", "or"] as const)("rejects holes in %s expression groups", (operator) => {
+    expect(() => evaluateThimbleQuery(notes, {
+      version: 1,
+      where: { [operator]: new Array(1) },
+    } as ThimbleQuery<Note>)).toThrow("expression is malformed");
+  });
 });

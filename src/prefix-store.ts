@@ -27,7 +27,7 @@ export class PrefixObjectStore implements ObjectStore {
   }
 
   async list(prefix: string): Promise<string[]> {
-    const base = this.prefix.replace(/\/+$/, "");
+    const base = this.prefix.replace(/^\/+|\/+$/g, "");
     if (!base) {
       return this.delegate.list(prefix);
     }

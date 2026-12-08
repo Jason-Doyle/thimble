@@ -3,6 +3,7 @@ import type { CachePolicy, JsonDocument } from "../src/core.js";
 import { MemoryObjectCache, TieredObjectCache } from "../src/browser/cache.js";
 import { ThimbleClient } from "../src/browser/client.js";
 import { HttpObjectReadError } from "../src/browser/remote-reader.js";
+import type { ThimbleQuery } from "../src/query.js";
 import {
   collectionIndexes, createOwnershipFixture, indexQuery, scanQuery,
   type NestedValue,
@@ -21,6 +22,32 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe.each(["trie", "snapshot"] as const)("%s public read ownership", (layout) => {
   let fixture: Fixture;
   beforeAll(async () => { fixture = await createOwnershipFixture(layout); });
+
+  it.each(["query", "index-query", "projected-query", "covering-query", "projected-point-query"] as const)(
+    "captures %s inputs before an asynchronous read",
+    async (operation) => {
+      const point = operation === "projected-point-query";
+      const indexed = operation === "index-query" || operation === "covering-query";
+      const projected = operation.startsWith("projected-") || operation === "covering-query";
+      const state = setup(fixture, "content", 1, operation === "covering-query" ? fixture.indexKey : fixture.targetKey);
+      const query: ThimbleQuery<JsonDocument> = structuredClone(point
+        ? { version: 1, where: { field: "id", operator: "eq", value: fixture.target.id } }
+        : indexed ? indexQuery : scanQuery);
+      const fields = projected ? ["nested"] : undefined;
+      const pending = state.client.queryDocuments("notes", query, fields);
+      const settled = Promise.allSettled([pending]);
+      try {
+        await state.entered.promise;
+        query.where = { field: "id", operator: "eq", value: fixture.missingId };
+        if (fields) fields[0] = "title";
+        state.release.resolve();
+        const result = await pending;
+        expect(result.documents).toEqual([projected
+          ? { id: fixture.target.id, nested: fixture.target.nested }
+          : fixture.target]);
+      } finally { state.release.resolve(); await settled; await state.close(); }
+    },
+  );
 
   describe.each(["content", "locations", "none"] as const)("%s policy", (policy) => {
     it.each(pairs)("isolates concurrent %s and %s results", async (left, right) => {

@@ -5,6 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { OidcIdentityAdapter } from "../src/auth/oidc.js";
+import { MemoryObjectCache, TieredObjectCache } from "../src/browser/cache.js";
+import { ThimbleClient } from "../src/browser/client.js";
+import { HttpPointReadBundleReader } from "../src/browser/remote-reader.js";
 import { createCloudflareAuthority } from "../src/cloudflare-worker.js";
 import { R2ObjectStore, type R2BucketBinding } from "../src/cloudflare/r2-object-store.js";
 import { PreconditionFailedError, type JsonDocument, type ObjectStore } from "../src/core.js";
@@ -355,6 +358,89 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
     },
   );
 
+  it.each(["sensitive-trie", "sensitive-snapshot"].flatMap((collection) =>
+    [".", ".."].map((id) => ({ collection, id }))))(
+    "round-trips the dot-segment ID $id through SDK mutations in $collection",
+    async ({ collection, id }) => {
+      const fixture = await diagnosticsFixture(runtime);
+      const session = await fixture.login();
+      const { client } = browserFixture(fixture, session);
+      const document = { id, value: "preserved" };
+      expect((await client.write(collection, id, document)).document).toEqual(document);
+      expect((await client.delete(collection, id)).document).toBeNull();
+      expect((await client.restore(collection, id)).document).toEqual(document);
+    },
+  );
+
+  it.each(["sensitive-trie", "sensitive-snapshot"].flatMap((collection) =>
+    [".", ".."].map((id) => ({ collection, id }))))(
+    "reads the exact dot-segment ID $id through a point bundle in $collection",
+    async ({ collection, id }) => {
+      const fixture = await diagnosticsFixture(runtime, { mutationBatches: true });
+      const session = await fixture.login();
+      const { client, bundles } = browserFixture(fixture, session);
+      const document = { id, value: "preserved" };
+      await client.writeBatch(collection, [document]);
+      await expect(bundles.get(collection, id)).resolves.toMatchObject({
+        status: "found", bundle: { collection, id, document },
+      });
+    },
+  );
+
+  it.each(["sensitive-trie", "sensitive-snapshot"])(
+    "does not overwrite a document named restore when restoring a missing dot ID in %s",
+    async (collection) => {
+      const fixture = await diagnosticsFixture(runtime);
+      const session = await fixture.login();
+      const { client, bundles } = browserFixture(fixture, session);
+      const document = { id: "restore", value: "must survive" };
+      await client.write(collection, document.id, document);
+      const result = await Promise.allSettled([client.restore(collection, ".")]);
+      const current = await bundles.get(collection, document.id);
+      expect({ result, current }).toMatchObject({
+        result: [{ status: "rejected", reason: expect.objectContaining({ message: expect.stringContaining("404") }) }],
+        current: { status: "found", bundle: { document } },
+      });
+    },
+  );
+
+  it.each(["/api", "/api/unavailable"].flatMap((target) =>
+    ["GET", "HEAD"].map((method) => ({ target, method }))))(
+    "keeps $method $target out of the browser asset fallback",
+    async ({ target, method }) => {
+      const fixture = await diagnosticsFixture(runtime, { assets: true });
+      const response = await fixture.request(target, { method });
+      expect(response.status).toBe(404);
+      expect(response.headers.get("content-type")).toContain("application/json");
+      await response.text();
+    },
+  );
+
+  it("falls back to object reads when point bundles are disabled", async () => {
+    const fixture = await diagnosticsFixture(runtime, { readBundles: false, assets: true });
+    const session = await fixture.login();
+    const { bundles } = browserFixture(fixture, session);
+    await expect(bundles.get("sensitive-trie", "missing")).resolves.toEqual({ status: "fallback" });
+  });
+
+  it("does not turn an unknown query-selector action into a write", async () => {
+    const fixture = await diagnosticsFixture(runtime);
+    const session = await fixture.login();
+    let writes = 0;
+    fixture.hooks.beforePut = async (key) => { if (key.includes("/scopes/")) writes++; };
+    const response = await fixture.request("/api/collections/sensitive-trie/documents?id=.&action=unknown", {
+      method: "POST",
+      headers: {
+        cookie: session.cookie, origin, "content-type": "application/json",
+        "x-thimble-csrf": session.csrfToken, "x-thimble-scope": scopeId,
+        "x-thimble-layout-generation": session.layoutGeneration,
+      },
+      body: JSON.stringify({ id: ".", value: "must not be written" }),
+    });
+    expect({ status: response.status, writes }).toEqual({ status: 404, writes: 0 });
+    await response.text();
+  });
+
   it("rejects a non-function callback before constructing the authority", async () => {
     const options = { onRequestDiagnostics: null as unknown as RequestDiagnosticsHandler };
     await expect(Promise.resolve().then(async () => {
@@ -364,6 +450,32 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
   });
 });
 
+function browserFixture(
+  fixture: Awaited<ReturnType<typeof diagnosticsFixture>>,
+  session: Session,
+) {
+  const fetchImplementation: typeof fetch = (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), origin);
+    const headers = new Headers(init?.headers);
+    headers.set("cookie", session.cookie);
+    headers.set("origin", origin);
+    return fixture.request(`${url.pathname}${url.search}`, { ...init, headers });
+  };
+  const cache = new TieredObjectCache(new MemoryObjectCache(), false);
+  const client = new ThimbleClient({
+    cache, reader: { async get(key) { return { status: "missing", key }; } },
+    scopeId, csrfToken: session.csrfToken, layoutGeneration: session.layoutGeneration,
+    collectionLayouts: { "sensitive-snapshot": "snapshot" },
+    writeBaseUrl: origin, mutationBatchBaseUrl: `${origin}/api/mutation-batches`,
+    headTtlMs: 0, channelName: `routing-${crypto.randomUUID()}`, fetchImplementation,
+  });
+  onTestFinished(async () => { client.close(); await cache.destroy(); });
+  return {
+    client,
+    bundles: new HttpPointReadBundleReader(`${origin}/api/read-bundles`, scopeId, fetchImplementation),
+  };
+}
+
 async function diagnosticsFixture(runtime: Runtime, settings: {
   diagnostics?: boolean;
   roles?: string[];
@@ -372,6 +484,8 @@ async function diagnosticsFixture(runtime: Runtime, settings: {
   readKeyVersions?: string;
   maintenance?: boolean;
   mutationBatches?: boolean;
+  readBundles?: boolean;
+  assets?: boolean;
 } = {}) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-diagnostics-"));
   const hooks: Hooks = {};
@@ -427,7 +541,7 @@ async function diagnosticsFixture(runtime: Runtime, settings: {
   };
   const options = {
     ...(settings.diagnostics === false ? {} : { onRequestDiagnostics }),
-    readBundles: true,
+    readBundles: settings.readBundles ?? true,
     mutationBatches: settings.mutationBatches ?? false,
     studio: true,
     studioOrigin: origin,
@@ -486,6 +600,11 @@ async function diagnosticsFixture(runtime: Runtime, settings: {
       ...environment,
       DB: dataBucket,
       AUTH_DB: memoryBucket(hooks),
+      ...(settings.assets ? {
+        ASSETS: { async fetch() { return new Response("<!doctype html><title>Application</title>", {
+          headers: { "content-type": "text/html" },
+        }); } },
+      } : {}),
     };
     dataStore = new PrefixObjectStore(new R2ObjectStore(dataBucket), "diagnostics");
     request = (target, init) => authority.fetch(

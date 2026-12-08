@@ -233,9 +233,9 @@ function validateExpression(
         "Query boolean groups require between 1 and 50 expressions",
       );
     }
-    children.forEach((child) =>
-      validateExpression(child, depth + 1, state),
-    );
+    for (const child of children) {
+      validateExpression(child, depth + 1, state);
+    }
     return;
   }
   validateExpression(expression.not, depth + 1, state);

@@ -126,10 +126,19 @@ configuration checks or storage work. Later edits to the caller's document
 do not change that admitted write. Document and secondary-index roots use the
 same snapshot, including after a retry.
 
-Pass slash-containing document IDs unchanged to `delete(id)` and `restore(id)`,
-as with `put()` and `get()`. The SDK encodes the complete ID as one route
-segment; a slash or dot segment inside the ID does not select another document.
-Do not URL-encode IDs before passing them to the SDK.
+Pass document IDs unchanged to `delete(id)` and `restore(id)`, as with `put()`
+and `get()`. Slash-containing IDs remain one encoded route segment. Whole IDs
+`.` and `..` use query selectors because URL parsers remove dot segments,
+including percent-encoded ones. Do not URL-encode IDs before passing them
+to the SDK. Upgrade the SDK and authority together for dot-only ID support.
+Older SDKs can turn `restore(".")` into a write to the document named `restore`;
+this change does not recover records overwritten by those requests.
+
+Browser queries and typed collection fallbacks capture their query expression
+and projection fields before asynchronous reads. Editing a reusable query or
+field list while a read is pending affects only later calls. Sparse boolean
+expression groups are invalid. Input copies add allocation and CPU
+proportional to the query data, separately from returned-document ownership.
 
 `close()` stops the client's activity, timers and channels; it is not cache
 erasure or server-session revocation. Await `dispose()` for local cache cleanup

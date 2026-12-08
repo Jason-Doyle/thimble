@@ -432,6 +432,36 @@ evaluator retain their existing input/output ownership. The
 records nested-mutation controls and logical copy volumes, without claiming
 measured CPU, heap or latency improvements.
 
+## Document HTTP targets
+
+Ordinary document mutations retain the path forms
+`/api/collections/<collection>/documents/<document-id>` and
+`/api/collections/<collection>/documents/<document-id>/restore`.
+Encode a complete ID as one path segment, including any embedded slash.
+
+Whole IDs `.` and `..` cannot remain path segments through normal URL parsing.
+The SDK uses query selectors instead:
+
+```text
+POST   /api/collections/<collection>/documents?id=.
+DELETE /api/collections/<collection>/documents?id=.
+POST   /api/collections/<collection>/documents?id=.&action=restore
+GET    /api/read-bundles/<scope>/<collection>?id=.
+```
+
+Encode `id` as an ordinary query value. Do not JSON-encode or double-encode
+it. Existing path IDs take precedence over query values. Unknown query-selector
+actions are rejected without a write. Authentication, scope grants, mutation
+origin/CSRF checks, layout generation and bundle limits are unchanged.
+
+Upgrade the SDK and authority together. An earlier SDK can normalise
+`restore(".")` into an ordinary write to the record named `restore`.
+Previously overwritten records require a known-good backup or separately
+qualified recovery; no automatic repair is performed.
+
+The `/api` namespace, including its root, does not use a browser asset
+fallback. Unknown API routes return JSON 404 responses.
+
 ## Bounded point-read bundle
 
 Version 3.1 authorities with `readBundles: true` or
@@ -467,6 +497,7 @@ records request/byte reductions and the limits of that evidence.
 Clients automatically use the individual encrypted-object broker when the
 endpoint is absent, the collection lacks authenticated size metadata, or the
 bundle exceeds its limits. Older clients ignore the advertised endpoint.
+An unavailable or disabled endpoint returns 404 rather than application HTML.
 
 ## Bounded mutation batch
 
