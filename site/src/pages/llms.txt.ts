@@ -39,15 +39,15 @@ scope and one collection.
 - [Request-scoped authority diagnostics](${site.url}/docs/request-diagnostics/): Optional data/auth store observations, selected phases, CAS amplification, bounded delivery, measured overhead, and Worker clock limits.
 - [System diagrams](${site.url}/docs/diagrams/): Rendered trust, deployment, read, write, deletion, key, migration, Studio, and provider flows.
 - [Security](${site.url}/security/): Threat model, encryption, request-owned scope-key grants, and browser boundaries.
-- [Authentication](${site.url}/docs/authentication/): External OIDC identities and revocable sessions.
+- [Authentication](${site.url}/docs/authentication/): External OIDC identities, exact mutation-scope transport, and revocable sessions.
 - [Machine and service access](${site.url}/docs/service-access/): Entra roles, service principals, live viewers, and why there is no global admin key.
 - [Kubernetes deployment](${site.url}/docs/deployment-kubernetes/): Signed multi-architecture image, OCI Helm chart, secure defaults, same-origin routing, and scaling limits.
 - [Object protocol](${site.url}/docs/protocol/): TDB1 envelopes, snapshots, tries, conditional writes, exact document targets, and API error boundaries.
 - [Storage providers](${site.url}/docs/storage-providers/): Provider conditions, optional Node cache coherence/ownership, consistent namespace listings, file replacement, and filesystem/durability limits.
-- [Queries and indexes](${site.url}/docs/queries-indexes/): Captured query inputs, typed predicates, own-member JSON equality, developer-declared secondary indexes, and explicit covering projections.
+- [Queries and indexes](${site.url}/docs/queries-indexes/): Captured query inputs, dense declarations, total ID tie-breaking, typed predicates, and declared/covering indexes.
 - [Deletion and retention](${site.url}/docs/deletion-retention/): Tombstones, restore windows, public-scope formats, and quiescent physical collection.
 - [Operations](${site.url}/docs/operations/): Encrypted-scope key rotation, public-scope maintenance, backups, and recovery limits.
-- [Logical migration](${site.url}/docs/migration/): Portable archives, all-target index preflight, record validation, and database adapters.
+- [Logical migration](${site.url}/docs/migration/): Portable archives, external-writer input ownership, Firestore preflight/byte budgets, and destination recovery limits.
 
 ## Evidence and limits
 

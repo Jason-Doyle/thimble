@@ -173,6 +173,15 @@ Every state-changing request requires:
 
 CORS is not a CSRF defence.
 
+The SDK escapes mutation scope values that HTTP headers cannot represent
+unchanged. The reserved `utf8:` prefix carries a URI-encoded UTF-8 scope ID;
+ordinary values, including literal percent characters, retain their meaning.
+Authorities decode only this marked form and still require an exact current
+write grant. Percent/UTF-8 decoding failures return 400, and ungranted scopes
+return 403 without selecting a default write scope. Upgrade the SDK and
+authority together for Unicode or whitespace-sensitive scopes. See the
+[HTTP encoding contract](PROTOCOL.md#mutation-scope-headers).
+
 ## Private read broker
 
 Authenticated scopes use:

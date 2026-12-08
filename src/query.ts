@@ -2,7 +2,7 @@ import type {
   JsonDocument,
   JsonValue,
 } from "./core.js";
-import { ownValue, stableStringify } from "./shared-utils.js";
+import { isDenseArray, ownValue, stableStringify } from "./shared-utils.js";
 
 export type QueryField<T extends { id: string }> =
   Extract<keyof T, string>;
@@ -140,6 +140,9 @@ export function validateThimbleQuery<T extends { id: string }>(
     if (query.orderBy.length > 4) {
       throw new Error("A query can order by at most four fields");
     }
+    if (!isDenseArray(query.orderBy)) {
+      throw new Error("Query ordering is malformed");
+    }
     for (const order of query.orderBy) {
       if (
         !isRecord(order) ||
@@ -232,6 +235,9 @@ function validateExpression(
       throw new Error(
         "Query boolean groups require between 1 and 50 expressions",
       );
+    }
+    if (!isDenseArray(children)) {
+      throw new Error("Query expression is malformed");
     }
     for (const child of children) {
       validateExpression(child, depth + 1, state);
@@ -403,18 +409,24 @@ function orderDocuments<T extends { id: string }>(
       : [{ field: "id", direction: "asc" } as QueryOrder<T>];
   return [...documents].sort((left, right) => {
     for (const item of effectiveOrder) {
-      const comparison = compareValues(
-        ownValue(left as Record<string, JsonValue>, item.field),
-        ownValue(right as Record<string, JsonValue>, item.field),
-      );
+      const leftValue = ownValue(left as Record<string, JsonValue>, item.field);
+      const rightValue = ownValue(right as Record<string, JsonValue>, item.field);
+      const comparison = item.field === "id" &&
+        typeof leftValue === "string" && typeof rightValue === "string"
+        ? compareDocumentIds(leftValue, rightValue)
+        : compareValues(leftValue, rightValue);
       if (comparison !== 0) {
         return item.direction === "desc"
           ? -comparison
           : comparison;
       }
     }
-    return left.id.localeCompare(right.id);
+    return compareDocumentIds(left.id, right.id);
   });
+}
+
+function compareDocumentIds(left: string, right: string): number {
+  return left.localeCompare(right) || (left < right ? -1 : left > right ? 1 : 0);
 }
 
 function compareValues(

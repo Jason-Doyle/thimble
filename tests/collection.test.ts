@@ -348,6 +348,15 @@ describe("typed collections", () => {
     ).rejects.toThrow("between 1 and 100000");
   });
 
+  it("rejects sparse projection fields before a fallback scan", async () => {
+    const scan = vi.fn(async () => [{ id: "one", title: "intended", undefined: "unrequested" }]);
+    const collection = new ThimbleCollection<Note>(client({ scan }), defineCollection("notes"));
+    await expect(collection.queryProjection({ version: 1 }, new Array<"title">(1), {
+      parse: (value: unknown) => value as Pick<Note, "id" | "title">,
+    })).rejects.toThrow("unique safe non-ID fields");
+    expect(scan).not.toHaveBeenCalled();
+  });
+
   it.each(["query", "projection"] as const)(
     "captures fallback %s inputs while its scan is pending",
     async (operation) => {

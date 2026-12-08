@@ -6,6 +6,36 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Preflighted external migration modes, JSON records and UTF-8 target keys
+  before opening writers. Adapter inputs are captured before asynchronous
+  work, so caller edits cannot redirect an admitted operation. Owned
+  PostgreSQL/Firestore client cleanup is awaited on success and failure; rollback
+  or cleanup failures no longer hide the primary operation error.
+
+- Validated Firestore document IDs, field names, UTF-8 text and known value
+  constraints before mutation. All SDK writes are prepared before target
+  deletion. Write batches use a conservative byte budget as well as the
+  existing 500-document cap, avoiding oversized requests made from valid
+  individual documents. Copies, preparation and smaller batches can add
+  memory, CPU and requests. Replacement remains non-atomic and requires
+  destination verification and backups.
+
+- Rejected sparse or inherited array positions in projections, index
+  declarations/pages, query groups/orderings and JSON migration records.
+  Missing positions no longer select the literal `undefined` field or
+  become exported `null` values.
+
+- Added a raw-string tie-breaker for distinct IDs that compare equally
+  under locale collation. Scan/index plans now choose the same limited
+  records for those IDs, including explicit descending ID ordering.
+  Scalar-field collation and stored encodings are unchanged.
+
+- Preserved Unicode and whitespace-sensitive tenant scopes in mutation
+  headers through an explicit UTF-8 escape. Existing ordinary header values
+  and literal percent characters retain their meaning. Decoded values still
+  require the same exact write grant; older authorities reject escaped
+  values rather than using a default scope.
+
 - Kept whole document IDs `.` and `..` out of URL path normalisation.
   Browser writes, deletes, restores and point bundles use query selectors
   for these IDs. Restoring `.` no longer overwrites a document named

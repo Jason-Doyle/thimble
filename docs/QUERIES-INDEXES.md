@@ -124,6 +124,9 @@ projection field list before asynchronous reads. Later changes to those inputs
 do not alter the admitted read, its index filtering or its selected fields.
 Capturing inputs adds allocation and CPU proportional to query data.
 Boolean group arrays must contain explicit expressions; holes are rejected.
+Projection/index declarations, index-page arrays and query ordering/group
+arrays require own explicit positions. Inherited numeric properties do not
+fill missing positions.
 
 Supported expressions:
 
@@ -146,7 +149,12 @@ with read bundles enabled can satisfy it with one bounded browser request.
 
 Query comparisons, ordering and projections use a document's own fields.
 Missing fields are distinct from `null`; missing ordering values sort last
-ascending and first descending, with the existing ID tie-breaker. An absent
+ascending and first descending, with an ascending ID tie-breaker. IDs retain
+their locale collation, followed by raw UTF-16 code-unit ordering when distinct
+IDs collate equally. Explicit descending ID ordering reverses both parts.
+Candidate order or an index/scan plan change no longer changes limited
+selection merely because IDs collate equally. Other string-field collation
+and stored encoding are unchanged; IDs are not Unicode-normalised. An absent
 field is not supplied from `Object.prototype`. Genuine own shadowing values,
 such as an optional `toString` JSON field, remain data.
 
@@ -160,7 +168,7 @@ ordering, scalar index planning or stored JSON encoding.
 Selected missing fields are omitted as own properties. Projection schemas
 must accept that omission when a field is optional. Returned records still
 have ordinary JavaScript prototypes; use `Object.hasOwn` rather than `in`
-to check whether a result contains a data field. Index/projection names still
+to check whether a result contains a data field. Index/projection field names still
 reject `__proto__`, `prototype` and `constructor`; this does not change the
 separate query-field validation.
 

@@ -26,7 +26,10 @@ import {
   type RemoteJsonObject,
   type SnapshotHead,
   type TrieHead,
+  type ThimbleQuery,
   MAX_SECONDARY_INDEX_PAGE_BYTES,
+  validateIndexConfiguration,
+  validateProjectionFields,
 } from "../src/index.js";
 import { LocalObjectStore } from "../src/providers/local.js";
 
@@ -96,6 +99,79 @@ const indexes: CollectionIndexConfiguration = {
 };
 
 describe("secondary indexes", () => {
+  it.each([
+    { label: "projection fields", validate: () => validateProjectionFields(new Array<string>(1)) },
+    { label: "index fields", validate: () => defineIndex<JsonDocument>("by-value", new Array<string>(1)) },
+    { label: "covering fields", validate: () => defineIndex<JsonDocument>("by-value", ["value"], "equality", { include: new Array<string>(1) }) },
+    { label: "index definitions", validate: () => validateIndexConfiguration({ notes: new Array(1) }) },
+    { label: "inherited projection element", validate: () => {
+      const fields = new Array<string>(1);
+      Object.setPrototypeOf(fields, Object.assign(Object.create(Array.prototype), { 0: "title" }));
+      return validateProjectionFields(fields);
+    } },
+  ])("rejects sparse $label", ({ validate }) => {
+    expect(validate).toThrow();
+  });
+
+  it.each(["entries", "values", "ids"] as const)("rejects sparse %s in parsed index pages", (field) => {
+    const page = {
+      version: 1,
+      definition: defineIndex<JsonDocument>("by-value", ["value"]),
+      entries: [{ values: ["value"], ids: ["one"] }],
+    };
+    if (field === "entries") page.entries = new Array(1);
+    else page.entries[0]![field] = new Array(1);
+    expect(() => secondaryIndexPageFromJson(page)).toThrow("malformed");
+  });
+
+  it.each(["snapshot", "trie"] as const)(
+    "keeps collating-equal distinct IDs consistent across %s query plans",
+    async (layout) => {
+      const directory = await mkdtemp(path.join(os.tmpdir(), `thimble-total-id-${layout}-`));
+      const caches = [0, 1].map(() => new TieredObjectCache(new MemoryObjectCache(), false));
+      const clients: ThimbleClient[] = [];
+      try {
+        const store = new LocalObjectStore(directory);
+        const configuration = {
+          notes: [defineIndex<JsonDocument>("by-title", ["title"], "equality", { include: ["lastModified"] })],
+        };
+        const engine = layout === "snapshot"
+          ? new ImmutableSnapshotEngine(store, 40, address, false, configuration)
+          : new ContentAddressedTrieEngine(store, 40, address, false, configuration);
+        await engine.putMany("notes", [
+          { id: "\u00e9", title: "same", lastModified: 1 },
+          { id: "e\u0301", title: "same", lastModified: 1 },
+        ]);
+        for (const [index, cache] of caches.entries()) clients.push(new ThimbleClient({
+          cache, reader: objectReader(store, new Map()), headTtlMs: 0,
+          collectionLayouts: { notes: layout },
+          ...(index ? { collectionIndexes: configuration } : {}),
+          channelName: crypto.randomUUID(),
+        }));
+        const orderings: Array<ThimbleQuery<JsonDocument>["orderBy"]> = [
+          undefined, [{ field: "lastModified" }], [{ field: "id", direction: "desc" }],
+        ];
+        for (const orderBy of orderings) {
+          for (const fields of [undefined, ["lastModified"]]) {
+            const query = {
+              version: 1 as const, where: { field: "title", operator: "eq" as const, value: "same" },
+              ...(orderBy ? { orderBy } : {}), limit: 1,
+            };
+            const scan = await clients[0]!.queryDocuments<JsonDocument>("notes", query, fields);
+            const indexed = await clients[1]!.queryDocuments<JsonDocument>("notes", query, fields);
+            expect(indexed.plan).toBe("index");
+            expect(indexed.documents).toEqual(scan.documents);
+            expect(indexed.documents[0]!.id).toBe(orderBy?.[0]?.direction === "desc" ? "\u00e9" : "e\u0301");
+          }
+        }
+      } finally {
+        clients.forEach((client) => client.close());
+        await Promise.all(caches.map((cache) => cache.destroy()));
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
+
   it.each(["snapshot", "trie"] as const)(
     "publishes optional own-field covering projections through %s writes and replacements",
     async (layout) => {

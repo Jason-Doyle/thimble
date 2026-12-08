@@ -22,6 +22,7 @@ import {
   assertUserDocument,
   createDictionary,
   encodeJson,
+  encodeScopeHeader,
   ownValue,
   validateName,
 } from "../shared-utils.js";
@@ -707,7 +708,7 @@ export class ThimbleClient {
             ? { "x-thimble-csrf": this.options.csrfToken }
             : {}),
           ...(this.options.scopeId
-            ? { "x-thimble-scope": this.options.scopeId }
+            ? { "x-thimble-scope": encodeScopeHeader(this.options.scopeId) }
             : {}),
           ...(this.options.layoutGeneration
             ? {
@@ -768,7 +769,7 @@ export class ThimbleClient {
             ? { "x-thimble-csrf": this.options.csrfToken }
             : {}),
           ...(this.options.scopeId
-            ? { "x-thimble-scope": this.options.scopeId }
+            ? { "x-thimble-scope": encodeScopeHeader(this.options.scopeId) }
             : {}),
           ...(this.options.layoutGeneration
             ? {
@@ -1562,7 +1563,7 @@ export class ThimbleClient {
             ? { "x-thimble-csrf": this.options.csrfToken }
             : {}),
           ...(this.options.scopeId
-            ? { "x-thimble-scope": this.options.scopeId }
+            ? { "x-thimble-scope": encodeScopeHeader(this.options.scopeId) }
             : {}),
           ...(this.options.layoutGeneration
             ? {

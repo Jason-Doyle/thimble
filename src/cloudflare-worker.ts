@@ -52,6 +52,7 @@ import { scopeStoragePrefix } from "./trie-protocol.js";
 import {
   assertUserDocument,
   createDictionary,
+  decodeScopeHeader,
   stableStringify,
   validateName,
 } from "./shared-utils.js";
@@ -1549,7 +1550,13 @@ function selectedWriteGrant(
 ): ScopeGrant {
   const requested = request.headers.get("x-thimble-scope");
   if (requested) {
-    return requireGrant(grants, requested, "write");
+    let scopeId: string;
+    try {
+      scopeId = decodeScopeHeader(requested);
+    } catch {
+      throw new AuthError(400, "invalid_scope_header", "Scope header is malformed");
+    }
+    return requireGrant(grants, scopeId, "write");
   }
   const grant = grants.find((candidate) =>
     candidate.permissions.includes("write"),

@@ -90,6 +90,28 @@ export function assertJsonValueRepresentation(value: unknown, label = "Document"
   }
 }
 
+export function isDenseArray(value: unknown): value is unknown[] {
+  if (!Array.isArray(value)) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    if (!Object.hasOwn(value, index)) return false;
+  }
+  return true;
+}
+
+export function encodeScopeHeader(scopeId: string): string {
+  if (
+    scopeId.startsWith("utf8:") ||
+    /[^\t\x20-\x7e\x80-\xff]|^[\t ]|[\t ]$/.test(scopeId)
+  ) {
+    return `utf8:${encodeURIComponent(scopeId)}`;
+  }
+  return scopeId;
+}
+
+export function decodeScopeHeader(value: string): string {
+  return value.startsWith("utf8:") ? decodeURIComponent(value.slice(5)) : value;
+}
+
 export function validateName(value: string, label: string): string {
   if (
     value === "." ||

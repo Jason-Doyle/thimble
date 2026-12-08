@@ -188,4 +188,27 @@ describe("bounded query evaluator", () => {
       where: { [operator]: new Array(1) },
     } as ThimbleQuery<Note>)).toThrow("expression is malformed");
   });
+
+  it.each(["and", "or", "orderBy"] as const)("rejects inherited slots in %s arrays", (operator) => {
+    const values = new Array(1);
+    const element = operator === "orderBy"
+      ? { field: "title" } : { field: "id", operator: "eq", value: "note-1" };
+    Object.setPrototypeOf(values, Object.assign(Object.create(Array.prototype), { 0: element }));
+    const query = operator === "orderBy" ? { version: 1, orderBy: values }
+      : { version: 1, where: { [operator]: values } };
+    expect(() => evaluateThimbleQuery(notes, query as ThimbleQuery<Note>)).toThrow();
+  });
+
+  it.each([
+    { label: "default ID", orderBy: undefined, expected: ["e\u0301", "\u00e9"] },
+    { label: "ascending ID", orderBy: [{ field: "id" as const, direction: "asc" as const }], expected: ["e\u0301", "\u00e9"] },
+    { label: "descending ID", orderBy: [{ field: "id" as const, direction: "desc" as const }], expected: ["\u00e9", "e\u0301"] },
+    { label: "equal scalar fields", orderBy: [{ field: "rank" as const }], expected: ["e\u0301", "\u00e9"] },
+  ])("totally orders collating-equal IDs for $label ordering", ({ orderBy, expected }) => {
+    const documents = [{ id: "\u00e9", rank: 1 }, { id: "e\u0301", rank: 1 }];
+    for (const input of [documents, [...documents].reverse()]) {
+      expect(evaluateThimbleQuery(input, { version: 1, ...(orderBy ? { orderBy } : {}) }).documents.map((document) => document.id))
+        .toEqual(expected);
+    }
+  });
 });
