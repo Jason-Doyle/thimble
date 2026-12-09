@@ -1,24 +1,41 @@
 ---
 title: "ThimbleDB as a cache layer for enterprise storefronts"
-description: "A bounded, rebuildable storefront read layer: publication, browser caching, freshness, access control, and the evidence needed before rollout."
+description: "Use ThimbleDB for bounded storefront read models with browser-local caching and scoped access, alongside your existing commerce platform."
 publishedAt: 2026-12-08
 ---
 
 # ThimbleDB as a cache layer for enterprise storefronts
 
-A storefront does not need every read to reach its commerce database. Navigation,
-category cards and editorial content often change less frequently than customers
-read them. These are candidates for an additional read layer, provided the
-application can tolerate a defined delay between a source change and its display.
+ThimbleDB is a viable read-layer candidate for enterprise storefronts with
+returning visitors, reusable views and occasional updates. Publish small, scoped
+views of navigation, category cards and editorial content to object storage,
+then let browsers reuse eligible data from local caches.
 
-ThimbleDB offers a way to publish those views to object storage and reuse them
-through a browser-first client. An enterprise could operate many small read models
-alongside its existing commerce platform, keeping that platform authoritative.
+Adoption can be incremental. Keep your commerce platform authoritative for
+transactions and use ThimbleDB for rebuildable presentation data. A signed-in
+storefront or B2B portal is the most direct fit with the built-in authentication
+model; anonymous delivery requires the integration described below.
 
-This article describes an architecture to evaluate. The
-[published benchmarks](../docs/BENCHMARKS.md) do not establish enterprise storefront
-capacity, an availability SLA, or lower end-to-end cost. The built-in read path is
-session-authenticated; anonymous delivery requires a separate design.
+## Why ThimbleDB fits this layer
+
+ThimbleDB combines browser caching, bounded document queries and an authorised
+read path. That combination is useful when the frontend needs a small working
+dataset with controlled access and repeated local reuse.
+
+| Existing capability | What it contributes to the storefront |
+| --- | --- |
+| Browser-local reuse | Memory caching and encrypted IndexedDB persistence can reuse eligible objects rather than download them again. Optional [cache budgets](../docs/BROWSER-CACHE.md) bound accounted entries and bytes. |
+| Bounded document queries | [Typed collections and declared indexes](../docs/QUERIES-INDEXES.md) support point reads, filtering, ordering and projections within one scope and collection. |
+| Scope-aware access | An [authenticated authority](../docs/AUTHENTICATION.md) controls access to the published data and keys. Storage credentials remain outside the browser. |
+| Deployment choice | Run the [authority in-app or separately](../docs/AUTHORITY-DEPLOYMENT.md), with object storage holding the durable read model alongside your existing commerce systems. |
+
+These are documented product capabilities. Their combined effect on storefront
+latency, origin load and operating cost must be measured with your workload.
+
+Choose ThimbleDB when that combination matches the view you want to serve. For a
+fixed public document, CDN-backed JSON may be simpler. When reuse is primarily
+between backend requests, evaluate a server-side cache. ThimbleDB's particular
+fit is a browser-consumed, scoped document read model.
 
 ## Choose a small part of the storefront
 
@@ -37,9 +54,24 @@ Keep carts, order acceptance, stock reservations, access decisions and other
 transactional work in the systems designed for them. A cached display is not
 evidence that a business operation can still be accepted.
 
-For a simple public document, static JSON behind a CDN may be sufficient. Compare
-that option, ordinary HTTP caching and existing server caches before adding
-another component.
+### Example: a signed-in B2B catalogue
+
+Consider a B2B storefront whose buyers return to the same tenant catalogue.
+Publish a small category-card view for a store and locale, containing only the
+metadata and image URLs those buyers may read. A commerce or CMS change reaches
+the view through an application-owned publisher.
+
+The storefront reads the published view through the authority. Subsequent
+navigation and repeat visits can reuse eligible cached objects; session, key,
+configuration and HEAD checks still apply. Browsing uses the published view,
+while stock commitments and order submissions continue through the commerce
+system.
+
+This gives you a feature-flagged slice to adopt and measure. Compare upstream
+reads and shopper experience, or revert to the original API, without moving
+transactional state into ThimbleDB. The
+[catalogue use-case guide](../docs/use-cases/CATALOGUE.md#workload-assumptions)
+describes the bounded workload assumptions.
 
 ## Publish a disposable read model
 
@@ -150,10 +182,10 @@ policy.
 
 ## Separate public and private delivery
 
-The default model is closest to a signed-in storefront or B2B portal. Normal
-configuration, key, bundle and object reads require a session and the relevant
-grants. A scope named `public` selects unencrypted storage representation; it does
-not make the standard broker an anonymous catalogue endpoint.
+The standard broker requires an authenticated session and a read grant for the
+requested scope. A scope named `public` selects unencrypted storage
+representation; it does not make the standard broker an anonymous catalogue
+endpoint.
 
 An anonymous storefront needs an explicitly designed public read-only projection
 and delivery route, such as an application endpoint or a CDN-served artifact.
@@ -215,8 +247,10 @@ the application fully offline-first.
 ## Qualify the whole path
 
 The proposed benefit is reduced repeated commerce-origin work for suitable views.
-Measure that benefit against the existing system, including the cost and failure
-modes of the new publisher and authority.
+The [published benchmarks](../docs/BENCHMARKS.md) cover specific test workloads;
+they do not establish enterprise storefront capacity, an availability SLA, or
+lower end-to-end cost. Measure the complete path against the existing system,
+including the cost and failure modes of the publisher and authority.
 
 | Measure | Decision it supports |
 | --- | --- |
@@ -246,10 +280,11 @@ new path behind an application feature flag. Establish the baseline, run the
 publisher without serving its output, and compare the generated view with the
 source before exposing it to a limited audience.
 
-Expand only when measured latency, freshness, access control and recovery meet
-the predeclared requirements. Enterprise scale comes from operating an estate of
-well-bounded views successfully; the size of the organisation does not change
-ThimbleDB's per-collection limits.
+Expand when measured latency, freshness, access control and recovery meet the
+predeclared requirements. Keep each additional view within the same bounded
+contract. ThimbleDB can then earn a place alongside the existing commerce
+platform, serving the read models that suit it through an incremental rollout
+with a defined rollback path.
 
 ## References
 
