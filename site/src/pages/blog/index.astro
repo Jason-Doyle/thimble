@@ -1,0 +1,98 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { blogRoute } from "../../lib/routes.js";
+
+const posts = (await getCollection("blog")).sort(
+  (left, right) =>
+    right.data.publishedAt.getTime() - left.data.publishedAt.getTime() ||
+    left.id.localeCompare(right.id),
+);
+---
+
+<BaseLayout
+  title="ThimbleDB blog"
+  description="Architecture patterns, implementation notes, and operational tradeoffs for building with ThimbleDB, with links to source and published evidence."
+  pathname="/blog/"
+>
+  <section class="section-shell blog-index">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>Blog</span>
+    </nav>
+    <div class="section-heading">
+      <p class="eyebrow">From the project</p>
+      <h1>ThimbleDB blog</h1>
+      <p>
+        Architecture patterns, implementation notes, and operational tradeoffs
+        for building with ThimbleDB.
+      </p>
+    </div>
+    <div class="blog-posts">
+      {
+        posts.map((post) => (
+          <article class="blog-card">
+            <time datetime={post.data.publishedAt.toISOString()}>
+              {post.data.publishedAt.toLocaleDateString("en-GB", {
+                dateStyle: "long",
+                timeZone: "UTC",
+              })}
+            </time>
+            <h2>
+              <a href={blogRoute(post.id)}>{post.data.title}</a>
+            </h2>
+            <p>{post.data.description}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-index {
+    padding-block: 2.5rem 5rem;
+  }
+
+  .section-heading h1 {
+    margin: 0 0 1rem;
+    color: var(--ink-950);
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    letter-spacing: -0.055em;
+    line-height: 1.05;
+  }
+
+  .blog-posts {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 48rem;
+  }
+
+  .blog-card {
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    background: var(--white);
+  }
+
+  .blog-card time {
+    color: var(--slate-600);
+    font-size: 0.8rem;
+  }
+
+  .blog-card h2 {
+    margin: 0.75rem 0;
+    font-size: 1.6rem;
+    line-height: 1.25;
+  }
+
+  .blog-card a {
+    color: var(--blue-700);
+  }
+
+  .blog-card p {
+    margin: 0;
+    color: var(--slate-600);
+  }
+</style>

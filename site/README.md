@@ -1,7 +1,19 @@
 # ThimbleDB public site
 
-The site is a static Astro build. Repository Markdown under `../docs`,
-`../CHANGELOG.md`, and the checked-in logo remain the content sources.
+The site is a static Astro build. Repository Markdown under `../docs` and
+`../blog`, `../CHANGELOG.md`, and the checked-in logo remain the content sources.
+
+## Blog articles
+
+Add articles to `../blog` with `title`, `description`, and `publishedAt` YAML
+frontmatter. Use a lowercase kebab-case Markdown filename and an ISO publication
+date. Include one H1 matching the title so the source remains readable on GitHub.
+Titles must be at most 65 characters; descriptions must be 50 to 170 characters.
+
+`../blog/enterprise-storefront-cache.md` renders at
+`/blog/enterprise-storefront-cache/`. The blog index, search index, sitemap, and
+`llms.txt` discovery files include articles from the same content collection.
+Repository-relative documentation and article links resolve to website routes.
 
 ## Local development
 

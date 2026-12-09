@@ -1,0 +1,149 @@
+---
+import type { MarkdownHeading } from "astro";
+import type { CollectionEntry } from "astro:content";
+import BaseLayout from "./BaseLayout.astro";
+import { site } from "../data/site";
+import { blogRoute, repositoryUrl } from "../lib/routes.js";
+
+type Props = {
+  entry: CollectionEntry<"blog">;
+  headings: MarkdownHeading[];
+};
+
+const { entry, headings } = Astro.props;
+const { title, description, publishedAt } = entry.data;
+const pathname = blogRoute(entry.id);
+const url = new URL(pathname, site.url).toString();
+const tableOfContents = headings.filter((heading) => heading.depth === 2);
+const schemas = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: publishedAt.toISOString(),
+    author: { "@type": "Person", name: site.author },
+    publisher: {
+      "@type": "Organization",
+      name: site.name,
+      url: site.url,
+    },
+    isPartOf: {
+      "@type": "Blog",
+      name: "ThimbleDB blog",
+      url: `${site.url}/blog/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Blog",
+        item: `${site.url}/blog/`,
+      },
+      { "@type": "ListItem", position: 3, name: title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  pathname={pathname}
+  pageType="article"
+  schemas={schemas}
+>
+  <div class="section-shell blog-shell">
+    <div class="blog-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/blog/">Blog</a>
+        <span aria-hidden="true">/</span>
+        <span>{title}</span>
+      </nav>
+      <article>
+        <header class="blog-metadata">
+          <p class="eyebrow">Blog</p>
+          <p class="blog-byline">
+            <span>{site.author}</span>
+            <span aria-hidden="true">/</span>
+            <time datetime={publishedAt.toISOString()}>
+              {publishedAt.toLocaleDateString("en-GB", {
+                dateStyle: "long",
+                timeZone: "UTC",
+              })}
+            </time>
+          </p>
+        </header>
+        <div class="prose">
+          <slot />
+        </div>
+      </article>
+      <div class="document-source">
+        <p>This article is built from the repository Markdown.</p>
+        <a href={`${repositoryUrl}/blob/main/blog/${entry.id}.md`}>
+          View or improve this article on GitHub
+        </a>
+      </div>
+    </div>
+    <aside class="table-of-contents" aria-label="On this page">
+      <h2>On this page</h2>
+      <nav>
+        {
+          tableOfContents.map((heading) => (
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          ))
+        }
+      </nav>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .blog-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 48rem) 12rem;
+    justify-content: center;
+    gap: 3rem;
+    padding-block: 2.5rem 5rem;
+  }
+
+  .blog-main {
+    min-width: 0;
+  }
+
+  .blog-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .blog-metadata p {
+    margin: 0;
+  }
+
+  .blog-byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--slate-600);
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 1180px) {
+    .blog-shell {
+      grid-template-columns: minmax(0, 48rem);
+    }
+  }
+</style>

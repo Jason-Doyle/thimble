@@ -1,5 +1,5 @@
 import path from "node:path";
-import { docRoute, normalizeId, repositoryUrl } from "./routes.js";
+import { blogRoute, docRoute, normalizeId, repositoryUrl } from "./routes.js";
 
 /**
  * @param {{ repositoryRoot: string }} options
@@ -50,6 +50,12 @@ export default function remarkRepositoryLinks(options) {
       }
 
       if (target.toLowerCase().endsWith(".md")) {
+        if (repositoryRelative.startsWith("blog/")) {
+          node.url =
+            blogRoute(repositoryRelative.slice("blog/".length)) +
+            `${fragment ? `#${fragment}` : ""}`;
+          return;
+        }
         const id =
           repositoryRelative.toLowerCase() === "changelog.md"
             ? "changelog"
