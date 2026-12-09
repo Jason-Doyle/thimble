@@ -197,6 +197,21 @@ request-critical cold reads and large indexed writes. Existing regional evidence
 is workload-specific and includes multi-second isolated write times. A separate
 authority or additional cache tier does not remove those findings.
 
+### PWAs can reuse the same data cache
+
+A progressive web app (PWA) can use ThimbleDB's in-memory cache and encrypted
+IndexedDB persistence. Scoped local data reuse and optional cache budgets are
+useful building blocks for read-heavy, repeat-visit storefronts. These benefits
+also apply to an ordinary browser tab; installation is not required.
+
+Cache the app shell separately with a service worker. The
+[standard client connection](../src/browser/connect.ts) fetches configuration and
+private-scope key grants, and [periodic layout checks](../src/browser/client.ts)
+also use the network. Cached data remains subject to key expiry, eviction and the
+view's freshness policy. Fully offline launches need additional design and
+installed-mode testing on the target browsers. Local caching alone does not make
+the application fully offline-first.
+
 ## Qualify the whole path
 
 The proposed benefit is reduced repeated commerce-origin work for suitable views.
@@ -242,6 +257,8 @@ ThimbleDB's per-collection limits.
   disposable read models, refresh responsibilities and consistency tradeoffs.
 - [Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside):
   application-managed cache population and invalidation.
+- [PWA offline and background operation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation):
+  service workers and app-shell caching.
 - [HTTP Caching, RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html):
   shared and private HTTP cache behaviour.
 - [ThimbleDB tradeoffs](../docs/TRADEOFFS.md) and
