@@ -140,6 +140,17 @@ field list while a read is pending affects only later calls. Sparse boolean
 expression groups are invalid. Input copies add allocation and CPU
 proportional to the query data, separately from returned-document ownership.
 
+Projection/index declarations, index-page arrays and query group/order arrays
+require explicit own positions. Holes and inherited numeric positions are
+rejected. For distinct IDs that collate equally, query ordering uses raw
+UTF-16 code units as a final tie-breaker; explicit descending ID ordering also
+reverses that tie-breaker. This does not normalise IDs or change stored bytes.
+
+Pass logical scope IDs unchanged to the SDK. It preserves Unicode and
+whitespace-sensitive values when constructing mutation headers. Direct HTTP
+integrations must follow the [scope-header encoding](PROTOCOL.md#mutation-scope-headers).
+Update the SDK and authority together for escaped scopes.
+
 `close()` stops the client's activity, timers and channels; it is not cache
 erasure or server-session revocation. Await `dispose()` for local cache cleanup
 before replacing an authentication context. Explicit `logout()` coordinates

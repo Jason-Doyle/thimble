@@ -319,10 +319,51 @@ npx thimbledb emit `
   --mode create
 ```
 
+External writer helpers capture records and target settings before loading
+drivers or awaiting storage. Later edits to the caller's objects do not change
+the admitted operation. Records require own, non-empty UTF-8 string IDs and
+plain JSON data with finite numbers and dense arrays. SQLite/PostgreSQL scope
+and collection bindings must also be valid UTF-8. Unknown write modes fail
+before opening a writer. Nested non-JSON host values are rejected before
+snapshotting can turn their class instances into plain maps.
+
+Firestore adds its destination-specific constraints: IDs cannot contain `/`,
+be `.` or `..`, or use reserved `__...__` names. IDs and field names must be
+non-empty and fit 1,500 UTF-8 bytes. Field names cannot be reserved, strings
+must fit the API's UTF-8 value limit, and arrays cannot directly contain arrays. A map
+inside an array can contain another array. Unpaired UTF-16 surrogates are
+rejected instead of becoming different text on the wire. Transform unsupported
+data explicitly; the adapter does not rename IDs, flatten arrays or normalise
+text.
+
+All Firestore SDK write batches are prepared before target deletion. Batches
+retain the 500-document cap and use a conservative 8 MiB estimate below the
+10 MiB API request limit. This estimate includes JSON data, per-value protobuf
+framing and document-name headroom. It can produce more requests than exact
+wire sizing. A single larger estimate gets its own request; Firestore's
+per-document and other server-side limits still apply.
+See [Firestore quotas and limits](https://firebase.google.com/docs/firestore/quotas)
+when qualifying the destination.
+
 Use `replace` only when deleting every existing target document is intended.
-Firestore writes are committed in batches of at most 500 documents and are
-not one archive-wide transaction. Quiesce writers and retain a provider
-backup until verification is complete.
+It is not one archive-wide transaction: service-side validation, permission
+changes, outages or uncertain responses can still leave an empty or partial
+target after deletion begins. Quiesce writers, qualify the intended data and
+destination configuration, and retain a provider backup until verification is
+complete. Do not use this mode when atomic replacement or automatic rollback
+is required.
+
+Earlier partial exports or unintended nested documents are not automatically
+repaired. Deleting documents in the selected collection does not recursively
+delete their subcollections. Recover or clean up those paths only through an
+explicit, qualified migration plan and known-good source or backup.
+
+Input copies and preparation retain data proportional to the export, adding
+memory and CPU. Keep export sizes bounded. SQLite/PostgreSQL record writes
+retain their transactions; original operation errors survive secondary
+rollback failures. Adapters await cleanup of their own PostgreSQL/Firestore clients,
+including failed connections and conversions. An error around commit or
+cleanup is not a durable mutation receipt; reconcile uncertain outcomes.
 
 ## What migration does not infer
 

@@ -462,6 +462,28 @@ qualified recovery; no automatic repair is performed.
 The `/api` namespace, including its root, does not use a browser asset
 fallback. Unknown API routes return JSON 404 responses.
 
+## Mutation scope headers
+
+`X-Thimble-Scope` selects an exact issued write grant. Ordinary header values
+are unchanged. Values that would be rejected or trimmed by HTTP header
+handling use `utf8:` followed by `encodeURIComponent(scopeId)`, for example:
+
+```text
+X-Thimble-Scope: utf8:tenant%3A%E6%97%A5%E6%9C%AC
+```
+
+The prefix is reserved at this transport boundary. A literal logical value
+already beginning with `utf8:` must itself be escaped. Decode the marked form
+once only; do not URI-decode ordinary header values or reinterpret literal
+percent characters. This is not a new scope type, permission or cache identity.
+
+Malformed percent/UTF-8 encodings return 400. A present but ungranted decoded
+scope returns 403 rather than falling back to another grant. The shipped
+authorities' existing user/tenant/role namespaces do not begin with this marker,
+so older authorities reject escaped values as unknown scopes. Update the SDK
+and authority together for these scopes. Existing ordinary requests, origin,
+CSRF and layout-generation checks are unchanged.
+
 ## Bounded point-read bundle
 
 Version 3.1 authorities with `readBundles: true` or

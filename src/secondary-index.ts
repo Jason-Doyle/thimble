@@ -11,6 +11,7 @@ import type {
 import {
   createDictionary,
   encodeJson,
+  isDenseArray,
   ownValue,
   validateName,
 } from "./shared-utils.js";
@@ -36,8 +37,10 @@ export function validateProjectionFields(
   fields: string[],
 ): string[] {
   if (
+    !Array.isArray(fields) ||
     fields.length < 1 ||
     fields.length > MAX_COVERING_FIELDS ||
+    !isDenseArray(fields) ||
     new Set(fields).size !== fields.length ||
     !fields.every(
       (field) => isIndexFieldName(field) && field !== "id",
@@ -124,7 +127,7 @@ export function validateIndexConfiguration(
   const normalized =
     createDictionary<SecondaryIndexDefinition[]>();
   for (const [collection, definitions] of Object.entries(configuration)) {
-    if (!Array.isArray(definitions)) {
+    if (!isDenseArray(definitions)) {
       throw new Error("Collection index configuration is malformed");
     }
     const normalizedCollection = validateName(
@@ -141,6 +144,7 @@ export function validateIndexConfiguration(
         !Array.isArray(definition.fields) ||
         definition.fields.length < 1 ||
         definition.fields.length > 4 ||
+        !isDenseArray(definition.fields) ||
         new Set(definition.fields).size !==
           definition.fields.length ||
         !definition.fields.every(isIndexFieldName) ||
@@ -152,6 +156,7 @@ export function validateIndexConfiguration(
           (!Array.isArray(definition.include) ||
             definition.include.length < 1 ||
             definition.include.length > MAX_COVERING_FIELDS ||
+            !isDenseArray(definition.include) ||
             new Set(definition.include).size !==
               definition.include.length ||
             !definition.include.every(
@@ -378,7 +383,7 @@ export function secondaryIndexPageFromJson(
     typeof value.definition !== "object" ||
     value.definition === null ||
     Array.isArray(value.definition) ||
-    !Array.isArray(value.entries)
+    !isDenseArray(value.entries)
   ) {
     throw new Error("Secondary index page is malformed");
   }
@@ -397,8 +402,9 @@ export function secondaryIndexPageFromJson(
       Array.isArray(entry) ||
       !Array.isArray(entry.values) ||
       entry.values.length !== definition.fields.length ||
+      !isDenseArray(entry.values) ||
       !entry.values.every(isJsonPrimitive) ||
-      !Array.isArray(entry.ids) ||
+      !isDenseArray(entry.ids) ||
       !entry.ids.every(
         (id) => typeof id === "string" && id.length > 0,
       ) ||

@@ -441,6 +441,66 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
     await response.text();
   });
 
+  it.each([
+    { label: "Unicode", tenantId: "\u65e5\u672c" },
+    { label: "trailing space", tenantId: "trailing " },
+    { label: "Latin-1", tenantId: "\u00e9" },
+    { label: "literal percent", tenantId: "literal%20" },
+  ])("preserves the selected $label tenant across every SDK mutation", async ({ tenantId }) => {
+    const fixture = await diagnosticsFixture(runtime, { tenantId, mutationBatches: true });
+    const session = await fixture.login();
+    const { client, bundles } = browserFixture(fixture, session, fixture.scopeId);
+    const document = { id: "one", value: "kept" };
+    expect((await client.write("sensitive-snapshot", document.id, document)).document).toEqual(document);
+    expect((await client.writeBatch("sensitive-snapshot", [{ id: "batch", value: "batched" }])).documents)
+      .toEqual([{ id: "batch", value: "batched" }]);
+    expect((await client.delete("sensitive-snapshot", document.id)).document).toBeNull();
+    expect((await client.restore("sensitive-snapshot", document.id)).document).toEqual(document);
+    await expect(bundles.get("sensitive-snapshot", document.id)).resolves.toMatchObject({
+      status: "found", bundle: { document },
+    });
+  });
+
+  it.each([
+    { header: "utf8:%ff", status: 400 },
+    { header: "utf8:tenant%3Aungranted", status: 403 },
+  ])("rejects the scope header $header without falling back to another grant", async ({ header, status }) => {
+    const fixture = await diagnosticsFixture(runtime);
+    const session = await fixture.login();
+    let writes = 0;
+    fixture.hooks.beforePut = async (key) => { if (key.includes("/scopes/")) writes++; };
+    const response = await fixture.request("/api/collections/sensitive-trie/documents/one", {
+      method: "POST",
+      headers: {
+        cookie: session.cookie, origin, "content-type": "application/json",
+        "x-thimble-csrf": session.csrfToken, "x-thimble-scope": header,
+        "x-thimble-layout-generation": session.layoutGeneration,
+      },
+      body: JSON.stringify({ id: "one" }),
+    });
+    expect({ status: response.status, writes }).toEqual({ status, writes: 0 });
+    await response.text();
+  });
+
+  it("accepts an explicitly escaped scope without selecting the default write grant", async () => {
+    const fixture = await diagnosticsFixture(runtime);
+    const session = await fixture.login();
+    const document = { id: "escaped", value: "selected" };
+    const response = await fixture.request("/api/collections/sensitive-trie/documents/escaped", {
+      method: "POST",
+      headers: {
+        cookie: session.cookie, origin, "content-type": "application/json",
+        "x-thimble-csrf": session.csrfToken,
+        "x-thimble-scope": `utf8:${encodeURIComponent(scopeId)}`,
+        "x-thimble-layout-generation": session.layoutGeneration,
+      },
+      body: JSON.stringify(document),
+    });
+    expect(response.status).toBe(200);
+    expect((await response.json()).document).toEqual(document);
+    expect((await (await fixture.read(session, "sensitive-trie", document.id)).json()).document).toEqual(document);
+  });
+
   it("rejects a non-function callback before constructing the authority", async () => {
     const options = { onRequestDiagnostics: null as unknown as RequestDiagnosticsHandler };
     await expect(Promise.resolve().then(async () => {
@@ -453,6 +513,7 @@ describe.each<Runtime>(["Node", "Worker"])("%s request diagnostics", (runtime) =
 function browserFixture(
   fixture: Awaited<ReturnType<typeof diagnosticsFixture>>,
   session: Session,
+  selectedScopeId = scopeId,
 ) {
   const fetchImplementation: typeof fetch = (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), origin);
@@ -464,7 +525,7 @@ function browserFixture(
   const cache = new TieredObjectCache(new MemoryObjectCache(), false);
   const client = new ThimbleClient({
     cache, reader: { async get(key) { return { status: "missing", key }; } },
-    scopeId, csrfToken: session.csrfToken, layoutGeneration: session.layoutGeneration,
+    scopeId: selectedScopeId, csrfToken: session.csrfToken, layoutGeneration: session.layoutGeneration,
     collectionLayouts: { "sensitive-snapshot": "snapshot" },
     writeBaseUrl: origin, mutationBatchBaseUrl: `${origin}/api/mutation-batches`,
     headTtlMs: 0, channelName: `routing-${crypto.randomUUID()}`, fetchImplementation,
@@ -472,7 +533,7 @@ function browserFixture(
   onTestFinished(async () => { client.close(); await cache.destroy(); });
   return {
     client,
-    bundles: new HttpPointReadBundleReader(`${origin}/api/read-bundles`, scopeId, fetchImplementation),
+    bundles: new HttpPointReadBundleReader(`${origin}/api/read-bundles`, selectedScopeId, fetchImplementation),
   };
 }
 
@@ -486,7 +547,10 @@ async function diagnosticsFixture(runtime: Runtime, settings: {
   mutationBatches?: boolean;
   readBundles?: boolean;
   assets?: boolean;
+  tenantId?: string;
 } = {}) {
+  const tenantId = settings.tenantId ?? "sensitive-diagnostics-tenant";
+  const scopeId = `tenant:${tenantId}`;
   const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-diagnostics-"));
   const hooks: Hooks = {};
   const events: AuthorityRequestDiagnostics[] = [];
@@ -515,7 +579,7 @@ async function diagnosticsFixture(runtime: Runtime, settings: {
     provider: "oidc",
     issuer: "https://identity.example.test",
     subject: "sensitive-subject",
-    tenantId: "sensitive-diagnostics-tenant",
+    tenantId,
     roles: settings.roles ?? ["thimble.tenant.writer"],
     scopes: ["thimble.access"],
   });
@@ -614,6 +678,7 @@ async function diagnosticsFixture(runtime: Runtime, settings: {
     );
   }
   return {
+    scopeId,
     events,
     background,
     hooks,

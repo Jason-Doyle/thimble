@@ -2,7 +2,7 @@ import type {
   JsonDocument,
   JsonValue,
 } from "../core.js";
-import { ownValue } from "../shared-utils.js";
+import { isDenseArray, ownValue } from "../shared-utils.js";
 
 export function recordsFromJson(
   value: unknown,
@@ -16,6 +16,9 @@ export function recordsFromJson(
     : value;
   if (!Array.isArray(selected)) {
     throw new Error("JSON migration input must resolve to an array");
+  }
+  if (!isDenseArray(selected)) {
+    throw new Error("JSON migration input contains a sparse array");
   }
   return selected.map((record, index) =>
     documentFromRecord(
@@ -186,6 +189,9 @@ function assertJsonValue(
     return;
   }
   if (Array.isArray(value)) {
+    if (!isDenseArray(value)) {
+      throw new Error(`${path} contains a sparse array`);
+    }
     if (seen.has(value)) {
       throw new Error(`${path} contains a circular value`);
     }

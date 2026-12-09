@@ -217,4 +217,117 @@ describe("migration adapters", () => {
       ),
     ).toThrow("conflicts with sourceId");
   });
+
+  it.each([
+    { label: "record list", value: () => new Array(1) },
+    { label: "nested array", value: () => [{ id: "one", values: new Array(1) }] },
+    { label: "inherited array element", value: () => {
+      const values = new Array(1);
+      Object.setPrototypeOf(values, Object.assign(Object.create(Array.prototype), { 0: "inherited" }));
+      return [{ id: "one", values }];
+    } },
+  ])("rejects a sparse $label instead of exporting null or inherited values", ({ value }) => {
+    expect(() => recordsFromJson(value())).toThrow("sparse array");
+  });
+
+  it("rejects an unknown SQLite write mode without changing the target", async () => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-sqlite-mode-"));
+    const database = path.join(directory, "data.sqlite");
+    const options = { database, table: "documents", scopeId: "scope", collection: "notes" };
+    try {
+      await recordsToSqlite({ ...options, records: [{ id: "one", value: "kept" }] });
+      const result = await Promise.allSettled([recordsToSqlite({
+        ...options, mode: "creat" as "create", records: [{ id: "one", value: "wrong" }],
+      })]);
+      const current = await recordsFromSqlite({
+        database, query: "SELECT document_id AS id, json_extract(document_json, '$.value') AS value FROM documents",
+      });
+      expect({ result, current }).toMatchObject({
+        result: [{ status: "rejected", reason: expect.objectContaining({ message: expect.stringContaining("write mode") }) }],
+        current: [{ id: "one", value: "kept" }],
+      });
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  });
+
+  it("owns SQLite export records and target scope before loading the driver", async () => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-sqlite-input-"));
+    const database = path.join(directory, "data.sqlite");
+    const common = { database, table: "documents", collection: "notes" };
+    try {
+      await recordsToSqlite({ ...common, scopeId: "target", records: [{ id: "old" }] });
+      await recordsToSqlite({ ...common, scopeId: "other", records: [{ id: "kept" }] });
+      const document = { id: "one", value: "before" };
+      const options = { ...common, scopeId: "target", mode: "replace" as const, records: [document] };
+      const pending = recordsToSqlite(options);
+      options.scopeId = "other";
+      document.value = "after";
+      await pending;
+      const current = await recordsFromSqlite({
+        database,
+        query: "SELECT scope_id || '/' || document_id AS id, json_extract(document_json, '$.value') AS value FROM documents ORDER BY id",
+      });
+      expect(current).toEqual([{ id: "other/kept", value: null }, { id: "target/one", value: "before" }]);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  });
+
+  it("preserves the SQLite failure when a trigger already rolled back the transaction", async () => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-sqlite-rollback-"));
+    const database = path.join(directory, "data.sqlite");
+    const options = { database, table: "documents", scopeId: "scope", collection: "notes" };
+    try {
+      await recordsToSqlite({ ...options, records: [{ id: "existing", value: "kept" }] });
+      const moduleName = "node:sqlite";
+      const { DatabaseSync } = await import(moduleName);
+      const connection = new DatabaseSync(database);
+      try {
+        connection.exec(`CREATE TRIGGER reject_bad BEFORE INSERT ON documents
+          WHEN NEW.document_id = 'bad' BEGIN SELECT RAISE(ROLLBACK, 'intentional rejection'); END;`);
+      } finally { connection.close(); }
+      await expect(recordsToSqlite({
+        ...options, mode: "replace", records: [{ id: "bad" }],
+      })).rejects.toThrow("intentional rejection");
+      await expect(recordsFromSqlite({
+        database, query: "SELECT document_id AS id FROM documents",
+      })).resolves.toEqual([{ id: "existing" }]);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  });
+
+  it("captures the SQLite import database before loading the driver", async () => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-sqlite-read-input-"));
+    const target = path.join(directory, "target.sqlite");
+    const other = path.join(directory, "other.sqlite");
+    try {
+      for (const [database, id] of [[target, "target"], [other, "other"]]) {
+        await recordsToSqlite({
+          database: database!, table: "documents", scopeId: "scope", collection: "notes", records: [{ id: id! }],
+        });
+      }
+      const options = { database: target, query: "SELECT document_id AS id FROM documents" };
+      const pending = recordsFromSqlite(options);
+      options.database = other;
+      await expect(pending).resolves.toEqual([{ id: "target" }]);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  });
+
+  it.each(["record ID", "scope ID", "collection"] as const)(
+    "rejects an unpaired surrogate in a SQLite %s before modifying the target",
+    async (field) => {
+      const directory = await mkdtemp(path.join(os.tmpdir(), "thimble-sqlite-utf8-"));
+      const database = path.join(directory, "data.sqlite");
+      try {
+        const options = { database, table: "documents", scopeId: "scope", collection: "notes" };
+        await recordsToSqlite({ ...options, records: [{ id: "existing" }] });
+        const invalid = {
+          ...options, mode: "replace" as const,
+          scopeId: field === "scope ID" ? "\ud800" : options.scopeId,
+          collection: field === "collection" ? "\ud800" : options.collection,
+          records: [{ id: field === "record ID" ? "\ud800" : "one" }],
+        };
+        await expect(recordsToSqlite(invalid)).rejects.toThrow("UTF-8");
+        await expect(recordsFromSqlite({
+          database, query: "SELECT document_id AS id FROM documents",
+        })).resolves.toEqual([{ id: "existing" }]);
+      } finally { await rm(directory, { recursive: true, force: true }); }
+    },
+  );
 });
