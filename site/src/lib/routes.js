@@ -27,6 +27,11 @@ export function docRoute(id) {
   return `/docs/${normalized}/`;
 }
 
+/** @param {string} id */
+export function blogRoute(id) {
+  return `/blog/${normalizeId(id)}/`;
+}
+
 /** @param {string} value */
 export function normalizeId(value) {
   return value

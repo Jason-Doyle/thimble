@@ -1,0 +1,20 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BlogLayout from "../../layouts/BlogLayout.astro";
+
+export async function getStaticPaths() {
+  return (await getCollection("blog")).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+type Props = { entry: CollectionEntry<"blog"> };
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<BlogLayout entry={entry} headings={headings}>
+  <Content />
+</BlogLayout>

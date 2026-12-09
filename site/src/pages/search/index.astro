@@ -3,8 +3,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="Search ThimbleDB documentation"
-  description="Search ThimbleDB quickstarts, architecture, security, providers, use cases, deployment guides, and reference documentation."
+  title="Search ThimbleDB documentation and articles"
+  description="Search ThimbleDB quickstarts, architecture, security, providers, deployment guides, reference documentation, and blog articles."
   pathname="/search/"
   noIndex={true}
 >
@@ -15,18 +15,18 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         <span aria-hidden="true">/</span>
         <span>Search</span>
       </nav>
-      <p class="eyebrow">Documentation search</p>
+      <p class="eyebrow">Site search</p>
       <h1>Find the detail you need.</h1>
       <p class="search-intro">
         Search architecture, providers, security, deployment, use cases,
-        benchmarks, and public APIs.
+        benchmarks, public APIs, and blog articles.
       </p>
       <form class="search-form" data-search-form>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="6.75"></circle>
           <path d="m16 16 4 4"></path>
         </svg>
-        <label class="visually-hidden" for="site-search">Search documentation</label>
+        <label class="visually-hidden" for="site-search">Search documentation and articles</label>
         <input
           id="site-search"
           type="search"

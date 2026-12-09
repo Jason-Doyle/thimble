@@ -138,7 +138,7 @@ test("repository documentation renders with rewritten internal links", async ({
   ).toBeVisible();
 });
 
-test("documentation search returns relevant repository pages", async ({
+test("site search returns documentation and blog articles", async ({
   page,
 }) => {
   await page.goto("/search/");
@@ -149,6 +149,73 @@ test("documentation search returns relevant repository pages", async ({
   await expect(
     page.getByRole("link", { name: /Deletion and retention/ }),
   ).toBeVisible();
+
+  await page.getByRole("searchbox").fill("enterprise storefronts");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(
+    page.getByRole("link", {
+      name: /ThimbleDB as a cache layer for enterprise storefronts/,
+    }),
+  ).toHaveAttribute("href", "/blog/enterprise-storefront-cache/");
+});
+
+test("blog index opens repository articles with metadata and working links", async ({
+  page,
+}) => {
+  await page.goto("/blog/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "ThimbleDB blog" }),
+  ).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+  await page.getByRole("link", {
+    name: "ThimbleDB as a cache layer for enterprise storefronts",
+    exact: true,
+  }).click();
+
+  await expect(page).toHaveURL(/\/blog\/enterprise-storefront-cache\/$/);
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "ThimbleDB as a cache layer for enterprise storefronts",
+    }),
+  ).toBeVisible();
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
+    "content",
+    "article",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://thimbledb.com/blog/enterprise-storefront-cache/",
+  );
+  const articleSchema = (await page
+    .locator('script[type="application/ld+json"]')
+    .allTextContents())
+    .map((schema) => JSON.parse(schema))
+    .find((schema) => schema["@type"] === "BlogPosting");
+  expect(articleSchema?.datePublished).toBe("2026-12-08T00:00:00.000Z");
+  await expect(page.locator("article time")).toHaveAttribute(
+    "datetime",
+    articleSchema.datePublished,
+  );
+  await expect(
+    page.getByRole("link", { name: "View or improve this article on GitHub" }),
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/Jason-Doyle/thimble/blob/main/blog/enterprise-storefront-cache.md",
+  );
+  await expect(
+    page.locator(".prose").getByRole("link", {
+      name: "authority deployment",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", "/docs/authority-deployment/");
+  await expect(page.locator('.prose a[href$=".md"]')).toHaveCount(0);
+  await expect(
+    page.locator(".prose").getByRole("heading", {
+      name: "Separate public and private delivery",
+    }),
+  ).toBeVisible();
+  await assertNoHorizontalOverflow(page);
 });
 
 test("Mermaid source renders as diagrams with accessible fallback", async ({
@@ -229,6 +296,9 @@ test("AI discovery routes publish explicit access and decision content", async (
   expect(llmsText).toContain("System diagrams");
   expect(llmsText).toContain("Configuration reference");
   expect(llmsText).toContain("Kubernetes deployment");
+  expect(llmsText).toContain(
+    "https://thimbledb.com/blog/enterprise-storefront-cache/",
+  );
 
   const full = await request.get("/llms-full.txt");
   expect(full.ok()).toBe(true);
@@ -246,6 +316,10 @@ test("AI discovery routes publish explicit access and decision content", async (
   expect(fullText).toContain("# Deploy to Kubernetes");
   expect(fullText).toContain("# Website privacy");
   expect(fullText).toContain("## 3.3.0");
+  expect(fullText).toContain(
+    "# ThimbleDB as a cache layer for enterprise storefronts",
+  );
+  expect(fullText).toContain("## Qualify the whole path");
 
   await page.goto("/vibe-coded-apps/");
   await expect(
@@ -274,10 +348,14 @@ test("every sitemap page has a successful response and one H1", async ({
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   for (const sitemapPath of sitemapPaths) {
-    const sitemap = await request.get(sitemapPath);
+    const sitemap = await request.get(new URL(sitemapPath).pathname);
     expect(sitemap.ok()).toBe(true);
     pageUrls.push(...extractLocations(await sitemap.text()));
   }
+  expect(pageUrls).toContain("https://thimbledb.com/blog/");
+  expect(pageUrls).toContain(
+    "https://thimbledb.com/blog/enterprise-storefront-cache/",
+  );
 
   for (const url of pageUrls) {
     const path = new URL(url).pathname;
@@ -344,6 +422,11 @@ test("mobile navigation remains usable without horizontal overflow", async ({
     page
       .locator(".mobile-navigation")
       .getByRole("link", { name: "Docs", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(".mobile-navigation")
+      .getByRole("link", { name: "Blog", exact: true }),
   ).toBeVisible();
   await assertNoHorizontalOverflow(page);
 });

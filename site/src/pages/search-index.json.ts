@@ -1,16 +1,17 @@
 import { getCollection } from "astro:content";
 import { getDocMeta } from "../data/docs";
 import { plainText } from "../lib/faq";
-import { docRoute } from "../lib/routes.js";
+import { blogRoute, docRoute } from "../lib/routes.js";
 
 export const prerender = true;
 
 export async function GET() {
-  const [docs, project] = await Promise.all([
+  const [docs, project, blog] = await Promise.all([
     getCollection("docs"),
     getCollection("project"),
+    getCollection("blog"),
   ]);
-  const index = [...docs, ...project].map((entry) => {
+  const documentationIndex = [...docs, ...project].map((entry) => {
     const meta = getDocMeta(entry.id);
     return {
       title: meta.title,
@@ -20,6 +21,16 @@ export async function GET() {
       text: plainText(entry.body ?? "").slice(0, 8_000),
     };
   });
+  const index = [
+    ...documentationIndex,
+    ...blog.map((entry) => ({
+      title: entry.data.title,
+      description: entry.data.description,
+      href: blogRoute(entry.id),
+      group: "Blog",
+      text: plainText(entry.body ?? "").slice(0, 8_000),
+    })),
+  ];
 
   return new Response(JSON.stringify(index), {
     headers: {

@@ -1,8 +1,11 @@
+import { getCollection } from "astro:content";
 import { site } from "../data/site";
+import { blogRoute } from "../lib/routes.js";
 
 export const prerender = true;
 
-export function GET() {
+export async function GET() {
+  const blog = await getCollection("blog");
   return text(`# ThimbleDB
 
 > ${site.description}
@@ -30,6 +33,14 @@ scope and one collection.
 - [Cloudflare starter repository](https://github.com/Jason-Doyle/thimbledb-cloudflare-starter): Worker, private R2, external OIDC, and typed notes.
 - [Use cases](${site.url}/use-cases/): Complete workload-specific guides.
 - [Database comparisons](${site.url}/compare/): Fair comparisons with D1, SQLite, Firestore, lowdb, and direct object storage.
+
+## Blog
+
+Architecture patterns and operational tradeoffs. Articles state their
+qualification requirements; proposals are not production capacity guarantees.
+
+- [All articles](${site.url}/blog/): The ThimbleDB blog.
+${blog.map((entry) => `- [${entry.data.title}](${site.url}${blogRoute(entry.id)}): ${entry.data.description}`).join("\n")}
 
 ## Architecture and security
 

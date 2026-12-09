@@ -1,4 +1,5 @@
 import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 const docs = defineCollection({
@@ -24,4 +25,18 @@ const project = defineCollection({
   }),
 });
 
-export const collections = { docs, project };
+const blog = defineCollection({
+  loader: glob({
+    pattern: "**/*.md",
+    base: new URL("../../blog", import.meta.url),
+    generateId: ({ entry }) =>
+      entry.replace(/\.md$/i, "").toLowerCase(),
+  }),
+  schema: z.object({
+    title: z.string().min(1).max(65),
+    description: z.string().min(50).max(170),
+    publishedAt: z.coerce.date(),
+  }),
+});
+
+export const collections = { docs, project, blog };
