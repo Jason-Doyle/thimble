@@ -6,6 +6,11 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+## 4.1.0 - 2026-12-17
+
+- Updated the locked Vite development/build dependency from 7.3.7 to 7.3.8,
+  including the upstream escaping fix for virtual-module error stubs.
+
 - Preflighted external migration modes, JSON records and UTF-8 target keys
   before opening writers. Adapter inputs are captured before asynchronous
   work, so caller edits cannot redirect an admitted operation. Owned
