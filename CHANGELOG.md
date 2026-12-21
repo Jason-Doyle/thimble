@@ -6,6 +6,9 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Updated the checked-in local-notes and Cloudflare examples from ThimbleDB
+  2.x to the published 4.1.0 package, with matching compatibility guidance.
+
 - Pinned the private website's SVG selector parser to `css-what` 8.1.0 through
   a temporary site-only override, with nesting, escaping and optimizer
   compatibility regressions. The database library's runtime dependencies are

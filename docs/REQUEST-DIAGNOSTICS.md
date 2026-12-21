@@ -6,8 +6,8 @@ authority handler completes. Omit the callback to retain the default path.
 There is no automatic logging, exporter, telemetry dependency, browser
 capability, HTTP diagnostics endpoint, or environment flag.
 
-This option is currently Unreleased after 4.0.0. Use a package build that
-includes it; older published versions do not provide this API.
+This option is available in ThimbleDB 4.1.0 and later. Earlier releases do
+not provide this API.
 
 Use the records to inspect data and authentication store activity, repeated
 conditional writes, and selected processing phases. Enabling diagnostics
