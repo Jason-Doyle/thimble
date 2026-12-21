@@ -6,6 +6,11 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Pinned the private website's SVG selector parser to `css-what` 8.1.0 through
+  a temporary site-only override, with nesting, escaping and optimizer
+  compatibility regressions. The database library's runtime dependencies are
+  unchanged.
+
 ## 4.1.0 - 2026-12-17
 
 - Updated the locked Vite development/build dependency from 7.3.7 to 7.3.8,
