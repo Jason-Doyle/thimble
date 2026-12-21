@@ -7,7 +7,7 @@
     "check": "wrangler deploy --dry-run --config wrangler.example.jsonc"
   },
   "dependencies": {
-    "thimbledb": "^2.0.0"
+    "thimbledb": "^4.1.0"
   },
   "devDependencies": {
     "wrangler": "^4.157.0"

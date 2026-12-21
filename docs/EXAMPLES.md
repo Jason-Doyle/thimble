@@ -59,12 +59,11 @@ namespace budgets. Review [cache limits and offline coverage](BROWSER-CACHE.md)
 before changing the retained working set.
 
 Authority request diagnostics remain disabled in the generated application.
-Applications using a build containing the option can add
-`onRequestDiagnostics` to their factory; review
+Applications can add `onRequestDiagnostics` to their factory; review
 [accounting, sink costs, and delivery limits](REQUEST-DIAGNOSTICS.md) first.
-The checked-in local-notes and Cloudflare examples retain a 2.x dependency
-range and do not exercise this unreleased API. Review
-[version compatibility](VERSIONING.md) before upgrading those examples.
+The checked-in local-notes and Cloudflare examples target ThimbleDB 4.1.
+Review [version compatibility](VERSIONING.md) when upgrading existing example
+data or deployments.
 
 Standalone templates:
 

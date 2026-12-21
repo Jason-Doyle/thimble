@@ -9,6 +9,6 @@
     "test": "node --test test.mjs"
   },
   "dependencies": {
-    "thimbledb": "^2.0.0"
+    "thimbledb": "^4.1.0"
   }
 }
