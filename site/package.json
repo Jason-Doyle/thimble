@@ -22,6 +22,9 @@
     "astro": "^7.4.7",
     "sharp": "^0.35.6"
   },
+  "overrides": {
+    "css-what": "8.1.0"
+  },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/node": "^22.18.6",
