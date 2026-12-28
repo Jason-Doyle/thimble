@@ -6,6 +6,11 @@ The format follows Keep a Changelog and the package uses semantic versioning.
 
 ## Unreleased
 
+- Pinned the private website's `domutils` dependency to `4.1.2` to address
+  nested-feed media duplication and quadratic DOM traversal, with RSS,
+  Atom and traversal regressions. The database library's runtime dependencies
+  are unchanged.
+
 - Updated the checked-in local-notes and Cloudflare examples from ThimbleDB
   2.x to the published 4.1.0 package, with matching compatibility guidance.
 

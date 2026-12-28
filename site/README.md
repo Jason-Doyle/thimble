@@ -33,19 +33,23 @@ Open `http://localhost:4321`.
 Use the lockfile rather than an older installed `node_modules` graph when
 checking compatibility. No global Node installation change is required.
 
-## SVG parser security override
+## SVG dependency security overrides
 
 The private site pins `css-what` to `8.1.0` with an npm override to address
 selector parsing, serialization and escaping advisories. SVGO `4.1.0` still
 declares parser `7.x` directly and through `css-select`; the override covers
 both paths without changing the library's runtime dependencies.
 
-This is a temporary compatibility override across an upstream major-version
-range. Keep it until the parent dependency chain accepts a patched parser.
-Before changing or removing it, run `npm run site:test` and
-`npm run site:build`. The SVG regressions exercise the security fixes and
-Astro's ESM and SVGO's CommonJS optimization paths on the site's supported Node
-runtime.
+The site also pins `domutils` to `4.1.2` to address nested-feed media
+duplication and quadratic traversal of deeply nested documents. SVGO's
+`css-select` dependency still requires unpatched `domutils` `3.x`.
+
+These are temporary compatibility overrides across upstream major-version
+ranges. Keep each until the parent dependency chain accepts a patched release.
+Before changing or removing them, run `npm run site:test` and
+`npm run site:build`. The regressions exercise selector security, nested RSS
+and Atom feeds, bounded DOM traversal, and Astro's ESM and SVGO's CommonJS
+optimization paths on the site's supported Node runtime.
 
 ## Production build
 
